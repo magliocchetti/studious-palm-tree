@@ -1,0 +1,561 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "Cxbx-Reloaded__Cxbx-Reloaded-legacy",
+ "path": "<repo>\\third_party\\_quarantine\\Cxbx-Reloaded__Cxbx-Reloaded-legacy",
+ "audited_at": "2026-12-09T04:08:21Z",
+ "verdict": "BLOCK",
+ "summary": {
+  "counts": {
+   "HIGH": 6,
+   "MEDIUM": 19,
+   "LOW": 0,
+   "INFO": 12
+  },
+  "files": 674,
+  "bytes": 30360049,
+  "text_files_scanned": 641,
+  "executables": 6,
+  "archives": 15,
+  "bytecode": 0,
+  "other_binary": 12,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "ed7a6e335a11f31b8fff0c8068e4072f5efd2dd7ffed4db675a808a01bb683ef",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/Cxbx-Reloaded/Cxbx-Reloaded-legacy.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/master",
+  "head_commit": "96aabe72e238674a22a61695fb6f5295259edf62",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "import/subhook",
+   "path": "import/subhook",
+   "url": "https://github.com/Cxbx-Reloaded/subhook.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/cs_x86",
+   "path": "import/cs_x86",
+   "url": "https://github.com/x1nixmzeng/cs_x86.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/XbSymbolDatabase",
+   "path": "import/XbSymbolDatabase",
+   "url": "https://github.com/Cxbx-Reloaded/XbSymbolDatabase.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/simpleini",
+   "path": "import/simpleini",
+   "url": "https://github.com/brofield/simpleini.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/libtommath",
+   "path": "import/libtommath",
+   "url": "https://github.com/libtom/libtommath.git",
+   "branch": "master",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/libtomcrypt",
+   "path": "import/libtomcrypt",
+   "url": "https://github.com/libtom/libtomcrypt.git",
+   "branch": "master",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/xxHash",
+   "path": "import/xxHash",
+   "url": "https://github.com/Cyan4973/xxHash.git",
+   "branch": "release",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/imgui",
+   "path": "import/imgui",
+   "url": "https://github.com/ocornut/imgui.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/SDL2",
+   "path": "import/SDL2",
+   "url": "https://github.com/libsdl-org/SDL",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/libusb",
+   "path": "import/libusb",
+   "url": "https://github.com/Cxbx-Reloaded/libusb",
+   "branch": "deadlock_fix",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/nv2a_vsh_cpu",
+   "path": "import/nv2a_vsh_cpu",
+   "url": "https://github.com/abaire/nv2a_vsh_cpu.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "import/mio",
+   "path": "import/mio",
+   "url": "https://github.com/mandreyel/mio.git",
+   "declared_in": ".gitmodules"
+  }
+ ],
+ "executables": [
+  {
+   "file": "import/glew-2.0.0/bin/Release/Win32/glew32.dll",
+   "size": 341504,
+   "sha256": "68293640f751015bf71af784d10c53db9506a3a4a992fcef22ec3af5084a35fd",
+   "type": "PE executable/DLL"
+  },
+  {
+   "file": "import/glew-2.0.0/bin/Release/Win32/glewinfo.exe",
+   "size": 428544,
+   "sha256": "d18db73207f192c05067484e566eb7722e3ceb1430f01ccfd17437cdca4ea711",
+   "type": "PE executable/DLL"
+  },
+  {
+   "file": "import/glew-2.0.0/bin/Release/Win32/visualinfo.exe",
+   "size": 273920,
+   "sha256": "d4786c2eee5cb52beb7a98050ed7b2962d5e22f4ed7b8f30d00c1e8a14154c3e",
+   "type": "PE executable/DLL"
+  },
+  {
+   "file": "import/glew-2.0.0/bin/Release/x64/glew32.dll",
+   "size": 370176,
+   "sha256": "946a50ab8727e49040f56c0fc25771dfe2e71cb7b155bbc851ae88a678cc8c85",
+   "type": "PE executable/DLL"
+  },
+  {
+   "file": "import/glew-2.0.0/bin/Release/x64/glewinfo.exe",
+   "size": 479232,
+   "sha256": "5f30aa62f8013932df7becd214666b13fbe75b4ba9069dc0c9a670039b42d34b",
+   "type": "PE executable/DLL"
+  },
+  {
+   "file": "import/glew-2.0.0/bin/Release/x64/visualinfo.exe",
+   "size": 313344,
+   "sha256": "0cc744d5b2a4a477f9e77a628ddb4b849567e5d34f85f2d2fefdb9560c622a06",
+   "type": "PE executable/DLL"
+  }
+ ],
+ "archives": [
+  {
+   "file": "doc/Sorted D3D8LTCG Patterns (TXT, IDA signature).7z",
+   "size": 40847,
+   "sha256": "2053ad01c8ea238c748100f4a569197027790b38dfa44ee9b52aa1c7de3d5bae",
+   "type": "7-Zip archive"
+  },
+  {
+   "file": "doc/Sorted Reordered Dxbx Patterns (D3D only as TXT, CSV and JSON).7z",
+   "size": 1430516,
+   "sha256": "b3cc0b975ae7a2eea9dbf7dab9c0cf1080a8238356c1e4557e057b7055b08708",
+   "type": "7-Zip archive"
+  },
+  {
+   "file": "doc/Sorted Reordered Dxbx Patterns.7z",
+   "size": 2740695,
+   "sha256": "61859df1ebb6c521b4788d77eefea5f813d623cb0dc84f071c0b7111a13e7e5a",
+   "type": "7-Zip archive"
+  },
+  {
+   "file": "import/DirectX9/lib/DxErr9.lib",
+   "size": 3710046,
+   "sha256": "07f40f6799edceffb1d9532a5a42d1e8177bbf5a60f5e1b0c9975b9c2cfcb1b5",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/DirectX9/lib/d3dx9.lib",
+   "size": 4383332,
+   "sha256": "a22ca24c92fd61912f7601f00a049f98a439763370726c724ce617020fa6526d",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/distorm/lib/Win32/distorm.lib",
+   "size": 116438,
+   "sha256": "5ffb591824e518b97567d91090eaad776b3423669f2552e5d1c308920cff28dd",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/glew-2.0.0/lib/Release/Win32/glew32.lib",
+   "size": 631602,
+   "sha256": "cc4378fb18914f542958c3bb716965fbd8b3fa0473e56f911ddcdc9a41ee7ef9",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/glew-2.0.0/lib/Release/Win32/glew32s.lib",
+   "size": 2141998,
+   "sha256": "9552d894c00c06eda0da2eaa76a1ef04a6fa5ab1fb57233f5a701441b91b088f",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/glew-2.0.0/lib/Release/x64/glew32.lib",
+   "size": 621984,
+   "sha256": "be7c9316b30dba5d2aa90efb894b871231e9f3a7e47ceca0e131e989621557a4",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/glew-2.0.0/lib/Release/x64/glew32s.lib",
+   "size": 2263484,
+   "sha256": "55f9ced18e6cddb5d0629d406ba6dcc980568419524c3377e32a4cfa8bfcdfd8",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/ntdll/lib/ntdll.lib",
+   "size": 301770,
+   "sha256": "0c9f57c404d40736ee1263813c90a109af2ec3fec95b34d6417358daac89e21c",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/winpcap/Lib/Packet.lib",
+   "size": 8450,
+   "sha256": "f8d07ada0510b52802de202ee1b3baf20c82003be20f3a43d21a2ebb1d6eb9e4",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/winpcap/Lib/wpcap.lib",
+   "size": 19320,
+   "sha256": "0becdc2d0f2f1e7be3e56cedc9f72578dbac35b347cc15bc031276d10f501b49",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/winpcap/Lib/x64/Packet.lib",
+   "size": 8290,
+   "sha256": "5be8eb0ef57344cedc940fd81edbf7fc98680ba0c8337b577e7fdc448408130b",
+   "type": "ar archive / static library (prebuilt object code)"
+  },
+  {
+   "file": "import/winpcap/Lib/x64/wpcap.lib",
+   "size": 18892,
+   "sha256": "fb6c685b2ecdaef6f8f88759fefec8fe259b45de057ca409a2df475ff5c513f5",
+   "type": "ar archive / static library (prebuilt object code)"
+  }
+ ],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": ".github/workflows/pull-request.yml",
+   "line": 3,
+   "kind": "workflow_pull_request_target",
+   "severity": "MEDIUM"
+  },
+  {
+   "file": "projects/misc/batch.cmake",
+   "line": 7,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND git describe --always --tags --first-parent --dirty OUTPUT_VARIABLE _GIT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ) message(\"Git version: \" ${_GIT_VERSION}) else() set(_GIT_"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\Cxbx-Reloaded__Cxbx-Reloaded-legacy",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\Cxbx-Reloaded__Cxbx-Reloaded-legacy found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "import/glew-2.0.0/bin/Release/Win32/glew32.dll",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "68293640f751015bf71af784d10c53db9506a3a4a992fcef22ec3af5084a35fd"
+  },
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "import/glew-2.0.0/bin/Release/Win32/glewinfo.exe",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "d18db73207f192c05067484e566eb7722e3ceb1430f01ccfd17437cdca4ea711"
+  },
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "import/glew-2.0.0/bin/Release/Win32/visualinfo.exe",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "d4786c2eee5cb52beb7a98050ed7b2962d5e22f4ed7b8f30d00c1e8a14154c3e"
+  },
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "import/glew-2.0.0/bin/Release/x64/glew32.dll",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "946a50ab8727e49040f56c0fc25771dfe2e71cb7b155bbc851ae88a678cc8c85"
+  },
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "import/glew-2.0.0/bin/Release/x64/glewinfo.exe",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "5f30aa62f8013932df7becd214666b13fbe75b4ba9069dc0c9a670039b42d34b"
+  },
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "import/glew-2.0.0/bin/Release/x64/visualinfo.exe",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "0cc744d5b2a4a477f9e77a628ddb4b849567e5d34f85f2d2fefdb9560c622a06"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "workflow_pull_request_target",
+   "file": ".github/workflows/pull-request.yml",
+   "line": 3,
+   "message": "pull_request_target trigger runs with secrets on untrusted PR code",
+   "excerpt": "on: pull_request_target"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "doc/Sorted D3D8LTCG Patterns (TXT, IDA signature).7z",
+   "line": null,
+   "message": "7-Zip archive in the source tree (cannot be reviewed as source)",
+   "sha256": "2053ad01c8ea238c748100f4a569197027790b38dfa44ee9b52aa1c7de3d5bae"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "doc/Sorted Reordered Dxbx Patterns (D3D only as TXT, CSV and JSON).7z",
+   "line": null,
+   "message": "7-Zip archive in the source tree (cannot be reviewed as source)",
+   "sha256": "b3cc0b975ae7a2eea9dbf7dab9c0cf1080a8238356c1e4557e057b7055b08708"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "doc/Sorted Reordered Dxbx Patterns.7z",
+   "line": null,
+   "message": "7-Zip archive in the source tree (cannot be reviewed as source)",
+   "sha256": "61859df1ebb6c521b4788d77eefea5f813d623cb0dc84f071c0b7111a13e7e5a"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/DirectX9/lib/DxErr9.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "07f40f6799edceffb1d9532a5a42d1e8177bbf5a60f5e1b0c9975b9c2cfcb1b5"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/DirectX9/lib/d3dx9.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "a22ca24c92fd61912f7601f00a049f98a439763370726c724ce617020fa6526d"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/distorm/lib/Win32/distorm.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "5ffb591824e518b97567d91090eaad776b3423669f2552e5d1c308920cff28dd"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/glew-2.0.0/lib/Release/Win32/glew32.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "cc4378fb18914f542958c3bb716965fbd8b3fa0473e56f911ddcdc9a41ee7ef9"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/glew-2.0.0/lib/Release/Win32/glew32s.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "9552d894c00c06eda0da2eaa76a1ef04a6fa5ab1fb57233f5a701441b91b088f"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/glew-2.0.0/lib/Release/x64/glew32.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "be7c9316b30dba5d2aa90efb894b871231e9f3a7e47ceca0e131e989621557a4"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/glew-2.0.0/lib/Release/x64/glew32s.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "55f9ced18e6cddb5d0629d406ba6dcc980568419524c3377e32a4cfa8bfcdfd8"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/ntdll/lib/ntdll.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "0c9f57c404d40736ee1263813c90a109af2ec3fec95b34d6417358daac89e21c"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/winpcap/Lib/Packet.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "f8d07ada0510b52802de202ee1b3baf20c82003be20f3a43d21a2ebb1d6eb9e4"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/winpcap/Lib/wpcap.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "0becdc2d0f2f1e7be3e56cedc9f72578dbac35b347cc15bc031276d10f501b49"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/winpcap/Lib/x64/Packet.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "5be8eb0ef57344cedc940fd81edbf7fc98680ba0c8337b577e7fdc448408130b"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "import/winpcap/Lib/x64/wpcap.lib",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "fb6c685b2ecdaef6f8f88759fefec8fe259b45de057ca409a2df475ff5c513f5"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "projects/misc/batch.cmake",
+   "line": 7,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND git describe --always --tags --first-parent --dirty OUTPUT_VARIABLE _GIT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ) message(\"Git version: \" ${_GIT_VERSION}) else() set(_GIT_"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "base64_blob",
+   "file": "src/CxbxDebugger/CxbxDebuggerInstance.resx",
+   "line": 132,
+   "message": "multi-line base64 block of ~383912 chars",
+   "excerpt": "AAABAAUAAAAAAAEAIAAoIAQAVgAAADAwAAABACAAqCUAAH4gBAAgIAAAAQAgAKgQAAAmRgQAGBgAAAEA"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "base64_blob",
+   "file": "src/CxbxDebugger/CxbxDebuggerMain.resx",
+   "line": 135,
+   "message": "multi-line base64 block of ~383912 chars",
+   "excerpt": "AAABAAUAAAAAAAEAIAAoIAQAVgAAADAwAAABACAAqCUAAH4gBAAgIAAAAQAgAKgQAAAmRgQAGBgAAAEA"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/subhook' -> https://github.com/Cxbx-Reloaded/subhook.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/cs_x86' -> https://github.com/x1nixmzeng/cs_x86.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/XbSymbolDatabase' -> https://github.com/Cxbx-Reloaded/XbSymbolDatabase.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/simpleini' -> https://github.com/brofield/simpleini.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/libtommath' -> https://github.com/libtom/libtommath.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/libtomcrypt' -> https://github.com/libtom/libtomcrypt.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/xxHash' -> https://github.com/Cyan4973/xxHash.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/imgui' -> https://github.com/ocornut/imgui.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/SDL2' -> https://github.com/libsdl-org/SDL"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/libusb' -> https://github.com/Cxbx-Reloaded/libusb"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/nv2a_vsh_cpu' -> https://github.com/abaire/nv2a_vsh_cpu.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'import/mio' -> https://github.com/mandreyel/mio.git"
+  }
+ ],
+ "findings_truncated": false
+}

@@ -1,0 +1,72 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "intelxed__xed",
+ "path": "<repo>\\third_party\\_quarantine\\intelxed__xed",
+ "audited_at": "2026-12-09T04:11:35Z",
+ "verdict": "PASS",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 0,
+   "LOW": 1,
+   "INFO": 0
+  },
+  "files": 4760,
+  "bytes": 12597090,
+  "text_files_scanned": 4760,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 0,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "23fcaf2305ad6f761cfe0d120f928e14e5f8e98a2b9b07948337e84e9242dff8",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/intelxed/xed.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "65b44abb914477fa25fbe78f0dcc6abd4d6586f1",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": "pyext/setup.py",
+   "line": 1,
+   "kind": "python_setup_py",
+   "severity": "LOW"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\intelxed__xed",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\intelxed__xed found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "LOW",
+   "rule": "python_setup_py",
+   "file": "pyext/setup.py",
+   "line": 1,
+   "message": "setup.py executes arbitrary Python at build/install time",
+   "excerpt": "#BEGIN_LEGAL"
+  }
+ ],
+ "findings_truncated": false
+}

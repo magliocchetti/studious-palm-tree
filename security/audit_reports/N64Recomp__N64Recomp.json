@@ -1,0 +1,123 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "N64Recomp__N64Recomp",
+ "path": "<repo>\\third_party\\_quarantine\\N64Recomp__N64Recomp",
+ "audited_at": "2026-12-09T04:13:02Z",
+ "verdict": "PASS",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 0,
+   "LOW": 0,
+   "INFO": 5
+  },
+  "files": 46,
+  "bytes": 690723,
+  "text_files_scanned": 46,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 0,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "70710bfa54422c4e75caed878c4f85ed76af2ae4e947da3beb92c9542b18ec31",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/N64Recomp/N64Recomp.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "598ce2080004a5672d604dceadbda436045307b7",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "lib/rabbitizer",
+   "path": "lib/rabbitizer",
+   "url": "https://github.com/Decompollaborate/rabbitizer",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "lib/ELFIO",
+   "path": "lib/ELFIO",
+   "url": "https://github.com/serge1/ELFIO",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "lib/fmt",
+   "path": "lib/fmt",
+   "url": "https://github.com/fmtlib/fmt",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "lib/tomlplusplus",
+   "path": "lib/tomlplusplus",
+   "url": "https://github.com/marzer/tomlplusplus",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "lib/sljit",
+   "path": "lib/sljit",
+   "url": "https://github.com/zherczeg/sljit",
+   "declared_in": ".gitmodules"
+  }
+ ],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\N64Recomp__N64Recomp",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\N64Recomp__N64Recomp found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'lib/rabbitizer' -> https://github.com/Decompollaborate/rabbitizer"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'lib/ELFIO' -> https://github.com/serge1/ELFIO"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'lib/fmt' -> https://github.com/fmtlib/fmt"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'lib/tomlplusplus' -> https://github.com/marzer/tomlplusplus"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'lib/sljit' -> https://github.com/zherczeg/sljit"
+  }
+ ],
+ "findings_truncated": false
+}

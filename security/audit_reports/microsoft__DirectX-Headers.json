@@ -1,0 +1,78 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "microsoft__DirectX-Headers",
+ "path": "<repo>\\third_party\\_quarantine\\microsoft__DirectX-Headers",
+ "audited_at": "2026-12-09T04:12:45Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 1,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 97,
+  "bytes": 5155386,
+  "text_files_scanned": 97,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 0,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "5bc0299a92ccde6910dfd06d56b1efd1801fc02ab8ebd93032248e46525a71a8",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/microsoft/DirectX-Headers.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "41d72667575537b1dded1806c7550e6446e1e50a",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": "googletest/CMakeLists.txt",
+   "line": 6,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/google/googletest.git"
+   ]
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\microsoft__DirectX-Headers",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\microsoft__DirectX-Headers found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "googletest/CMakeLists.txt",
+   "line": 6,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": [
+    "https://github.com/google/googletest.git"
+   ]
+  }
+ ],
+ "findings_truncated": false
+}

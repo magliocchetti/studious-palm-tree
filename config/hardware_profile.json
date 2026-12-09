@@ -1,0 +1,2716 @@
+{
+  "schema": "vi-native/hardware_profile/1",
+  "generated_by": "tools/hw_probe",
+  "generated_utc": "2026-12-09T04:18:58Z",
+  "benchmarks_run": true,
+  "cpu": {
+    "topology": {
+      "logical_processors": 8,
+      "physical_cores": 8,
+      "hybrid": true,
+      "classes": [
+        {
+          "name": "performance",
+          "efficiency_class": 1,
+          "physical_cores": 4,
+          "logical_processors": 4,
+          "cpu_set_ids": [
+            256,
+            257,
+            258,
+            259
+          ],
+          "l2_bytes_per_instance": 2621440,
+          "llc_level": 3,
+          "llc_bytes": 12582912
+        },
+        {
+          "name": "efficiency",
+          "efficiency_class": 0,
+          "physical_cores": 4,
+          "logical_processors": 4,
+          "cpu_set_ids": [
+            260,
+            261,
+            262,
+            263
+          ],
+          "l2_bytes_per_instance": 4194304,
+          "llc_level": 2,
+          "llc_bytes": 4194304
+        }
+      ],
+      "cpu_sets": [
+        {
+          "id": 256,
+          "group": 0,
+          "logical_processor_index": 0,
+          "core_index": 0,
+          "last_level_cache_index": 0,
+          "numa_node_index": 0,
+          "efficiency_class": 1,
+          "scheduling_class": 1,
+          "parked": false,
+          "allocated": false,
+          "allocated_to_target_process": false,
+          "realtime": false,
+          "allocation_tag": 0
+        },
+        {
+          "id": 257,
+          "group": 0,
+          "logical_processor_index": 1,
+          "core_index": 1,
+          "last_level_cache_index": 0,
+          "numa_node_index": 0,
+          "efficiency_class": 1,
+          "scheduling_class": 2,
+          "parked": false,
+          "allocated": false,
+          "allocated_to_target_process": false,
+          "realtime": false,
+          "allocation_tag": 0
+        },
+        {
+          "id": 258,
+          "group": 0,
+          "logical_processor_index": 2,
+          "core_index": 2,
+          "last_level_cache_index": 0,
+          "numa_node_index": 0,
+          "efficiency_class": 1,
+          "scheduling_class": 1,
+          "parked": false,
+          "allocated": false,
+          "allocated_to_target_process": false,
+          "realtime": false,
+          "allocation_tag": 0
+        },
+        {
+          "id": 259,
+          "group": 0,
+          "logical_processor_index": 3,
+          "core_index": 3,
+          "last_level_cache_index": 0,
+          "numa_node_index": 0,
+          "efficiency_class": 1,
+          "scheduling_class": 2,
+          "parked": false,
+          "allocated": false,
+          "allocated_to_target_process": false,
+          "realtime": false,
+          "allocation_tag": 0
+        },
+        {
+          "id": 260,
+          "group": 0,
+          "logical_processor_index": 4,
+          "core_index": 4,
+          "last_level_cache_index": 4,
+          "numa_node_index": 0,
+          "efficiency_class": 0,
+          "scheduling_class": 0,
+          "parked": false,
+          "allocated": false,
+          "allocated_to_target_process": false,
+          "realtime": false,
+          "allocation_tag": 0
+        },
+        {
+          "id": 261,
+          "group": 0,
+          "logical_processor_index": 5,
+          "core_index": 5,
+          "last_level_cache_index": 4,
+          "numa_node_index": 0,
+          "efficiency_class": 0,
+          "scheduling_class": 0,
+          "parked": false,
+          "allocated": false,
+          "allocated_to_target_process": false,
+          "realtime": false,
+          "allocation_tag": 0
+        },
+        {
+          "id": 262,
+          "group": 0,
+          "logical_processor_index": 6,
+          "core_index": 6,
+          "last_level_cache_index": 4,
+          "numa_node_index": 0,
+          "efficiency_class": 0,
+          "scheduling_class": 0,
+          "parked": false,
+          "allocated": false,
+          "allocated_to_target_process": false,
+          "realtime": false,
+          "allocation_tag": 0
+        },
+        {
+          "id": 263,
+          "group": 0,
+          "logical_processor_index": 7,
+          "core_index": 7,
+          "last_level_cache_index": 4,
+          "numa_node_index": 0,
+          "efficiency_class": 0,
+          "scheduling_class": 0,
+          "parked": false,
+          "allocated": false,
+          "allocated_to_target_process": false,
+          "realtime": false,
+          "allocation_tag": 0
+        }
+      ],
+      "cores": [
+        {
+          "efficiency_class": 1,
+          "smt": false,
+          "relative_performance": 0,
+          "relative_efficiency": 0,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x1"
+            }
+          ]
+        },
+        {
+          "efficiency_class": 1,
+          "smt": false,
+          "relative_performance": 0,
+          "relative_efficiency": 0,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x2"
+            }
+          ]
+        },
+        {
+          "efficiency_class": 1,
+          "smt": false,
+          "relative_performance": 0,
+          "relative_efficiency": 0,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x4"
+            }
+          ]
+        },
+        {
+          "efficiency_class": 1,
+          "smt": false,
+          "relative_performance": 0,
+          "relative_efficiency": 0,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x8"
+            }
+          ]
+        },
+        {
+          "efficiency_class": 0,
+          "smt": false,
+          "relative_performance": 0,
+          "relative_efficiency": 0,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x10"
+            }
+          ]
+        },
+        {
+          "efficiency_class": 0,
+          "smt": false,
+          "relative_performance": 0,
+          "relative_efficiency": 0,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x20"
+            }
+          ]
+        },
+        {
+          "efficiency_class": 0,
+          "smt": false,
+          "relative_performance": 0,
+          "relative_efficiency": 0,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x40"
+            }
+          ]
+        },
+        {
+          "efficiency_class": 0,
+          "smt": false,
+          "relative_performance": 0,
+          "relative_efficiency": 0,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x80"
+            }
+          ]
+        }
+      ],
+      "caches": [
+        {
+          "level": 1,
+          "type": "data",
+          "size_bytes": 49152,
+          "associativity": 12,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x1"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "instruction",
+          "size_bytes": 65536,
+          "associativity": 16,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x1"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "type": "unified",
+          "size_bytes": 2621440,
+          "associativity": 10,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x1"
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "type": "unified",
+          "size_bytes": 12582912,
+          "associativity": 12,
+          "line_size": 64,
+          "logical_count": 4,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0xf"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "data",
+          "size_bytes": 49152,
+          "associativity": 12,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x2"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "instruction",
+          "size_bytes": 65536,
+          "associativity": 16,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x2"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "type": "unified",
+          "size_bytes": 2621440,
+          "associativity": 10,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x2"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "data",
+          "size_bytes": 49152,
+          "associativity": 12,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x4"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "instruction",
+          "size_bytes": 65536,
+          "associativity": 16,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x4"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "type": "unified",
+          "size_bytes": 2621440,
+          "associativity": 10,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x4"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "data",
+          "size_bytes": 49152,
+          "associativity": 12,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x8"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "instruction",
+          "size_bytes": 65536,
+          "associativity": 16,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x8"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "type": "unified",
+          "size_bytes": 2621440,
+          "associativity": 10,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x8"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "data",
+          "size_bytes": 32768,
+          "associativity": 8,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x10"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "instruction",
+          "size_bytes": 65536,
+          "associativity": 8,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x10"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "type": "unified",
+          "size_bytes": 4194304,
+          "associativity": 16,
+          "line_size": 64,
+          "logical_count": 4,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0xf0"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "data",
+          "size_bytes": 32768,
+          "associativity": 8,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x20"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "instruction",
+          "size_bytes": 65536,
+          "associativity": 8,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x20"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "data",
+          "size_bytes": 32768,
+          "associativity": 8,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x40"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "instruction",
+          "size_bytes": 65536,
+          "associativity": 8,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x40"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "data",
+          "size_bytes": 32768,
+          "associativity": 8,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x80"
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "type": "instruction",
+          "size_bytes": 65536,
+          "associativity": 8,
+          "line_size": 64,
+          "logical_count": 1,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0x80"
+            }
+          ]
+        }
+      ],
+      "numa_nodes": [
+        {
+          "node": 0,
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0xff"
+            }
+          ]
+        }
+      ],
+      "packages": [
+        {
+          "group_masks": [
+            {
+              "group": 0,
+              "mask": "0xff"
+            }
+          ]
+        }
+      ]
+    },
+    "cpuid": {
+      "vendor": "GenuineIntel",
+      "brand": "Intel(R) Core(TM) Ultra 7 258V",
+      "max_basic_leaf": "0x23",
+      "max_extended_leaf": "0x80000008",
+      "signature": "0xb06d1",
+      "family": 6,
+      "model": 189,
+      "model_hex": "0xbd",
+      "stepping": 1,
+      "base_family": 6,
+      "base_model": 13,
+      "extended_family": 0,
+      "extended_model": 11,
+      "hybrid": true,
+      "osxsave": true,
+      "xcr0": "0x7",
+      "os_avx": true,
+      "os_avx512": false,
+      "os_amx": false,
+      "features": [
+        "SSE",
+        "SSE2",
+        "SSE3",
+        "PCLMULQDQ",
+        "SSSE3",
+        "FMA",
+        "CMPXCHG16B",
+        "SSE4.1",
+        "SSE4.2",
+        "MOVBE",
+        "POPCNT",
+        "AES",
+        "XSAVE",
+        "OSXSAVE",
+        "AVX",
+        "F16C",
+        "RDRAND",
+        "FSGSBASE",
+        "BMI1",
+        "AVX2",
+        "BMI2",
+        "ERMS",
+        "RDSEED",
+        "ADX",
+        "CLFLUSHOPT",
+        "CLWB",
+        "SHA",
+        "WAITPKG",
+        "GFNI",
+        "VAES",
+        "VPCLMULQDQ",
+        "RDPID",
+        "MOVDIRI",
+        "MOVDIR64B",
+        "FSRM",
+        "SERIALIZE",
+        "HYBRID",
+        "SHA512",
+        "SM3",
+        "SM4",
+        "AVX_VNNI",
+        "CMPCCXADD",
+        "FSRS",
+        "AVX_IFMA",
+        "AVX_VNNI_INT8",
+        "AVX_NE_CONVERT",
+        "AVX_VNNI_INT16",
+        "XSAVEOPT",
+        "XSAVEC",
+        "XSAVES",
+        "LAHF_SAHF",
+        "LZCNT",
+        "ABM",
+        "PREFETCHW",
+        "NX",
+        "PAGE1GB",
+        "RDTSCP",
+        "LM",
+        "INVARIANT_TSC"
+      ],
+      "cpuid_only_features": [],
+      "raw": {
+        "leaf_01": {
+          "eax": "0xb06d1",
+          "ebx": "0x40800800",
+          "ecx": "0xfffaf38b",
+          "edx": "0xbfcbfbff"
+        },
+        "leaf_07_0": {
+          "eax": "0x2",
+          "ebx": "0x239ca7a9",
+          "ecx": "0x184007a4",
+          "edx": "0xbc1cc410"
+        },
+        "leaf_07_1": {
+          "eax": "0xc00997",
+          "ebx": "0x2",
+          "ecx": "0x0",
+          "edx": "0x430"
+        },
+        "leaf_80000001": {
+          "eax": "0x0",
+          "ebx": "0x0",
+          "ecx": "0x121",
+          "edx": "0x2c100800"
+        }
+      },
+      "core_types": [
+        {
+          "cpu_set_id": 256,
+          "group": 0,
+          "logical_processor_index": 0,
+          "efficiency_class": 1,
+          "measured": true,
+          "core_type": "core",
+          "core_type_raw": "0x40",
+          "native_model_id": "0x3"
+        },
+        {
+          "cpu_set_id": 257,
+          "group": 0,
+          "logical_processor_index": 1,
+          "efficiency_class": 1,
+          "measured": true,
+          "core_type": "core",
+          "core_type_raw": "0x40",
+          "native_model_id": "0x3"
+        },
+        {
+          "cpu_set_id": 258,
+          "group": 0,
+          "logical_processor_index": 2,
+          "efficiency_class": 1,
+          "measured": true,
+          "core_type": "core",
+          "core_type_raw": "0x40",
+          "native_model_id": "0x3"
+        },
+        {
+          "cpu_set_id": 259,
+          "group": 0,
+          "logical_processor_index": 3,
+          "efficiency_class": 1,
+          "measured": true,
+          "core_type": "core",
+          "core_type_raw": "0x40",
+          "native_model_id": "0x3"
+        },
+        {
+          "cpu_set_id": 260,
+          "group": 0,
+          "logical_processor_index": 4,
+          "efficiency_class": 0,
+          "measured": true,
+          "core_type": "atom",
+          "core_type_raw": "0x20",
+          "native_model_id": "0x3"
+        },
+        {
+          "cpu_set_id": 261,
+          "group": 0,
+          "logical_processor_index": 5,
+          "efficiency_class": 0,
+          "measured": true,
+          "core_type": "atom",
+          "core_type_raw": "0x20",
+          "native_model_id": "0x3"
+        },
+        {
+          "cpu_set_id": 262,
+          "group": 0,
+          "logical_processor_index": 6,
+          "efficiency_class": 0,
+          "measured": true,
+          "core_type": "atom",
+          "core_type_raw": "0x20",
+          "native_model_id": "0x3"
+        },
+        {
+          "cpu_set_id": 263,
+          "group": 0,
+          "logical_processor_index": 7,
+          "efficiency_class": 0,
+          "measured": true,
+          "core_type": "atom",
+          "core_type_raw": "0x20",
+          "native_model_id": "0x3"
+        }
+      ]
+    },
+    "memory": {
+      "memory_load_percent": 95,
+      "total_phys": 33873780736,
+      "avail_phys": 1679003648,
+      "total_page_file": 76552056832,
+      "avail_page_file": 10566909952,
+      "total_virtual": 140737488224256,
+      "avail_virtual": 140733097377792,
+      "installed_bytes": 34359738368,
+      "page_size": 4096,
+      "allocation_granularity": 65536,
+      "user_address_min": "0x10000",
+      "user_address_max": "0x7ffffffeffff",
+      "large_pages": {
+        "large_page_minimum": 2097152,
+        "lock_memory_privilege_present": false,
+        "lock_memory_privilege_enabled": false,
+        "usable": false
+      }
+    },
+    "power": {
+      "ac_line_status": "online",
+      "battery_flag": 1,
+      "battery_present": true,
+      "battery_percent": 79,
+      "battery_saver_on": false,
+      "active_scheme_guid": "381b4222-f694-41f0-9685-ff5bb260df2e",
+      "active_scheme_name": "Balanced",
+      "effective_power_mode": "max_performance",
+      "effective_power_mode_raw": 4
+    },
+    "bench": {
+      "elapsed_s": 6.51772,
+      "budget_exhausted": false,
+      "method": {
+        "latency": "random single-cycle pointer chase over 64B lines, 4KiB pages (includes TLB misses), median ns/load",
+        "int_add": "JIT chain of dependent 64-bit adds, adds per ns (~effective GHz), median",
+        "fma": "AVX2 FP32 FMA, 12 independent ymm accumulators, single thread, median GFLOPS",
+        "bandwidth": "AVX2 temporal loads/stores, hard-pinned threads, median GB/s (copy = read+write bytes)",
+        "pingpong": "shared cache line, one-way = round trip / 2, median ns"
+      },
+      "classes": [
+        {
+          "class": "performance",
+          "efficiency_class": 1,
+          "cpu_set_id": 256,
+          "pinned": true,
+          "latency": [
+            {
+              "bytes": 16384,
+              "ns_per_load": 2.89332
+            },
+            {
+              "bytes": 262144,
+              "ns_per_load": 9.05269
+            },
+            {
+              "bytes": 2097152,
+              "ns_per_load": 14.192
+            },
+            {
+              "bytes": 8388608,
+              "ns_per_load": 157.513
+            },
+            {
+              "bytes": 33554432,
+              "ns_per_load": 162.061
+            },
+            {
+              "bytes": 268435456,
+              "ns_per_load": 253.695
+            }
+          ],
+          "int_add_per_ns": 1.3681,
+          "int_add_verified": true,
+          "fma_gflops": 46.9663
+        },
+        {
+          "class": "efficiency",
+          "efficiency_class": 0,
+          "cpu_set_id": 260,
+          "pinned": true,
+          "latency": [
+            {
+              "bytes": 16384,
+              "ns_per_load": 1.56516
+            },
+            {
+              "bytes": 262144,
+              "ns_per_load": 10.6847
+            },
+            {
+              "bytes": 2097152,
+              "ns_per_load": 85.4377
+            },
+            {
+              "bytes": 8388608,
+              "ns_per_load": 150.996
+            },
+            {
+              "bytes": 33554432,
+              "ns_per_load": 195.551
+            },
+            {
+              "bytes": 268435456,
+              "ns_per_load": 332.996
+            }
+          ],
+          "int_add_per_ns": 2.27542,
+          "int_add_verified": true,
+          "fma_gflops": 83.6152
+        }
+      ],
+      "bandwidth": [
+        {
+          "label": "1xP",
+          "threads": 1,
+          "read_gbps": 13.6687,
+          "write_gbps": 9.93512,
+          "copy_gbps": 11.2864
+        },
+        {
+          "label": "allP",
+          "threads": 4,
+          "read_gbps": 30.4725,
+          "write_gbps": 19.9348,
+          "copy_gbps": 30.9449
+        },
+        {
+          "label": "allE",
+          "threads": 4,
+          "read_gbps": 32.5018,
+          "write_gbps": 23.9311,
+          "copy_gbps": 26.3708
+        },
+        {
+          "label": "all",
+          "threads": 8,
+          "read_gbps": 57.1681,
+          "write_gbps": 35.7902,
+          "copy_gbps": 48.9906
+        }
+      ],
+      "pingpong": [
+        {
+          "pair": "P<->P",
+          "cpu_set_a": 256,
+          "cpu_set_b": 257,
+          "one_way_ns": 118.093
+        },
+        {
+          "pair": "P<->E",
+          "cpu_set_a": 256,
+          "cpu_set_b": 260,
+          "one_way_ns": 190.162
+        },
+        {
+          "pair": "E<->E",
+          "cpu_set_a": 260,
+          "cpu_set_b": 261,
+          "one_way_ns": 49.6775
+        }
+      ],
+      "notes": []
+    }
+  },
+  "gpu": {
+    "ok": true,
+    "runtime": {
+      "d3d12core_loaded": true,
+      "d3d12core_path": "<repo>\\build\\release\\bin\\D3D12\\D3D12Core.dll",
+      "d3d12core_file_version": "1.621.0.0",
+      "agility_exe_local_loaded": true,
+      "exe_local_d3d12core_path": "<repo>\\build\\release\\bin\\D3D12\\D3D12Core.dll",
+      "exe_local_d3d12core_present": true,
+      "exe_local_d3d12core_file_version": "1.621.0.0",
+      "exe_exports_found": true,
+      "exe_D3D12SDKVersion": 621,
+      "exe_D3D12SDKPath": ".\\D3D12\\",
+      "header_D3D12_SDK_VERSION": 621,
+      "device_configuration_available": true,
+      "device_configuration_sdk_version": 621,
+      "sdk_layers_path": "",
+      "debug_layer_requested": false,
+      "debug_layer": false,
+      "gpu_based_validation": false,
+      "dxgi_debug_factory": false,
+      "info_queue_callback": false
+    },
+    "adapter": {
+      "name": "Intel(R) Arc(TM) 140V GPU (16GB)",
+      "vendor_id": "0x8086",
+      "device_id": "0x64A0",
+      "subsys_id": "0x383E17AA",
+      "revision": 4,
+      "dedicated_video_memory_bytes": 134217728,
+      "dedicated_system_memory_bytes": 0,
+      "shared_system_memory_bytes": 29470189240,
+      "software": false,
+      "umd_version": "32.0.101.8860"
+    },
+    "device_feature_level": "12_2",
+    "caps": {
+      "adapter": {
+        "name": "Intel(R) Arc(TM) 140V GPU (16GB)",
+        "vendor_id": "0x8086",
+        "device_id": "0x64A0",
+        "subsys_id": "0x383E17AA",
+        "revision": 4,
+        "dedicated_video_memory_bytes": 134217728,
+        "dedicated_system_memory_bytes": 0,
+        "shared_system_memory_bytes": 29470189240,
+        "software": false,
+        "umd_version": "32.0.101.8860"
+      },
+      "driver": {
+        "umd_version": "32.0.101.8860",
+        "query": "IDXGIAdapter::CheckInterfaceSupport(__uuidof(IDXGIDevice))"
+      },
+      "video_memory": {
+        "local": {
+          "budget_bytes": 28664882872,
+          "current_usage_bytes": 577536,
+          "available_for_reservation_bytes": 14466659164,
+          "current_reservation_bytes": 0
+        },
+        "non_local": {
+          "budget_bytes": 0,
+          "current_usage_bytes": 0,
+          "available_for_reservation_bytes": 0,
+          "current_reservation_bytes": 0
+        }
+      },
+      "architecture1": {
+        "supported": true,
+        "NodeIndex": 0,
+        "TileBasedRenderer": false,
+        "UMA": true,
+        "CacheCoherentUMA": false,
+        "IsolatedMMU": true
+      },
+      "max_feature_level": "12_2",
+      "highest_shader_model": "6.10",
+      "header_highest_shader_model": "6.10",
+      "root_signature": "1.2",
+      "options": {
+        "D3D12_OPTIONS": {
+          "supported": true,
+          "DoublePrecisionFloatShaderOps": true,
+          "OutputMergerLogicOp": true,
+          "MinPrecisionSupport": {
+            "raw": 2,
+            "flags": [
+              "D3D12_SHADER_MIN_PRECISION_SUPPORT_16_BIT"
+            ]
+          },
+          "TiledResourcesTier": "D3D12_TILED_RESOURCES_TIER_4",
+          "ResourceBindingTier": "D3D12_RESOURCE_BINDING_TIER_3",
+          "PSSpecifiedStencilRefSupported": true,
+          "TypedUAVLoadAdditionalFormats": true,
+          "ROVsSupported": true,
+          "ConservativeRasterizationTier": "D3D12_CONSERVATIVE_RASTERIZATION_TIER_3",
+          "MaxGPUVirtualAddressBitsPerResource": 44,
+          "StandardSwizzle64KBSupported": false,
+          "CrossNodeSharingTier": "D3D12_CROSS_NODE_SHARING_TIER_NOT_SUPPORTED",
+          "CrossAdapterRowMajorTextureSupported": true,
+          "VPAndRTArrayIndexFromAnyShaderFeedingRasterizerSupportedWithoutGSEmulation": true,
+          "ResourceHeapTier": "D3D12_RESOURCE_HEAP_TIER_2"
+        },
+        "D3D12_OPTIONS1": {
+          "supported": true,
+          "WaveOps": true,
+          "WaveLaneCountMin": 16,
+          "WaveLaneCountMax": 32,
+          "TotalLaneCount": 2048,
+          "ExpandedComputeResourceStates": true,
+          "Int64ShaderOps": true
+        },
+        "D3D12_OPTIONS2": {
+          "supported": true,
+          "DepthBoundsTestSupported": true,
+          "ProgrammableSamplePositionsTier": "D3D12_PROGRAMMABLE_SAMPLE_POSITIONS_TIER_1"
+        },
+        "D3D12_OPTIONS3": {
+          "supported": true,
+          "CopyQueueTimestampQueriesSupported": true,
+          "CastingFullyTypedFormatSupported": true,
+          "WriteBufferImmediateSupportFlags": {
+            "raw": 15,
+            "flags": [
+              "D3D12_COMMAND_LIST_SUPPORT_FLAG_DIRECT",
+              "D3D12_COMMAND_LIST_SUPPORT_FLAG_BUNDLE",
+              "D3D12_COMMAND_LIST_SUPPORT_FLAG_COMPUTE",
+              "D3D12_COMMAND_LIST_SUPPORT_FLAG_COPY"
+            ]
+          },
+          "ViewInstancingTier": "D3D12_VIEW_INSTANCING_TIER_2",
+          "BarycentricsSupported": true
+        },
+        "D3D12_OPTIONS4": {
+          "supported": true,
+          "MSAA64KBAlignedTextureSupported": true,
+          "SharedResourceCompatibilityTier": "D3D12_SHARED_RESOURCE_COMPATIBILITY_TIER_2",
+          "Native16BitShaderOpsSupported": true
+        },
+        "D3D12_OPTIONS5": {
+          "supported": true,
+          "SRVOnlyTiledResourceTier3": true,
+          "RenderPassesTier": "D3D12_RENDER_PASS_TIER_2",
+          "RaytracingTier": "D3D12_RAYTRACING_TIER_1_1"
+        },
+        "D3D12_OPTIONS6": {
+          "supported": true,
+          "AdditionalShadingRatesSupported": true,
+          "PerPrimitiveShadingRateSupportedWithViewportIndexing": true,
+          "VariableShadingRateTier": "D3D12_VARIABLE_SHADING_RATE_TIER_2",
+          "ShadingRateImageTileSize": 8,
+          "BackgroundProcessingSupported": true
+        },
+        "D3D12_OPTIONS7": {
+          "supported": true,
+          "MeshShaderTier": "D3D12_MESH_SHADER_TIER_1",
+          "SamplerFeedbackTier": "D3D12_SAMPLER_FEEDBACK_TIER_1_0"
+        },
+        "D3D12_OPTIONS8": {
+          "supported": true,
+          "UnalignedBlockTexturesSupported": true
+        },
+        "D3D12_OPTIONS9": {
+          "supported": true,
+          "MeshShaderPipelineStatsSupported": true,
+          "MeshShaderSupportsFullRangeRenderTargetArrayIndex": true,
+          "AtomicInt64OnTypedResourceSupported": true,
+          "AtomicInt64OnGroupSharedSupported": false,
+          "DerivativesInMeshAndAmplificationShadersSupported": false,
+          "WaveMMATier": "D3D12_WAVE_MMA_TIER_NOT_SUPPORTED"
+        },
+        "D3D12_OPTIONS10": {
+          "supported": true,
+          "VariableRateShadingSumCombinerSupported": false,
+          "MeshShaderPerPrimitiveShadingRateSupported": true
+        },
+        "D3D12_OPTIONS11": {
+          "supported": true,
+          "AtomicInt64OnDescriptorHeapResourceSupported": true
+        },
+        "D3D12_OPTIONS12": {
+          "supported": true,
+          "MSPrimitivesPipelineStatisticIncludesCulledPrimitives": "D3D12_TRI_STATE_TRUE",
+          "EnhancedBarriersSupported": true,
+          "RelaxedFormatCastingSupported": true
+        },
+        "D3D12_OPTIONS13": {
+          "supported": true,
+          "UnrestrictedBufferTextureCopyPitchSupported": true,
+          "UnrestrictedVertexElementAlignmentSupported": true,
+          "InvertedViewportHeightFlipsYSupported": true,
+          "InvertedViewportDepthFlipsZSupported": true,
+          "TextureCopyBetweenDimensionsSupported": true,
+          "AlphaBlendFactorSupported": true
+        },
+        "D3D12_OPTIONS14": {
+          "supported": true,
+          "AdvancedTextureOpsSupported": true,
+          "WriteableMSAATexturesSupported": false,
+          "IndependentFrontAndBackStencilRefMaskSupported": true
+        },
+        "D3D12_OPTIONS15": {
+          "supported": true,
+          "TriangleFanSupported": true,
+          "DynamicIndexBufferStripCutSupported": true
+        },
+        "D3D12_OPTIONS16": {
+          "supported": true,
+          "DynamicDepthBiasSupported": true,
+          "GPUUploadHeapSupported": true
+        },
+        "D3D12_OPTIONS17": {
+          "supported": true,
+          "NonNormalizedCoordinateSamplersSupported": true,
+          "ManualWriteTrackingResourceSupported": false
+        },
+        "D3D12_OPTIONS18": {
+          "supported": true,
+          "RenderPassesValid": true
+        },
+        "D3D12_OPTIONS19": {
+          "supported": true,
+          "MismatchingOutputDimensionsSupported": true,
+          "SupportedSampleCountsWithNoOutputs": 31,
+          "PointSamplingAddressesNeverRoundUp": true,
+          "RasterizerDesc2Supported": true,
+          "NarrowQuadrilateralLinesSupported": true,
+          "AnisoFilterWithPointMipSupported": true,
+          "MaxSamplerDescriptorHeapSize": 4000,
+          "MaxSamplerDescriptorHeapSizeWithStaticSamplers": 2048,
+          "MaxViewDescriptorHeapSize": 1000000,
+          "ComputeOnlyCustomHeapSupported": false
+        },
+        "D3D12_OPTIONS20": {
+          "supported": true,
+          "ComputeOnlyWriteWatchSupported": true,
+          "RecreateAtTier": "D3D12_RECREATE_AT_TIER_1"
+        },
+        "D3D12_OPTIONS21": {
+          "supported": true,
+          "WorkGraphsTier": "D3D12_WORK_GRAPHS_TIER_1_0",
+          "ExecuteIndirectTier": "D3D12_EXECUTE_INDIRECT_TIER_1_0",
+          "SampleCmpGradientAndBiasSupported": false,
+          "ExtendedCommandInfoSupported": true
+        },
+        "D3D12_OPTIONS22": {
+          "supported": true,
+          "ShaderExecutionReorderingActuallyReorders": true,
+          "CreateByteOffsetViewsSupported": true,
+          "Max1DDispatchSize": 65535,
+          "Max1DDispatchMeshSize": 65535
+        }
+      },
+      "features": {
+        "SHADER_CACHE": {
+          "supported": true,
+          "SupportFlags": {
+            "raw": 111,
+            "flags": [
+              "D3D12_SHADER_CACHE_SUPPORT_SINGLE_PSO",
+              "D3D12_SHADER_CACHE_SUPPORT_LIBRARY",
+              "D3D12_SHADER_CACHE_SUPPORT_AUTOMATIC_INPROC_CACHE",
+              "D3D12_SHADER_CACHE_SUPPORT_AUTOMATIC_DISK_CACHE",
+              "D3D12_SHADER_CACHE_SUPPORT_SHADER_CONTROL_CLEAR",
+              "D3D12_SHADER_CACHE_SUPPORT_SHADER_SESSION_DELETE"
+            ]
+          }
+        },
+        "GPU_VIRTUAL_ADDRESS_SUPPORT": {
+          "supported": true,
+          "MaxGPUVirtualAddressBitsPerResource": 44,
+          "MaxGPUVirtualAddressBitsPerProcess": 49
+        },
+        "SERIALIZATION": {
+          "supported": true,
+          "NodeIndex": 0,
+          "HeapSerializationTier": "D3D12_HEAP_SERIALIZATION_TIER_0"
+        },
+        "EXISTING_HEAPS": {
+          "supported": true,
+          "Supported": true
+        },
+        "DISPLAYABLE": {
+          "supported": true,
+          "DisplayableTexture": true,
+          "SharedResourceCompatibilityTier": "D3D12_SHARED_RESOURCE_COMPATIBILITY_TIER_2"
+        },
+        "CROSS_NODE": {
+          "supported": true,
+          "SharingTier": "D3D12_CROSS_NODE_SHARING_TIER_NOT_SUPPORTED",
+          "AtomicShaderInstructions": false
+        },
+        "PREDICATION": {
+          "supported": false,
+          "hresult": "0x80070057 The parameter is incorrect."
+        },
+        "HARDWARE_COPY": {
+          "supported": false,
+          "hresult": "0x80070057 The parameter is incorrect."
+        },
+        "D3D12_TIGHT_ALIGNMENT": {
+          "supported": true,
+          "SupportTier": "D3D12_TIGHT_ALIGNMENT_TIER_1"
+        },
+        "APPLICATION_SPECIFIC_DRIVER_STATE": {
+          "supported": true,
+          "Supported": true
+        },
+        "BYTECODE_BYPASS_HASH_SUPPORTED": {
+          "supported": true,
+          "Supported": true
+        },
+        "EXPLICIT_PSDBS": {
+          "supported": true,
+          "ExplicitPsdbsSupported": true
+        },
+        "COMMAND_QUEUE_PRIORITY": {
+          "direct_high": {
+            "supported": true,
+            "PriorityForTypeIsSupported": true
+          },
+          "direct_global_realtime": {
+            "supported": true,
+            "PriorityForTypeIsSupported": true
+          },
+          "compute_high": {
+            "supported": true,
+            "PriorityForTypeIsSupported": true
+          },
+          "compute_global_realtime": {
+            "supported": true,
+            "PriorityForTypeIsSupported": true
+          }
+        }
+      },
+      "heap_properties": {
+        "DEFAULT": {
+          "CPUPageProperty": "D3D12_CPU_PAGE_PROPERTY_NOT_AVAILABLE",
+          "MemoryPoolPreference": "D3D12_MEMORY_POOL_L0"
+        },
+        "UPLOAD": {
+          "CPUPageProperty": "D3D12_CPU_PAGE_PROPERTY_WRITE_COMBINE",
+          "MemoryPoolPreference": "D3D12_MEMORY_POOL_L0"
+        },
+        "READBACK": {
+          "CPUPageProperty": "D3D12_CPU_PAGE_PROPERTY_WRITE_BACK",
+          "MemoryPoolPreference": "D3D12_MEMORY_POOL_L0"
+        }
+      },
+      "summary": {
+        "uma": true,
+        "cache_coherent_uma": false,
+        "gpu_upload_heap": true,
+        "max_feature_level": "12_2",
+        "highest_shader_model": "6.10",
+        "root_signature": "1.2",
+        "wave_lane_count_min": 16,
+        "wave_lane_count_max": 32,
+        "total_lane_count": 2048,
+        "raytracing_tier": "D3D12_RAYTRACING_TIER_1_1",
+        "variable_shading_rate_tier": "D3D12_VARIABLE_SHADING_RATE_TIER_2",
+        "mesh_shader_tier": "D3D12_MESH_SHADER_TIER_1",
+        "sampler_feedback_tier": "D3D12_SAMPLER_FEEDBACK_TIER_1_0",
+        "enhanced_barriers": true,
+        "work_graphs_tier": "D3D12_WORK_GRAPHS_TIER_1_0"
+      }
+    },
+    "uma_strategy": {
+      "strategy": "gpu_upload_heap",
+      "reason": "D3D12_OPTIONS16.GPUUploadHeapSupported: CPU-written/GPU-read buffers live in D3D12_HEAP_TYPE_GPU_UPLOAD (CPU-visible, GPU-preferred pool); no staging copy",
+      "uma": true,
+      "cache_coherent_uma": false,
+      "gpu_upload_heap_supported": true,
+      "cpu_write_heap_type": 5,
+      "cpu_write_combined": true,
+      "zero_copy": true,
+      "cpu_access_rule": "write-only: never read CPU-write mappings (uncached WC); use readback heaps for CPU reads"
+    },
+    "shader_model_verification": {
+      "reported_highest": "6.10",
+      "variants": [
+        {
+          "profile": "cs_6_6",
+          "result": "executed_ok"
+        },
+        {
+          "profile": "cs_6_8",
+          "result": "executed_ok"
+        },
+        {
+          "profile": "cs_6_9",
+          "result": "executed_ok"
+        },
+        {
+          "profile": "cs_6_10",
+          "result": "executed_ok"
+        }
+      ],
+      "highest_verified_by_execution": "6.10"
+    },
+    "pso_cache_selftest": {
+      "key": "870e131e6cc02f75",
+      "file_bytes": 2416,
+      "library_supported": true,
+      "first_open": "fresh",
+      "first_hits": 0,
+      "first_misses": 1,
+      "saved": true,
+      "second_open": "loaded",
+      "second_hits": 1,
+      "second_misses": 0,
+      "ok": true
+    },
+    "microbench": {
+      "timestamp_frequency_hz": 19200000,
+      "fp32_fma": {
+        "threads": 1048576,
+        "iterations_per_thread": 256,
+        "flops_per_dispatch": 68719500000.0,
+        "results_finite": true,
+        "samples_tflops": [
+          0.747441,
+          1.55267,
+          2.40413,
+          2.45834,
+          2.54169
+        ],
+        "best_tflops": 2.54169,
+        "median_tflops": 2.40413
+      },
+      "copy_compute": {
+        "bytes": 268435456,
+        "note": "GBps = bytes copied / s (1e9); traffic_GBps counts read + write",
+        "verified": true,
+        "samples_GBps": [
+          46.6468,
+          46.5756,
+          47.084,
+          46.9425,
+          45.9252,
+          46.052,
+          45.9302,
+          35.2444
+        ],
+        "best_GBps": 47.084,
+        "median_GBps": 46.3138,
+        "best_traffic_GBps": 94.1681
+      },
+      "copy_engine": {
+        "bytes": 268435456,
+        "note": "ID3D12GraphicsCommandList::CopyBufferRegion on the direct queue",
+        "verified": true,
+        "samples_GBps": [
+          36.4158,
+          35.418,
+          36.0538,
+          36.824,
+          36.1142,
+          37.0094,
+          36.6895,
+          35.6335
+        ],
+        "best_GBps": 37.0094,
+        "median_GBps": 36.265,
+        "best_traffic_GBps": 74.0187
+      },
+      "empty_dispatch": {
+        "dispatches": 2000,
+        "back_to_back_us_per_dispatch": 0.881953,
+        "serialized_us_per_dispatch": 0.881797
+      },
+      "reference": {
+        "fp32_tflops_spec": 3.99,
+        "fp32_basis": "Arc 140V spec: 8 Xe2 cores x 128 FP32 lanes x 2 FLOP/FMA x 1.95 GHz",
+        "memory_GBps_spec": 136.5,
+        "memory_basis": "LPDDR5X-8533, 128-bit bus, shared CPU/GPU/NPU"
+      },
+      "elapsed_s": 1.58199,
+      "time_budget_s": 20,
+      "validation_errors": 0
+    },
+    "validation_errors": 0,
+    "device_removed_reason": "0x00000000 The operation completed successfully."
+  },
+  "gpu_ext": {
+    "schema": "vi.gpu_ext.probe/1",
+    "benchmarks": true,
+    "d3d12": {
+      "adapter": "Intel(R) Arc(TM) 140V GPU (16GB)",
+      "vendor_id": "0x8086",
+      "device_id": "0x64A0",
+      "luid": "00000000:0000FE9E",
+      "dedicated_video_memory": 134217728,
+      "shared_system_memory": 29470189240,
+      "max_feature_level": "12_2",
+      "d3d12core_path": "<repo>\\build\\release\\bin\\D3D12\\D3D12Core.dll",
+      "debug_layer": false
+    },
+    "xess": {
+      "available": true,
+      "sdk_dir_dlls": [
+        {
+          "present": true,
+          "path": "<repo>\\build\\release\\bin\\libxess.dll",
+          "size_bytes": 77795704,
+          "file_version": "2.0.2.68",
+          "product_version": "2.0.2.68",
+          "name": "libxess.dll"
+        },
+        {
+          "present": true,
+          "path": "<repo>\\build\\release\\bin\\libxess_fg.dll",
+          "size_bytes": 22957432,
+          "file_version": "1.3.1.78",
+          "product_version": "1.3.1.78",
+          "name": "libxess_fg.dll"
+        },
+        {
+          "present": true,
+          "path": "<repo>\\build\\release\\bin\\libxell.dll",
+          "size_bytes": 415368,
+          "file_version": "1.3.2.10",
+          "product_version": "1.3.2.10",
+          "name": "libxell.dll"
+        },
+        {
+          "present": true,
+          "path": "<repo>\\build\\release\\bin\\libxess_dx11.dll",
+          "size_bytes": 156016,
+          "file_version": "2.0.2.68",
+          "product_version": "2.0.2.68",
+          "name": "libxess_dx11.dll"
+        }
+      ],
+      "sr": {
+        "dll_present": true,
+        "dll": {
+          "name": "libxess.dll",
+          "loaded": true,
+          "loaded_from": "<repo>\\build\\release\\bin\\libxess.dll",
+          "file_version": "2.0.2.68",
+          "product_version": "2.0.2.68"
+        },
+        "missing_exports": [],
+        "get_version_result": {
+          "code": 0,
+          "name": "XESS_RESULT_SUCCESS"
+        },
+        "version": "2.0.2",
+        "create_context_result": {
+          "code": 0,
+          "name": "XESS_RESULT_SUCCESS"
+        },
+        "context_created": true,
+        "is_optimal_driver_result": {
+          "code": 0,
+          "name": "XESS_RESULT_SUCCESS"
+        },
+        "driver_is_optimal": true,
+        "xefx_version_result": {
+          "code": 0,
+          "name": "XESS_RESULT_SUCCESS"
+        },
+        "xefx_version": "0.0.0",
+        "output_resolution": {
+          "width": 1920,
+          "height": 1200
+        },
+        "presets": [
+          {
+            "preset": "ULTRA_PERFORMANCE",
+            "enum_value": 100,
+            "result": {
+              "code": 0,
+              "name": "XESS_RESULT_SUCCESS"
+            },
+            "optimal": {
+              "width": 640,
+              "height": 400
+            },
+            "min": {
+              "width": 640,
+              "height": 400
+            },
+            "max": {
+              "width": 1920,
+              "height": 1200
+            },
+            "scale_x": 3,
+            "scale_y": 3,
+            "documented_scale": 3
+          },
+          {
+            "preset": "PERFORMANCE",
+            "enum_value": 101,
+            "result": {
+              "code": 0,
+              "name": "XESS_RESULT_SUCCESS"
+            },
+            "optimal": {
+              "width": 835,
+              "height": 522
+            },
+            "min": {
+              "width": 835,
+              "height": 522
+            },
+            "max": {
+              "width": 1920,
+              "height": 1200
+            },
+            "scale_x": 2.2994,
+            "scale_y": 2.29885,
+            "documented_scale": 2.3
+          },
+          {
+            "preset": "BALANCED",
+            "enum_value": 102,
+            "result": {
+              "code": 0,
+              "name": "XESS_RESULT_SUCCESS"
+            },
+            "optimal": {
+              "width": 960,
+              "height": 600
+            },
+            "min": {
+              "width": 960,
+              "height": 600
+            },
+            "max": {
+              "width": 1920,
+              "height": 1200
+            },
+            "scale_x": 2,
+            "scale_y": 2,
+            "documented_scale": 2
+          },
+          {
+            "preset": "QUALITY",
+            "enum_value": 103,
+            "result": {
+              "code": 0,
+              "name": "XESS_RESULT_SUCCESS"
+            },
+            "optimal": {
+              "width": 1130,
+              "height": 706
+            },
+            "min": {
+              "width": 1130,
+              "height": 706
+            },
+            "max": {
+              "width": 1920,
+              "height": 1200
+            },
+            "scale_x": 1.69912,
+            "scale_y": 1.69972,
+            "documented_scale": 1.7
+          },
+          {
+            "preset": "ULTRA_QUALITY",
+            "enum_value": 104,
+            "result": {
+              "code": 0,
+              "name": "XESS_RESULT_SUCCESS"
+            },
+            "optimal": {
+              "width": 1280,
+              "height": 800
+            },
+            "min": {
+              "width": 1280,
+              "height": 800
+            },
+            "max": {
+              "width": 1920,
+              "height": 1200
+            },
+            "scale_x": 1.5,
+            "scale_y": 1.5,
+            "documented_scale": 1.5
+          },
+          {
+            "preset": "ULTRA_QUALITY_PLUS",
+            "enum_value": 105,
+            "result": {
+              "code": 0,
+              "name": "XESS_RESULT_SUCCESS"
+            },
+            "optimal": {
+              "width": 1477,
+              "height": 924
+            },
+            "min": {
+              "width": 1477,
+              "height": 924
+            },
+            "max": {
+              "width": 1920,
+              "height": 1200
+            },
+            "scale_x": 1.29993,
+            "scale_y": 1.2987,
+            "documented_scale": 1.3
+          },
+          {
+            "preset": "AA",
+            "enum_value": 106,
+            "result": {
+              "code": 0,
+              "name": "XESS_RESULT_SUCCESS"
+            },
+            "optimal": {
+              "width": 1920,
+              "height": 1200
+            },
+            "min": {
+              "width": 1920,
+              "height": 1200
+            },
+            "max": {
+              "width": 1920,
+              "height": 1200
+            },
+            "scale_x": 1,
+            "scale_y": 1,
+            "documented_scale": 1
+          }
+        ],
+        "properties": {
+          "result": {
+            "code": 0,
+            "name": "XESS_RESULT_SUCCESS"
+          },
+          "required_descriptor_count": 249,
+          "temp_buffer_heap_size": 23265280,
+          "temp_texture_heap_size": 60751872
+        },
+        "init": {
+          "quality": "BALANCED",
+          "seconds": 10.6837,
+          "result": {
+            "code": 0,
+            "name": "XESS_RESULT_SUCCESS"
+          },
+          "ok": true,
+          "get_init_params_result": {
+            "code": 0,
+            "name": "XESS_RESULT_SUCCESS"
+          },
+          "readback_output": {
+            "width": 1920,
+            "height": 1200
+          },
+          "readback_quality": 102
+        },
+        "destroy_context_result": {
+          "code": 0,
+          "name": "XESS_RESULT_SUCCESS"
+        }
+      },
+      "fg": {
+        "dll_present": true,
+        "dll": {
+          "name": "libxess_fg.dll",
+          "loaded": true,
+          "loaded_from": "<repo>\\build\\release\\bin\\libxess_fg.dll",
+          "file_version": "1.3.1.78",
+          "product_version": "1.3.1.78"
+        },
+        "missing_exports": [],
+        "get_version_result": {
+          "code": 0,
+          "name": "XEFG_SWAPCHAIN_RESULT_SUCCESS"
+        },
+        "version": "1.3.1",
+        "swapchain_init": "requires swapchain: xefgSwapChainD3D12InitFromSwapChain / InitFromSwapChainDesc need an IDXGISwapChain (or HWND + DXGI_SWAP_CHAIN_DESC1) and the presenting command queue; not attempted headless",
+        "create_context_result": {
+          "code": 0,
+          "name": "XEFG_SWAPCHAIN_RESULT_SUCCESS"
+        },
+        "context_created": true,
+        "get_properties_result": {
+          "code": 0,
+          "name": "XEFG_SWAPCHAIN_RESULT_SUCCESS"
+        },
+        "max_supported_interpolations": 3,
+        "d3d12_properties": {
+          "result": {
+            "code": 0,
+            "name": "XEFG_SWAPCHAIN_RESULT_SUCCESS"
+          },
+          "backbuffer": {
+            "width": 1920,
+            "height": 1200
+          },
+          "required_descriptor_count": 405,
+          "temp_buffer_heap_size": 67108864,
+          "temp_texture_heap_size": 42991616,
+          "constant_buffer_size": 12976128,
+          "max_supported_interpolations": 3
+        },
+        "destroy_result": {
+          "code": 0,
+          "name": "XEFG_SWAPCHAIN_RESULT_SUCCESS"
+        }
+      },
+      "xell": {
+        "dll_present": true,
+        "dll": {
+          "name": "libxell.dll",
+          "loaded": true,
+          "loaded_from": "<repo>\\build\\release\\bin\\libxell.dll",
+          "file_version": "1.3.2.10",
+          "product_version": "1.3.2.10"
+        },
+        "missing_exports": [],
+        "get_version_result": {
+          "code": 0,
+          "name": "XELL_RESULT_SUCCESS"
+        },
+        "version": "1.3.2",
+        "latency_markers": "not exercised: xellSleep/xellAddMarkerData require a presenting frame loop",
+        "create_context_result": {
+          "code": 0,
+          "name": "XELL_RESULT_SUCCESS"
+        },
+        "context_created": true,
+        "default_sleep_mode": {
+          "result": {
+            "code": 0,
+            "name": "XELL_RESULT_SUCCESS"
+          },
+          "minimum_interval_us": 0,
+          "low_latency_mode": false,
+          "low_latency_boost": false
+        },
+        "destroy_result": {
+          "code": 0,
+          "name": "XELL_RESULT_SUCCESS"
+        }
+      },
+      "probe_seconds": 11.2492
+    },
+    "directstorage": {
+      "available": true,
+      "sdk_version_macro": 400,
+      "dll": {
+        "loaded": true,
+        "loaded_from": "<repo>\\build\\release\\bin\\dstorage.dll",
+        "file_version": "1.4.2611.2305",
+        "dstoragecore": {
+          "present": true,
+          "path": "<repo>\\build\\release\\bin\\dstoragecore.dll",
+          "size_bytes": 2842952,
+          "file_version": "1.4.2611.2305",
+          "product_version": "0.0.0.0"
+        }
+      },
+      "dll_present": true,
+      "has_DStorageCreateCompressionCodec": true,
+      "factory": {
+        "hresult": "0x00000000",
+        "ok": true
+      },
+      "factory_created": true,
+      "compression_support": {
+        "GDEFLATE": {
+          "create_queue1": {
+            "hresult": "0x00000000",
+            "ok": true
+          },
+          "support": {
+            "raw": 25,
+            "flags": [
+              "GPU_OPTIMIZED",
+              "USES_COMPUTE_QUEUE",
+              "USES_COPY_QUEUE"
+            ],
+            "path": "gpu_optimized_driver"
+          }
+        },
+        "ZSTD": {
+          "create_queue1": {
+            "hresult": "0x00000000",
+            "ok": true
+          },
+          "support": {
+            "raw": 26,
+            "flags": [
+              "GPU_FALLBACK",
+              "USES_COMPUTE_QUEUE",
+              "USES_COPY_QUEUE"
+            ],
+            "path": "gpu_builtin_fallback_shader"
+          }
+        },
+        "GDEFLATE_on_legacy_CreateQueue": {
+          "raw": 25,
+          "flags": [
+            "GPU_OPTIMIZED",
+            "USES_COMPUTE_QUEUE",
+            "USES_COPY_QUEUE"
+          ],
+          "path": "gpu_optimized_driver"
+        }
+      },
+      "test_file": {
+        "path": "<repo>\\build\\release\\bin\\vi_dstorage_probe_8424_59b98f71f2e.bin",
+        "bytes": 268435456,
+        "write": {
+          "hresult": "0x00000000",
+          "ok": true
+        },
+        "write_seconds": 0.467928,
+        "dstorage_reported_size": 268435456
+      },
+      "open_file": {
+        "hresult": "0x00000000",
+        "ok": true
+      },
+      "file_queue": {
+        "hresult": "0x00000000",
+        "ok": true
+      },
+      "memory": {
+        "bytes": 268435456,
+        "request_size": 16777216,
+        "requests_per_iteration": 16,
+        "result": {
+          "hresult": "0x00000000",
+          "ok": true
+        },
+        "completed": true,
+        "verify": {
+          "verified": true,
+          "first_mismatch_offset": null
+        },
+        "throughput": {
+          "iterations": [
+            {
+              "seconds": 0.156943,
+              "gb_per_s": 1.7104
+            },
+            {
+              "seconds": 0.157261,
+              "gb_per_s": 1.70694
+            },
+            {
+              "seconds": 0.151902,
+              "gb_per_s": 1.76716
+            }
+          ],
+          "best_gb_per_s": 1.76716,
+          "mean_gb_per_s": 1.72817,
+          "note": "informational; GB = 1e9 bytes; measured enqueue->fence completion"
+        }
+      },
+      "gpu_buffer": {
+        "bytes": 268435456,
+        "request_size": 16777216,
+        "requests_per_iteration": 16,
+        "create_buffer": {
+          "hresult": "0x00000000",
+          "ok": true
+        },
+        "result": {
+          "hresult": "0x00000000",
+          "ok": true
+        },
+        "completed": true,
+        "verify": {
+          "verified": true,
+          "first_mismatch_offset": null,
+          "readback": {
+            "hresult": "0x00000000",
+            "ok": true
+          }
+        },
+        "throughput": {
+          "iterations": [
+            {
+              "seconds": 0.21716,
+              "gb_per_s": 1.23612
+            },
+            {
+              "seconds": 0.158866,
+              "gb_per_s": 1.6897
+            },
+            {
+              "seconds": 0.162403,
+              "gb_per_s": 1.6529
+            }
+          ],
+          "best_gb_per_s": 1.6897,
+          "mean_gb_per_s": 1.52624,
+          "note": "informational; GB = 1e9 bytes; measured enqueue->fence completion"
+        }
+      },
+      "codec": [
+        {
+          "format": "GDEFLATE",
+          "create_codec": {
+            "hresult": "0x00000000",
+            "ok": true
+          },
+          "compress": {
+            "hresult": "0x00000000",
+            "ok": true
+          },
+          "uncompressed_bytes": 8388608,
+          "compressed_bytes": 597244,
+          "ratio": 14.0455,
+          "cpu_decompress": {
+            "hresult": "0x00000000",
+            "ok": true,
+            "verified": true
+          },
+          "gpu_decompress": {
+            "create_queue1": {
+              "hresult": "0x00000000",
+              "ok": true
+            },
+            "support": {
+              "raw": 25,
+              "flags": [
+                "GPU_OPTIMIZED",
+                "USES_COMPUTE_QUEUE",
+                "USES_COPY_QUEUE"
+              ],
+              "path": "gpu_optimized_driver"
+            },
+            "request": {
+              "hresult": "0x00000000",
+              "ok": true
+            },
+            "completed": true,
+            "readback": {
+              "hresult": "0x00000000",
+              "ok": true
+            },
+            "first_mismatch_offset": null,
+            "verified": true,
+            "support_after_use": {
+              "raw": 25,
+              "flags": [
+                "GPU_OPTIMIZED",
+                "USES_COMPUTE_QUEUE",
+                "USES_COPY_QUEUE"
+              ],
+              "path": "gpu_optimized_driver"
+            }
+          }
+        },
+        {
+          "format": "ZSTD",
+          "create_codec": {
+            "hresult": "0x00000000",
+            "ok": true
+          },
+          "compress": {
+            "hresult": "0x00000000",
+            "ok": true
+          },
+          "uncompressed_bytes": 8388608,
+          "compressed_bytes": 801359,
+          "ratio": 10.468,
+          "cpu_decompress": {
+            "hresult": "0x00000000",
+            "ok": true,
+            "verified": true
+          },
+          "gpu_decompress": {
+            "create_queue1": {
+              "hresult": "0x00000000",
+              "ok": true
+            },
+            "support": {
+              "raw": 26,
+              "flags": [
+                "GPU_FALLBACK",
+                "USES_COMPUTE_QUEUE",
+                "USES_COPY_QUEUE"
+              ],
+              "path": "gpu_builtin_fallback_shader"
+            },
+            "request": {
+              "hresult": "0x00000000",
+              "ok": true
+            },
+            "completed": true,
+            "readback": {
+              "hresult": "0x00000000",
+              "ok": true
+            },
+            "first_mismatch_offset": null,
+            "verified": true,
+            "support_after_use": {
+              "raw": 26,
+              "flags": [
+                "GPU_FALLBACK",
+                "USES_COMPUTE_QUEUE",
+                "USES_COPY_QUEUE"
+              ],
+              "path": "gpu_builtin_fallback_shader"
+            }
+          }
+        }
+      ],
+      "probe_seconds": 8.16721
+    },
+    "npu": {
+      "factory": "ok",
+      "factory_created": true,
+      "npu_found": true,
+      "npu": {
+        "luid": "00000000:00010C0D",
+        "in_lists": [
+          "D3D12_GENERIC_ML",
+          "WORKLOAD_ML_D3D12_NPU"
+        ],
+        "driver_description": "Intel(R) AI Boost",
+        "hardware_id_parts": {
+          "vendor_id": "0x8086",
+          "device_id": "0x643E",
+          "subsystem_id": "0x3806",
+          "subvendor_id": "0x17AA",
+          "revision_id": 4
+        },
+        "hardware_id": {
+          "vendor_id": "0x8086",
+          "device_id": "0x643E",
+          "subsys_id": "0x380617AA",
+          "revision": 4
+        },
+        "driver_version": "0.0.0.0",
+        "is_hardware": true,
+        "is_integrated": null,
+        "is_detachable": false,
+        "dedicated_adapter_memory": 0,
+        "dedicated_system_memory": 0,
+        "shared_system_memory": 29470189240,
+        "memory_budget_node0": {
+          "local": {
+            "budget": 28664882872,
+            "current_usage": 0,
+            "available_for_reservation": 14466659164,
+            "current_reservation": 0
+          },
+          "non_local": {
+            "budget": 0,
+            "current_usage": 0,
+            "available_for_reservation": 0,
+            "current_reservation": 0
+          }
+        },
+        "attributes": {
+          "D3D11_GRAPHICS": false,
+          "D3D12_GRAPHICS": false,
+          "D3D12_CORE_COMPUTE": false,
+          "D3D12_GENERIC_ML": true,
+          "D3D12_GENERIC_MEDIA": false,
+          "HARDWARE_TYPE_GPU": false,
+          "HARDWARE_TYPE_COMPUTE_ACCELERATOR": false,
+          "HARDWARE_TYPE_NPU": true,
+          "HARDWARE_TYPE_MEDIA_ACCELERATOR": false
+        },
+        "is_npu": true,
+        "npu_reason": "DXCORE_HARDWARE_TYPE_ATTRIBUTE_NPU",
+        "intel_ai_boost": true
+      },
+      "lists": {
+        "D3D12_GENERIC_ML": {
+          "count": 3,
+          "luids": [
+            "00000000:0000FE9E",
+            "00000000:00010B89",
+            "00000000:00010C0D"
+          ]
+        },
+        "D3D12_CORE_COMPUTE": {
+          "count": 2,
+          "luids": [
+            "00000000:0000FE9E",
+            "00000000:00010B89"
+          ]
+        },
+        "D3D12_GRAPHICS": {
+          "count": 2,
+          "luids": [
+            "00000000:0000FE9E",
+            "00000000:00010B89"
+          ]
+        }
+      },
+      "workload_ml_npu": {
+        "available": true,
+        "count": 1,
+        "luids": [
+          "00000000:00010C0D"
+        ]
+      },
+      "adapter_count": 3,
+      "adapters": [
+        {
+          "luid": "00000000:0000FE9E",
+          "in_lists": [
+            "D3D12_GENERIC_ML",
+            "D3D12_CORE_COMPUTE",
+            "D3D12_GRAPHICS"
+          ],
+          "driver_description": "Intel(R) Arc(TM) 140V GPU (16GB)",
+          "hardware_id_parts": {
+            "vendor_id": "0x8086",
+            "device_id": "0x64A0",
+            "subsystem_id": "0x383E",
+            "subvendor_id": "0x17AA",
+            "revision_id": 4
+          },
+          "hardware_id": {
+            "vendor_id": "0x8086",
+            "device_id": "0x64A0",
+            "subsys_id": "0x383E17AA",
+            "revision": 4
+          },
+          "driver_version": "32.0.101.8860",
+          "is_hardware": true,
+          "is_integrated": true,
+          "is_detachable": false,
+          "dedicated_adapter_memory": 134217728,
+          "dedicated_system_memory": 0,
+          "shared_system_memory": 29470189240,
+          "memory_budget_node0": {
+            "local": {
+              "budget": 28664882872,
+              "current_usage": 5808128,
+              "available_for_reservation": 14466659164,
+              "current_reservation": 0
+            },
+            "non_local": {
+              "budget": 0,
+              "current_usage": 0,
+              "available_for_reservation": 0,
+              "current_reservation": 0
+            }
+          },
+          "attributes": {
+            "D3D11_GRAPHICS": true,
+            "D3D12_GRAPHICS": true,
+            "D3D12_CORE_COMPUTE": true,
+            "D3D12_GENERIC_ML": true,
+            "D3D12_GENERIC_MEDIA": true,
+            "HARDWARE_TYPE_GPU": true,
+            "HARDWARE_TYPE_COMPUTE_ACCELERATOR": false,
+            "HARDWARE_TYPE_NPU": false,
+            "HARDWARE_TYPE_MEDIA_ACCELERATOR": false
+          },
+          "is_npu": false,
+          "npu_reason": "not an NPU",
+          "intel_ai_boost": false
+        },
+        {
+          "luid": "00000000:00010B89",
+          "in_lists": [
+            "D3D12_GENERIC_ML",
+            "D3D12_CORE_COMPUTE",
+            "D3D12_GRAPHICS"
+          ],
+          "driver_description": "Microsoft Basic Render Driver",
+          "hardware_id_parts": {
+            "vendor_id": "0x1414",
+            "device_id": "0x008C",
+            "subsystem_id": "0x0000",
+            "subvendor_id": "0x0000",
+            "revision_id": 0
+          },
+          "hardware_id": {
+            "vendor_id": "0x1414",
+            "device_id": "0x008C",
+            "subsys_id": "0x0000",
+            "revision": 0
+          },
+          "driver_version": "10.0.26100.10032",
+          "is_hardware": false,
+          "is_integrated": false,
+          "is_detachable": false,
+          "dedicated_adapter_memory": 0,
+          "dedicated_system_memory": 0,
+          "shared_system_memory": 29470189240,
+          "memory_budget_node0": {
+            "local": {
+              "budget": 28664882872,
+              "current_usage": 0,
+              "available_for_reservation": 14466659164,
+              "current_reservation": 0
+            },
+            "non_local": {
+              "budget": 0,
+              "current_usage": 0,
+              "available_for_reservation": 0,
+              "current_reservation": 0
+            }
+          },
+          "attributes": {
+            "D3D11_GRAPHICS": true,
+            "D3D12_GRAPHICS": true,
+            "D3D12_CORE_COMPUTE": true,
+            "D3D12_GENERIC_ML": true,
+            "D3D12_GENERIC_MEDIA": false,
+            "HARDWARE_TYPE_GPU": true,
+            "HARDWARE_TYPE_COMPUTE_ACCELERATOR": false,
+            "HARDWARE_TYPE_NPU": false,
+            "HARDWARE_TYPE_MEDIA_ACCELERATOR": false
+          },
+          "is_npu": false,
+          "npu_reason": "not an NPU",
+          "intel_ai_boost": false
+        },
+        {
+          "luid": "00000000:00010C0D",
+          "in_lists": [
+            "D3D12_GENERIC_ML",
+            "WORKLOAD_ML_D3D12_NPU"
+          ],
+          "driver_description": "Intel(R) AI Boost",
+          "hardware_id_parts": {
+            "vendor_id": "0x8086",
+            "device_id": "0x643E",
+            "subsystem_id": "0x3806",
+            "subvendor_id": "0x17AA",
+            "revision_id": 4
+          },
+          "hardware_id": {
+            "vendor_id": "0x8086",
+            "device_id": "0x643E",
+            "subsys_id": "0x380617AA",
+            "revision": 4
+          },
+          "driver_version": "0.0.0.0",
+          "is_hardware": true,
+          "is_integrated": null,
+          "is_detachable": false,
+          "dedicated_adapter_memory": 0,
+          "dedicated_system_memory": 0,
+          "shared_system_memory": 29470189240,
+          "memory_budget_node0": {
+            "local": {
+              "budget": 28664882872,
+              "current_usage": 0,
+              "available_for_reservation": 14466659164,
+              "current_reservation": 0
+            },
+            "non_local": {
+              "budget": 0,
+              "current_usage": 0,
+              "available_for_reservation": 0,
+              "current_reservation": 0
+            }
+          },
+          "attributes": {
+            "D3D11_GRAPHICS": false,
+            "D3D12_GRAPHICS": false,
+            "D3D12_CORE_COMPUTE": false,
+            "D3D12_GENERIC_ML": true,
+            "D3D12_GENERIC_MEDIA": false,
+            "HARDWARE_TYPE_GPU": false,
+            "HARDWARE_TYPE_COMPUTE_ACCELERATOR": false,
+            "HARDWARE_TYPE_NPU": true,
+            "HARDWARE_TYPE_MEDIA_ACCELERATOR": false
+          },
+          "is_npu": true,
+          "npu_reason": "DXCORE_HARDWARE_TYPE_ATTRIBUTE_NPU",
+          "intel_ai_boost": true
+        }
+      ],
+      "probe_seconds": 0.113755
+    },
+    "frame_pacing": {
+      "ok": true,
+      "config": {
+        "width": 1280,
+        "height": 800,
+        "vsync_frames": 600,
+        "uncapped_frames": 600,
+        "warmup_frames": 30,
+        "max_frame_latency": 1,
+        "allow_tearing": true,
+        "offscreen": false
+      },
+      "tearing_supported": true,
+      "display": {
+        "window_x": 320,
+        "window_y": 200,
+        "monitor": "\\\\.\\DISPLAY1",
+        "mode_width": 1920,
+        "mode_height": 1200,
+        "refresh_hz": 60,
+        "dwm_refresh_hz": 100,
+        "dwm_compose_hz": 100,
+        "dwm_refresh_period_ms": 10,
+        "window_dpi": 96,
+        "window_dpi_awareness": 2
+      },
+      "swapchain": {
+        "swap_effect": "DXGI_SWAP_EFFECT_FLIP_DISCARD",
+        "buffer_count": 3,
+        "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+        "frame_latency_waitable": true,
+        "allow_tearing_flag": true,
+        "max_frame_latency": 1
+      },
+      "phases": [
+        {
+          "name": "vsync",
+          "sync_interval": 1,
+          "present_flags": 0,
+          "present_flags_names": "",
+          "requested_frames": 600,
+          "warmup_frames": 30,
+          "wall_seconds": 10.6165,
+          "measured_frames": 600,
+          "cpu_frame_interval_ms": {
+            "count": 600,
+            "min_ms": 4.379,
+            "mean_ms": 16.8047,
+            "stddev_ms": 1.77846,
+            "p50_ms": 16.6651,
+            "p90_ms": 16.8092,
+            "p95_ms": 17.1066,
+            "p99_ms": 22.9477,
+            "p999_ms": 33.4072,
+            "max_ms": 33.4072,
+            "avg_fps": 59.507,
+            "low_1pct_fps": 30.8746,
+            "low_01pct_fps": 29.9337,
+            "p99_fps": 43.5774,
+            "p999_fps": 29.9337
+          },
+          "present_call_ms": {
+            "count": 600,
+            "min_ms": 0.1895,
+            "mean_ms": 0.590485,
+            "stddev_ms": 1.49244,
+            "p50_ms": 0.3873,
+            "p90_ms": 0.6509,
+            "p95_ms": 0.9578,
+            "p99_ms": 3.3777,
+            "p999_ms": 16.71,
+            "max_ms": 16.71,
+            "avg_fps": 1693.52,
+            "low_1pct_fps": 69.0908,
+            "low_01pct_fps": 59.8444,
+            "p99_fps": 296.059,
+            "p999_fps": 59.8444
+          },
+          "occluded_presents": 0,
+          "waitable_timeouts": 0,
+          "last_present_count": 630,
+          "dxgi_frame_statistics": {
+            "samples": 599,
+            "unique_present_counts": 599,
+            "presents_elapsed": 598,
+            "vblanks_elapsed": 603,
+            "gaps_with_repeated_vblank": 5,
+            "display_interval_ms": {
+              "count": 598,
+              "min_ms": 16.6643,
+              "mean_ms": 16.8052,
+              "stddev_ms": 1.51754,
+              "p50_ms": 16.6659,
+              "p90_ms": 16.6662,
+              "p95_ms": 16.6663,
+              "p99_ms": 16.6684,
+              "p999_ms": 33.332,
+              "max_ms": 33.332,
+              "avg_fps": 59.5053,
+              "low_1pct_fps": 32.7283,
+              "low_01pct_fps": 30.0012,
+              "p99_fps": 59.9938,
+              "p999_fps": 30.0012
+            },
+            "available": true,
+            "failures": 1,
+            "last_failure": "0x887A000B An event (such as power cycle) interrupted the gathering of presentation statistics. Any previous statistics should be\r\nconsidered invalid."
+          }
+        },
+        {
+          "name": "uncapped_tearing",
+          "sync_interval": 0,
+          "present_flags": 512,
+          "present_flags_names": "DXGI_PRESENT_ALLOW_TEARING",
+          "requested_frames": 600,
+          "warmup_frames": 30,
+          "wall_seconds": 0.693263,
+          "measured_frames": 600,
+          "cpu_frame_interval_ms": {
+            "count": 600,
+            "min_ms": 0.4533,
+            "mean_ms": 1.07432,
+            "stddev_ms": 1.82739,
+            "p50_ms": 0.6582,
+            "p90_ms": 1.198,
+            "p95_ms": 3.4768,
+            "p99_ms": 16.3647,
+            "p999_ms": 16.6883,
+            "max_ms": 16.6883,
+            "avg_fps": 930.82,
+            "low_1pct_fps": 59.9953,
+            "low_01pct_fps": 59.9222,
+            "p99_fps": 61.1071,
+            "p999_fps": 59.9222
+          },
+          "present_call_ms": {
+            "count": 600,
+            "min_ms": 0.0746,
+            "mean_ms": 0.443452,
+            "stddev_ms": 1.41672,
+            "p50_ms": 0.2631,
+            "p90_ms": 0.5251,
+            "p95_ms": 0.6094,
+            "p99_ms": 12.8395,
+            "p999_ms": 13.695,
+            "max_ms": 13.695,
+            "avg_fps": 2255.04,
+            "low_1pct_fps": 74.0784,
+            "low_01pct_fps": 73.0194,
+            "p99_fps": 77.8847,
+            "p999_fps": 73.0194
+          },
+          "occluded_presents": 0,
+          "waitable_timeouts": 0,
+          "last_present_count": 1260,
+          "dxgi_frame_statistics": {
+            "samples": 600,
+            "unique_present_counts": 574,
+            "presents_elapsed": 599,
+            "vblanks_elapsed": 37,
+            "gaps_with_repeated_vblank": 4,
+            "display_interval_ms": null,
+            "display_interval_note": "not computed at sync interval 0: SyncQPCTime is a vblank timestamp, not a per-frame flip time",
+            "available": true,
+            "failures": 0
+          }
+        }
+      ],
+      "probe_seconds": 11.3802
+    }
+  },
+  "host_environment": {
+    "collected_utc": "2026-12-09T04:21:07+00:00",
+    "os": {
+      "Caption": "Microsoft Windows 11 Enterprise Insider Preview",
+      "Version": "10.0.26340",
+      "BuildNumber": "26340",
+      "OSArchitecture": "64-bit"
+    },
+    "system": {
+      "Manufacturer": "LENOVO",
+      "Model": "83JX",
+      "SystemFamily": "Yoga Slim 7 14ILL10",
+      "TotalPhysicalMemory": 33873780736
+    },
+    "bios": {
+      "Manufacturer": "LENOVO",
+      "SMBIOSBIOSVersion": "QSCN33WW",
+      "ReleaseDate": "/Date(1762300800000)/"
+    },
+    "cpu": {
+      "Name": "Intel(R) Core(TM) Ultra 7 258V",
+      "Caption": "Intel64 Family 6 Model 189 Stepping 1",
+      "ProcessorId": "BFEBFBFF000B06D1",
+      "NumberOfCores": 8,
+      "NumberOfLogicalProcessors": 8,
+      "MaxClockSpeed": 2200,
+      "L2CacheSize": 14336,
+      "L3CacheSize": 12288
+    },
+    "gpu": {
+      "Name": "Intel(R) Arc(TM) 140V GPU (16GB)",
+      "DriverVersion": "32.0.101.8860",
+      "DriverDate": "/Date(1782345600000)/",
+      "PNPDeviceID": "PCI\\VEN_8086&DEV_64A0&SUBSYS_383E17AA&REV_04\\3&11583659&1&10",
+      "CurrentHorizontalResolution": 1920,
+      "CurrentVerticalResolution": 1200,
+      "CurrentRefreshRate": 60,
+      "MaxRefreshRate": 60,
+      "MinRefreshRate": 60
+    },
+    "memory_modules": [
+      {
+        "Manufacturer": "Samsung",
+        "PartNumber": "                    ",
+        "Capacity": 4294967296,
+        "Speed": 8533,
+        "ConfiguredClockSpeed": 8533,
+        "SMBIOSMemoryType": 35
+      },
+      {
+        "Manufacturer": "Samsung",
+        "PartNumber": "                    ",
+        "Capacity": 4294967296,
+        "Speed": 8533,
+        "ConfiguredClockSpeed": 8533,
+        "SMBIOSMemoryType": 35
+      },
+      {
+        "Manufacturer": "Samsung",
+        "PartNumber": "                    ",
+        "Capacity": 4294967296,
+        "Speed": 8533,
+        "ConfiguredClockSpeed": 8533,
+        "SMBIOSMemoryType": 35
+      },
+      {
+        "Manufacturer": "Samsung",
+        "PartNumber": "                    ",
+        "Capacity": 4294967296,
+        "Speed": 8533,
+        "ConfiguredClockSpeed": 8533,
+        "SMBIOSMemoryType": 35
+      },
+      {
+        "Manufacturer": "Samsung",
+        "PartNumber": "                    ",
+        "Capacity": 4294967296,
+        "Speed": 8533,
+        "ConfiguredClockSpeed": 8533,
+        "SMBIOSMemoryType": 35
+      },
+      {
+        "Manufacturer": "Samsung",
+        "PartNumber": "                    ",
+        "Capacity": 4294967296,
+        "Speed": 8533,
+        "ConfiguredClockSpeed": 8533,
+        "SMBIOSMemoryType": 35
+      },
+      {
+        "Manufacturer": "Samsung",
+        "PartNumber": "                    ",
+        "Capacity": 4294967296,
+        "Speed": 8533,
+        "ConfiguredClockSpeed": 8533,
+        "SMBIOSMemoryType": 35
+      },
+      {
+        "Manufacturer": "Samsung",
+        "PartNumber": "                    ",
+        "Capacity": 4294967296,
+        "Speed": 8533,
+        "ConfiguredClockSpeed": 8533,
+        "SMBIOSMemoryType": 35
+      }
+    ],
+    "disks": {
+      "FriendlyName": "SAMSUNG MZAL81T0HFLB-00BL2",
+      "MediaType": "SSD",
+      "BusType": "NVMe",
+      "Size": 1024209543168,
+      "HealthStatus": "Healthy"
+    },
+    "volumes": {
+      "DriveLetter": "C",
+      "FileSystem": "NTFS",
+      "Size": 1021821579264,
+      "SizeRemaining": 68474441728
+    },
+    "npu_pnp": {
+      "FriendlyName": "Intel(R) AI Boost",
+      "Status": "OK",
+      "InstanceId": "PCI\\VEN_8086&DEV_643E&SUBSYS_380617AA&REV_04\\3&11583659&1&58"
+    },
+    "defender": {
+      "AMServiceEnabled": true,
+      "AntivirusEnabled": true,
+      "RealTimeProtectionEnabled": true,
+      "AntivirusSignatureVersion": "1.465.8.0",
+      "AMProductVersion": "4.18.26110.5"
+    },
+    "power": {
+      "active_scheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+      "battery": {
+        "Name": "L23C4PF3",
+        "EstimatedChargeRemaining": 79,
+        "BatteryStatus": 2
+      },
+      "power_mode_overlay": {
+        "ac": "ded574b5-45a0-4f42-8737-46345c09c238",
+        "dc": "961cc777-2547-4f9d-8174-7d86181b8a7a",
+        "on_ac": true,
+        "ac_mode": "best_performance",
+        "dc_mode": "best_power_efficiency"
+      }
+    },
+    "wsl": [
+      "NAME      STATE           VERSION",
+      "* Ubuntu    Running         2",
+      "  Debian    Stopped         2"
+    ],
+    "toolchain": {
+      "vs": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community",
+      "msvc": "14.51.36231",
+      "sdk": {
+        "version": "10.0.28000.0",
+        "include": [
+          "<repo>\\third_party\\winsdk\\c\\Include\\10.0.28000.0\\ucrt",
+          "<repo>\\third_party\\winsdk\\c\\Include\\10.0.28000.0\\um",
+          "<repo>\\third_party\\winsdk\\c\\Include\\10.0.28000.0\\shared",
+          "<repo>\\third_party\\winsdk\\c\\Include\\10.0.28000.0\\winrt",
+          "<repo>\\third_party\\winsdk\\c\\Include\\10.0.28000.0\\cppwinrt"
+        ],
+        "lib": [
+          "<repo>\\third_party\\winsdk_x64\\c\\ucrt\\x64",
+          "<repo>\\third_party\\winsdk_x64\\c\\um\\x64"
+        ],
+        "bin": "<repo>\\third_party\\winsdk\\c\\bin\\10.0.28000.0\\x64",
+        "source": "nuget"
+      },
+      "msvc_header_overlay": [
+        "__msvc_doom_core.hpp"
+      ],
+      "cmake": "cmake version 4.5.1",
+      "ninja": "1.13.2.git.kitware.jobserver-pipe-1",
+      "python": "3.14.3",
+      "git": "git version 2.55.0.windows.3",
+      "gh": "gh version 2.97.0 (2026-07-31)",
+      "pinned_deps": {
+        "Microsoft.Direct3D.D3D12": "1.621.0",
+        "Microsoft.Direct3D.DXC": "1.10.2611.19",
+        "Microsoft.Direct3D.DirectStorage": "1.4.0",
+        "Microsoft.Windows.SDK.CPP": "10.0.28000.3231",
+        "Microsoft.Windows.SDK.CPP.x64": "10.0.28000.3231",
+        "WinPixEventRuntime": "1.0.240308001",
+        "https://github.com/zyantific/zydis.git": "v4.1.1",
+        "intel/xess@v3.0.2": "v3.0.2"
+      },
+      "msvc_header_integrity": {
+        "counts": {
+          "identical": 302,
+          "differs_text": 0,
+          "CORRUPT": 1,
+          "missing_locally": 0,
+          "extra_locally": 33
+        },
+        "corrupt": [
+          "__msvc_doom_core.hpp"
+        ]
+      }
+    },
+    "gta_v_pc": {
+      "registry": [],
+      "paths": []
+    }
+  }
+}

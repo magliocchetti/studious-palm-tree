@@ -1,0 +1,114 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "microsoft__DirectX-Specs",
+ "path": "<repo>\\third_party\\_quarantine\\microsoft__DirectX-Specs",
+ "audited_at": "2026-12-09T04:12:54Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 4,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 272,
+  "bytes": 28524747,
+  "text_files_scanned": 138,
+  "executables": 0,
+  "archives": 4,
+  "bytecode": 0,
+  "other_binary": 130,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "50d630aa3b14de9e8390f01b647b0ab68a89514c8cdf2faefeeebed013a7feb8",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/microsoft/DirectX-Specs.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/master",
+  "head_commit": "67433135ad19a5f4b0082729e19fee97bb5b7053",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [
+  {
+   "file": "d3d/archive/images/d3d11/d3d11diagrams.vsd",
+   "size": 4683264,
+   "sha256": "48e1269df99b3fde10cc240ef543a8a6fa6168e522b1608d1f20f3c5f9db6703",
+   "type": "OLE compound file (MSI installer or legacy Office document, may carry macros)"
+  },
+  {
+   "file": "d3d/images/raytracing/diagrams.vsdx",
+   "size": 282857,
+   "sha256": "31505f3df8c53221b51efb36c96529c83c5099e06e97b8079684622f49e305f9",
+   "type": "ZIP-based archive (zip/jar/whl/nupkg/docx/...)"
+  },
+  {
+   "file": "d3d/images/workgraphs/WorkGraphsDiagrams.vsdx",
+   "size": 228439,
+   "sha256": "8c280df753eedf1512ed65cd9e9b120fbe87142ce4b1985876b1c629c8bd6de6",
+   "type": "ZIP-based archive (zip/jar/whl/nupkg/docx/...)"
+  },
+  {
+   "file": "d3d/images/worklists/WorkListsDiagrams.vsdx",
+   "size": 62660,
+   "sha256": "f87899f752db1d110f208200095841ff2e6bb8450d356cbba0ddf32fd41fc6ea",
+   "type": "ZIP-based archive (zip/jar/whl/nupkg/docx/...)"
+  }
+ ],
+ "agent_instruction_files": [],
+ "build_hooks": [],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\microsoft__DirectX-Specs",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\microsoft__DirectX-Specs found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "d3d/archive/images/d3d11/d3d11diagrams.vsd",
+   "line": null,
+   "message": "OLE compound file (MSI installer or legacy Office document, may carry macros) in the source tree (cannot be reviewed as source)",
+   "sha256": "48e1269df99b3fde10cc240ef543a8a6fa6168e522b1608d1f20f3c5f9db6703"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "d3d/images/raytracing/diagrams.vsdx",
+   "line": null,
+   "message": "ZIP-based archive (zip/jar/whl/nupkg/docx/...) in the source tree (cannot be reviewed as source)",
+   "sha256": "31505f3df8c53221b51efb36c96529c83c5099e06e97b8079684622f49e305f9"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "d3d/images/workgraphs/WorkGraphsDiagrams.vsdx",
+   "line": null,
+   "message": "ZIP-based archive (zip/jar/whl/nupkg/docx/...) in the source tree (cannot be reviewed as source)",
+   "sha256": "8c280df753eedf1512ed65cd9e9b120fbe87142ce4b1985876b1c629c8bd6de6"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "d3d/images/worklists/WorkListsDiagrams.vsdx",
+   "line": null,
+   "message": "ZIP-based archive (zip/jar/whl/nupkg/docx/...) in the source tree (cannot be reviewed as source)",
+   "sha256": "f87899f752db1d110f208200095841ff2e6bb8450d356cbba0ddf32fd41fc6ea"
+  }
+ ],
+ "findings_truncated": false
+}

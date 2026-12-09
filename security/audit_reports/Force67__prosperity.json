@@ -1,0 +1,804 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "Force67__prosperity",
+ "path": "<repo>\\third_party\\_quarantine\\Force67__prosperity",
+ "audited_at": "2026-12-09T04:09:31Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 27,
+   "LOW": 0,
+   "INFO": 24
+  },
+  "files": 3785,
+  "bytes": 84172113,
+  "text_files_scanned": 3768,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 17,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "45061e2a5d27275e6fac7a50268fc5797f4269c6eeda8fa8c59e85d3ea23ffff",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/Force67/prosperity.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/master",
+  "head_commit": "2ef9b3b86f1f89efc4dc2a0ce1ea011fc12f9f3d",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "code/vendor/zlib",
+   "path": "vendor/zlib",
+   "url": "https://github.com/madler/zlib",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "code/vendor/capstone",
+   "path": "vendor/capstone",
+   "url": "https://github.com/capstone-engine/capstone.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "code/vendor/xbyak",
+   "path": "vendor/xbyak",
+   "url": "https://github.com/herumi/xbyak",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "code/vendor/equilibrium",
+   "path": "vendor/equilibrium",
+   "url": "https://github.com/Force67/equilibrium.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "vendor/googletest",
+   "path": "vendor/googletest",
+   "url": "https://github.com/google/googletest",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "vendor/mbedtls",
+   "path": "vendor/mbedtls",
+   "url": "https://github.com/Mbed-TLS/mbedtls.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "vendor/SPIRV-Cross",
+   "path": "vendor/SPIRV-Cross",
+   "url": "https://github.com/KhronosGroup/SPIRV-Cross.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "vendor/tracy",
+   "path": "vendor/tracy",
+   "url": "https://github.com/wolfpld/tracy",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "External/vixl",
+   "path": "External/vixl",
+   "url": "https://github.com/FEX-Emu/vixl.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/cpp-optparse",
+   "path": "Source/Common/cpp-optparse",
+   "url": "https://github.com/Sonicadvance1/cpp-optparse",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/fex-posixtest-bins",
+   "path": "External/fex-posixtest-bins",
+   "url": "https://github.com/FEX-Emu/fex-posixtest-bins.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/fex-gvisor-tests-bins",
+   "path": "External/fex-gvisor-tests-bins",
+   "url": "https://github.com/FEX-Emu/fex-gvisor-tests-bins.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/fex-gcc-target-tests-bins",
+   "path": "External/fex-gcc-target-tests-bins",
+   "url": "https://github.com/FEX-Emu/fex-gcc-target-tests-bins.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/jemalloc",
+   "path": "External/jemalloc",
+   "url": "https://github.com/FEX-Emu/jemalloc.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/fmt",
+   "path": "External/fmt",
+   "url": "https://github.com/fmtlib/fmt.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/drm-headers",
+   "path": "External/drm-headers",
+   "url": "https://github.com/FEX-Emu/drm-headers.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/xxhash",
+   "path": "External/xxhash",
+   "url": "https://github.com/Cyan4973/xxHash.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/Catch2",
+   "path": "External/Catch2",
+   "url": "https://github.com/catchorg/Catch2.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/robin-map",
+   "path": "External/robin-map",
+   "url": "https://github.com/FEX-Emu/robin-map.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/Vulkan-Headers",
+   "path": "External/Vulkan-Headers",
+   "url": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/jemalloc_glibc",
+   "path": "External/jemalloc_glibc",
+   "url": "https://github.com/FEX-Emu/jemalloc.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/tracy",
+   "path": "External/tracy",
+   "url": "https://github.com/wolfpld/tracy",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "External/range-v3",
+   "path": "External/range-v3",
+   "url": "https://github.com/ericniebler/range-v3.git",
+   "declared_in": "vendor/fex/.gitmodules"
+  },
+  {
+   "name": "doc/gh-pages",
+   "path": "doc/gh-pages",
+   "url": "https://github.com/ericniebler/range-v3.git",
+   "branch": "gh-pages",
+   "declared_in": "vendor/fex/External/range-v3/.gitmodules"
+  }
+ ],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": "cmake/BuildFEXCore.cmake",
+   "line": 62,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": []
+  },
+  {
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 590,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": []
+  },
+  {
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 608,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": []
+  },
+  {
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 459,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND python3 \"${PROJECT_SOURCE_DIR}/Scripts/aarch64_fit_native.py\" \"/proc/cpuinfo\" \"${CMAKE_CXX_COMPILER_VERSION}\" OUTPUT_VARIABLE AARCH64_CPU) string(STRIP ${AARCH64_CPU} AARCH64"
+  },
+  {
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 464,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND python3 \"${PROJECT_SOURCE_DIR}/Scripts/NeedDisabledSVE.py\" RESULT_VARIABLE NEEDS_SVE_DISABLED) if (NEEDS_SVE_DISABLED) message(STATUS \"Platform has bugged SVE. Disabli"
+  },
+  {
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 497,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${GIT_EXECUTABLE} describe --abbrev=7 WORKING_DIRECTORY \"${CMAKE_SOURCE_DIR}\" OUTPUT_VARIABLE GIT_DESCRIBE_STRING ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPA"
+  },
+  {
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 514,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${GIT_EXECUTABLE} rev-parse --short=7 HEAD WORKING_DIRECTORY \"${CMAKE_SOURCE_DIR}\" OUTPUT_VARIABLE GIT_SHORT_HASH ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPA"
+  },
+  {
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 542,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"nproc\" OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE TEST_JOB_COUNT) endif() set(TEST_JOB_FLAG \"-j${TEST_JOB_COUNT}\") endif() add_subdirectory(External/SoftFloat-3e/) add_subdir"
+  },
+  {
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 629,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CMAKE_COMMAND} --build . --target install WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/Guest)\" DEPENDS guest-libs COMPONENT Runtime) install( CODE \"message(\\\"-- Install"
+  },
+  {
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 637,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CMAKE_COMMAND} --build . --target install WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/Guest_32)\" DEPENDS guest-libs-32 COMPONENT Runtime) add_custom_target(uninstall_guest-"
+  },
+  {
+   "file": "vendor/fex/External/fmt/support/cmake/FindSetEnv.cmake",
+   "line": 6,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CMAKE_COMMAND} -E echo \"${WINSDK_SETENV}\") endif ()"
+  },
+  {
+   "file": "vendor/fex/External/fmt/test/compile-error-test/CMakeLists.txt",
+   "line": 75,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" \"-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}\" \"-DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}\" \"-DCMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD}\" \"-D"
+  },
+  {
+   "file": "vendor/fex/External/fmt/test/compile-error-test/CMakeLists.txt",
+   "line": 94,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" --build \"${build_directory}\" --target \"test-${test_name}\" WORKING_DIRECTORY \"${build_directory}\" RESULT_VARIABLE result_var OUTPUT_VARI"
+  },
+  {
+   "file": "vendor/fex/External/fmt/test/compile-error-test/CMakeLists.txt",
+   "line": 106,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" --build \"${build_directory}\" --target \"non-error-test\" WORKING_DIRECTORY \"${build_directory}\" RESULT_VARIABLE result_var OUTPUT_VARIABLE output_v"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 127,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" status --porcelain -uno OUTPUT_VARIABLE RANGE_V3_GIT_STATUS OUTPUT_STRIP_TRAILING_WHITESPACE ) string(REPLACE \"\\n\" \";\""
+  },
+  {
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 140,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" add -u ) execute_process( COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" commit -m \"${RANGE_V3_VERSION}\" )"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 143,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" commit -m \"${RANGE_V3_VERSION}\" ) execute_process( COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" tag -f -a \"${R"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 146,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" tag -f -a \"${RANGE_V3_VERSION}\" -m \"${RANGE_V3_VERSION}\" ) find_program(CONAN_EXECUTABLE NAMES conan conan.exe) if (NOT \"x${CO"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 152,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CONAN_EXECUTABLE} create . range-v3/${RANGE_V3_VERSION}@ericniebler/stable WORKING_DIRECTORY \"${CMAKE_CURRENT_SOURCE_DIR}\" ) endif() message(STATUS \"Version updated"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/cmake/gbenchmark.cmake",
+   "line": 6,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CMAKE_COMMAND} -G \"${CMAKE_GENERATOR}\" . RESULT_VARIABLE result WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/google-benchmark-download) if(result) message(FATAL_ERROR \"CMake ste"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/cmake/gbenchmark.cmake",
+   "line": 14,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CMAKE_COMMAND} --build . RESULT_VARIABLE result WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/google-benchmark-download) if(result) message(FATAL_ERROR \"Build step for google-ben"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/cmake/gtest.cmake",
+   "line": 8,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CMAKE_COMMAND} -G \"${CMAKE_GENERATOR}\" . RESULT_VARIABLE result WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/google-test-download ) if(result) message(FATAL_ERROR \"CMake step fo"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/cmake/gtest.cmake",
+   "line": 16,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CMAKE_COMMAND} --build . RESULT_VARIABLE result WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/google-test-download ) if(result) message(FATAL_ERROR \"Build step for google-test fa"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/doc/CMakeLists.txt",
+   "line": 72,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C ${CMAKE_SOURCE_DIR} rev-parse --short HEAD OUTPUT_VARIABLE RANGE_V3_GIT_SHORT_SHA OUTPUT_STRIP_TRAILING_WHITESPACE ) add_custom_target(range-v3-gh-page"
+  },
+  {
+   "file": "vendor/fex/External/range-v3/doc/clean-gh-pages.cmake",
+   "line": 3,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CMAKE_COMMAND} -E remove ${gh_files} ) ENDIF()"
+  },
+  {
+   "file": "vendor/fex/Source/Windows/CMakeLists.txt",
+   "line": 18,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CMAKE_CXX_COMPILER} ${CMAKE_CXX_FLAGS} -print-libgcc-file-name OUTPUT_VARIABLE LIBGCC_PATH OUTPUT_STRIP_TRAILING_WHITESPACE) build_implib(ntdll) build_implib(wow64) add_subdirec"
+  },
+  {
+   "file": "vendor/fex/ThunkLibs/Generator/CMakeLists.txt",
+   "line": 8,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${CLANG_EXEC_PATH} -print-resource-dir OUTPUT_VARIABLE CLANG_RESOURCE_DIR OUTPUT_STRIP_TRAILING_WHITESPACE) endif() add_library(thunkgenlib STATIC analysis.cpp data_layout.cpp ge"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\Force67__prosperity",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\Force67__prosperity found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "cmake/BuildFEXCore.cmake",
+   "line": 62,
+   "message": "CMake ExternalProject_Add downloads code at configure/build time",
+   "excerpt": "ExternalProject_Add(fexcore_ep",
+   "urls": []
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 459,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND python3 \"${PROJECT_SOURCE_DIR}/Scripts/aarch64_fit_native.py\" \"/proc/cpuinfo\" \"${CMAKE_CXX_COMPILER_VERSION}\"",
+   "command": "COMMAND python3 \"${PROJECT_SOURCE_DIR}/Scripts/aarch64_fit_native.py\" \"/proc/cpuinfo\" \"${CMAKE_CXX_COMPILER_VERSION}\" OUTPUT_VARIABLE AARCH64_CPU) string(STRIP ${AARCH64_CPU} AARCH64"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 464,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND python3 \"${PROJECT_SOURCE_DIR}/Scripts/NeedDisabledSVE.py\"",
+   "command": "COMMAND python3 \"${PROJECT_SOURCE_DIR}/Scripts/NeedDisabledSVE.py\" RESULT_VARIABLE NEEDS_SVE_DISABLED) if (NEEDS_SVE_DISABLED) message(STATUS \"Platform has bugged SVE. Disabli"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 497,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND ${GIT_EXECUTABLE} describe --abbrev=7 WORKING_DIRECTORY \"${CMAKE_SOURCE_DIR}\" OUTPUT_VARIABLE GIT_DESCRIBE_STRING ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPA"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 514,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND ${GIT_EXECUTABLE} rev-parse --short=7 HEAD WORKING_DIRECTORY \"${CMAKE_SOURCE_DIR}\" OUTPUT_VARIABLE GIT_SHORT_HASH ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPA"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 542,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND \"nproc\" OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE TEST_JOB_COUNT)",
+   "command": "COMMAND \"nproc\" OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE TEST_JOB_COUNT) endif() set(TEST_JOB_FLAG \"-j${TEST_JOB_COUNT}\") endif() add_subdirectory(External/SoftFloat-3e/) add_subdir"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 590,
+   "message": "CMake ExternalProject_Add downloads code at configure/build time",
+   "excerpt": "ExternalProject_Add(guest-libs",
+   "urls": []
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 608,
+   "message": "CMake ExternalProject_Add downloads code at configure/build time",
+   "excerpt": "ExternalProject_Add(guest-libs-32",
+   "urls": []
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 629,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND ${CMAKE_COMMAND} --build . --target install",
+   "command": "COMMAND ${CMAKE_COMMAND} --build . --target install WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/Guest)\" DEPENDS guest-libs COMPONENT Runtime) install( CODE \"message(\\\"-- Install"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/CMakeLists.txt",
+   "line": 637,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND ${CMAKE_COMMAND} --build . --target install",
+   "command": "COMMAND ${CMAKE_COMMAND} --build . --target install WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/Guest_32)\" DEPENDS guest-libs-32 COMPONENT Runtime) add_custom_target(uninstall_guest-"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/fmt/support/cmake/FindSetEnv.cmake",
+   "line": 6,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND ${CMAKE_COMMAND} -E echo \"${WINSDK_SETENV}\")",
+   "command": "COMMAND ${CMAKE_COMMAND} -E echo \"${WINSDK_SETENV}\") endif ()"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/fmt/test/compile-error-test/CMakeLists.txt",
+   "line": 75,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" \"-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}\" \"-DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}\" \"-DCMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD}\" \"-D"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/fmt/test/compile-error-test/CMakeLists.txt",
+   "line": 94,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" --build \"${build_directory}\" --target \"test-${test_name}\" WORKING_DIRECTORY \"${build_directory}\" RESULT_VARIABLE result_var OUTPUT_VARI"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/fmt/test/compile-error-test/CMakeLists.txt",
+   "line": 106,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" --build \"${build_directory}\" --target \"non-error-test\" WORKING_DIRECTORY \"${build_directory}\" RESULT_VARIABLE result_var OUTPUT_VARIABLE output_v"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 127,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" status --porcelain -uno OUTPUT_VARIABLE RANGE_V3_GIT_STATUS OUTPUT_STRIP_TRAILING_WHITESPACE ) string(REPLACE \"\\n\" \";\""
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 140,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" add -u ) execute_process( COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" commit -m \"${RANGE_V3_VERSION}\" )"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 143,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" commit -m \"${RANGE_V3_VERSION}\" ) execute_process( COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" tag -f -a \"${R"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 146,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C \"${CMAKE_CURRENT_SOURCE_DIR}\" tag -f -a \"${RANGE_V3_VERSION}\" -m \"${RANGE_V3_VERSION}\" ) find_program(CONAN_EXECUTABLE NAMES conan conan.exe) if (NOT \"x${CO"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/CMakeLists.txt",
+   "line": 152,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND ${CONAN_EXECUTABLE} create . range-v3/${RANGE_V3_VERSION}@ericniebler/stable WORKING_DIRECTORY \"${CMAKE_CURRENT_SOURCE_DIR}\" ) endif() message(STATUS \"Version updated"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/cmake/gbenchmark.cmake",
+   "line": 6,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND ${CMAKE_COMMAND} -G \"${CMAKE_GENERATOR}\" .",
+   "command": "COMMAND ${CMAKE_COMMAND} -G \"${CMAKE_GENERATOR}\" . RESULT_VARIABLE result WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/google-benchmark-download) if(result) message(FATAL_ERROR \"CMake ste"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/cmake/gbenchmark.cmake",
+   "line": 14,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND ${CMAKE_COMMAND} --build .",
+   "command": "COMMAND ${CMAKE_COMMAND} --build . RESULT_VARIABLE result WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/google-benchmark-download) if(result) message(FATAL_ERROR \"Build step for google-ben"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/cmake/gtest.cmake",
+   "line": 8,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND ${CMAKE_COMMAND} -G \"${CMAKE_GENERATOR}\" .",
+   "command": "COMMAND ${CMAKE_COMMAND} -G \"${CMAKE_GENERATOR}\" . RESULT_VARIABLE result WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/google-test-download ) if(result) message(FATAL_ERROR \"CMake step fo"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/cmake/gtest.cmake",
+   "line": 16,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND ${CMAKE_COMMAND} --build .",
+   "command": "COMMAND ${CMAKE_COMMAND} --build . RESULT_VARIABLE result WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/google-test-download ) if(result) message(FATAL_ERROR \"Build step for google-test fa"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/doc/CMakeLists.txt",
+   "line": 72,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND ${GIT_EXECUTABLE} -C ${CMAKE_SOURCE_DIR} rev-parse --short HEAD OUTPUT_VARIABLE RANGE_V3_GIT_SHORT_SHA OUTPUT_STRIP_TRAILING_WHITESPACE ) add_custom_target(range-v3-gh-page"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/External/range-v3/doc/clean-gh-pages.cmake",
+   "line": 3,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process( COMMAND ${CMAKE_COMMAND} -E remove ${gh_files} )",
+   "command": "COMMAND ${CMAKE_COMMAND} -E remove ${gh_files} ) ENDIF()"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/Source/Windows/CMakeLists.txt",
+   "line": 18,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND ${CMAKE_CXX_COMPILER} ${CMAKE_CXX_FLAGS} -print-libgcc-file-name",
+   "command": "COMMAND ${CMAKE_CXX_COMPILER} ${CMAKE_CXX_FLAGS} -print-libgcc-file-name OUTPUT_VARIABLE LIBGCC_PATH OUTPUT_STRIP_TRAILING_WHITESPACE) build_implib(ntdll) build_implib(wow64) add_subdirec"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "vendor/fex/ThunkLibs/Generator/CMakeLists.txt",
+   "line": 8,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND ${CLANG_EXEC_PATH} -print-resource-dir",
+   "command": "COMMAND ${CLANG_EXEC_PATH} -print-resource-dir OUTPUT_VARIABLE CLANG_RESOURCE_DIR OUTPUT_STRIP_TRAILING_WHITESPACE) endif() add_library(thunkgenlib STATIC analysis.cpp data_layout.cpp ge"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'code/vendor/zlib' -> https://github.com/madler/zlib"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'code/vendor/capstone' -> https://github.com/capstone-engine/capstone.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'code/vendor/xbyak' -> https://github.com/herumi/xbyak"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'code/vendor/equilibrium' -> https://github.com/Force67/equilibrium.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'vendor/googletest' -> https://github.com/google/googletest"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'vendor/mbedtls' -> https://github.com/Mbed-TLS/mbedtls.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'vendor/SPIRV-Cross' -> https://github.com/KhronosGroup/SPIRV-Cross.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'vendor/tracy' -> https://github.com/wolfpld/tracy"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/vixl' -> https://github.com/FEX-Emu/vixl.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/cpp-optparse' -> https://github.com/Sonicadvance1/cpp-optparse"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/fex-posixtest-bins' -> https://github.com/FEX-Emu/fex-posixtest-bins.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/fex-gvisor-tests-bins' -> https://github.com/FEX-Emu/fex-gvisor-tests-bins.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/fex-gcc-target-tests-bins' -> https://github.com/FEX-Emu/fex-gcc-target-tests-bins.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/jemalloc' -> https://github.com/FEX-Emu/jemalloc.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/fmt' -> https://github.com/fmtlib/fmt.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/drm-headers' -> https://github.com/FEX-Emu/drm-headers.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/xxhash' -> https://github.com/Cyan4973/xxHash.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/Catch2' -> https://github.com/catchorg/Catch2.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/robin-map' -> https://github.com/FEX-Emu/robin-map.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/Vulkan-Headers' -> https://github.com/KhronosGroup/Vulkan-Headers.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/jemalloc_glibc' -> https://github.com/FEX-Emu/jemalloc.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/tracy' -> https://github.com/wolfpld/tracy"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/.gitmodules",
+   "line": null,
+   "message": "submodule 'External/range-v3' -> https://github.com/ericniebler/range-v3.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": "vendor/fex/External/range-v3/.gitmodules",
+   "line": null,
+   "message": "submodule 'doc/gh-pages' -> https://github.com/ericniebler/range-v3.git"
+  }
+ ],
+ "findings_truncated": false
+}

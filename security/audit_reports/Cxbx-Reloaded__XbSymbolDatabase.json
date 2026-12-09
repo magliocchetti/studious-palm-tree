@@ -1,0 +1,72 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "Cxbx-Reloaded__XbSymbolDatabase",
+ "path": "<repo>\\third_party\\_quarantine\\Cxbx-Reloaded__XbSymbolDatabase",
+ "audited_at": "2026-12-09T04:08:28Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 1,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 176,
+  "bytes": 2192863,
+  "text_files_scanned": 176,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 0,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "4560afab9912a1aabdf33b0153decf3379afcf9c0b36b1103e9c0ffcdd6b6e7f",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/Cxbx-Reloaded/XbSymbolDatabase.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/master",
+  "head_commit": "20eced544726f5558c5a408458f38a086cc4e543",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": ".github/workflows/pull-request.yml",
+   "line": 4,
+   "kind": "workflow_pull_request_target",
+   "severity": "MEDIUM"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\Cxbx-Reloaded__XbSymbolDatabase",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\Cxbx-Reloaded__XbSymbolDatabase found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "workflow_pull_request_target",
+   "file": ".github/workflows/pull-request.yml",
+   "line": 4,
+   "message": "pull_request_target trigger runs with secrets on untrusted PR code",
+   "excerpt": "pull_request_target:"
+  }
+ ],
+ "findings_truncated": false
+}

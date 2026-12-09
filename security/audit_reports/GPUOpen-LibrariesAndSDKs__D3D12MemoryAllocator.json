@@ -1,0 +1,89 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "GPUOpen-LibrariesAndSDKs__D3D12MemoryAllocator",
+ "path": "<repo>\\third_party\\_quarantine\\GPUOpen-LibrariesAndSDKs__D3D12MemoryAllocator",
+ "audited_at": "2026-12-09T04:10:26Z",
+ "verdict": "BLOCK",
+ "summary": {
+  "counts": {
+   "HIGH": 1,
+   "MEDIUM": 2,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 308,
+  "bytes": 3234460,
+  "text_files_scanned": 246,
+  "executables": 1,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 61,
+  "symlinks": 0,
+  "agent_instruction_files": 1,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "403adc455cd09f5679af77d76d6b51826a49a9775f142b48be90050eff9d003f",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/master",
+  "head_commit": "effc7adce42a12b4fec956826baaff19d7e26b19",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [
+  {
+   "file": "bin/D3D12Sample.exe",
+   "size": 334336,
+   "sha256": "10a9619a2ec8f36a30b229c79d0a495111890ef28ed2c4b94efb320a48803011",
+   "type": "PE executable/DLL"
+  }
+ ],
+ "archives": [],
+ "agent_instruction_files": [
+  "AGENTS.md"
+ ],
+ "build_hooks": [],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\GPUOpen-LibrariesAndSDKs__D3D12MemoryAllocator",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\GPUOpen-LibrariesAndSDKs__D3D12MemoryAllocator found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "bin/D3D12Sample.exe",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "10a9619a2ec8f36a30b229c79d0a495111890ef28ed2c4b94efb320a48803011"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "download_cmdlet",
+   "file": ".github/workflows/windows.yaml",
+   "line": 42,
+   "message": "PowerShell/.NET download primitive",
+   "excerpt": "Invoke-WebRequest -Uri $env:DX_AGILITY_SDK_URL -OutFile \"agility_sdk.zip\""
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "agent_instruction_file",
+   "file": "AGENTS.md",
+   "line": null,
+   "message": "AI-agent instruction/configuration file: prompt-injection surface for coding agents (neutralized on promote)"
+  }
+ ],
+ "findings_truncated": false
+}

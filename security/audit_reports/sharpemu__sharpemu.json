@@ -1,0 +1,201 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "sharpemu__sharpemu",
+ "path": "<repo>\\third_party\\_quarantine\\sharpemu__sharpemu",
+ "audited_at": "2026-12-09T04:16:10Z",
+ "verdict": "BLOCK",
+ "summary": {
+  "counts": {
+   "HIGH": 1,
+   "MEDIUM": 5,
+   "LOW": 11,
+   "INFO": 0
+  },
+  "files": 2406,
+  "bytes": 66485063,
+  "text_files_scanned": 2377,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 29,
+  "symlinks": 0,
+  "agent_instruction_files": 1,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "6b22b295e4faad75abe4a15be4648749854d97d3a056786bda5e39af8ddda262",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/sharpemu/sharpemu.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "6c34111b2e7a6142803eb63052e92462c3dab160",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [
+  "AGENTS.md"
+ ],
+ "build_hooks": [
+  {
+   "file": ".github/workflows/notify-site.yml",
+   "line": 19,
+   "kind": "workflow_secrets_network",
+   "severity": "MEDIUM"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\sharpemu__sharpemu",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\sharpemu__sharpemu found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "HIGH",
+   "rule": "ps_encoded_command",
+   "file": "tests/SharpEmu.Libs.Tests/Cpu/WindowsCrashCaptureTests.cs",
+   "line": 97,
+   "message": "PowerShell -EncodedCommand (obfuscated command line)",
+   "excerpt": "startInfo.ArgumentList.Add(\"-EncodedCommand\");"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "workflow_secrets_network",
+   "file": ".github/workflows/notify-site.yml",
+   "line": 19,
+   "message": "workflow uses secrets and performs network fetches (review for exfiltration)",
+   "excerpt": "TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "agent_instruction_file",
+   "file": "AGENTS.md",
+   "line": null,
+   "message": "AI-agent instruction/configuration file: prompt-injection surface for coding agents (neutralized on promote)"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "base64_blob",
+   "file": "scripts/ps5_names.txt",
+   "line": 126805,
+   "message": "multi-line base64 block of ~3994 chars",
+   "excerpt": "sce11CloudClient3App13GaikaiManager13GaikaiManagerE??sce11CloudClient3App13GaikaiManager7Message10InitializeE"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "download_cmdlet",
+   "file": "src/SharpEmu.CLI/SharpEmu.CLI.csproj",
+   "line": 125,
+   "message": "PowerShell/.NET download primitive",
+   "excerpt": "<DownloadFile"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "download_cmdlet",
+   "file": "src/SharpEmu.CLI/SharpEmu.CLI.csproj",
+   "line": 182,
+   "message": "PowerShell/.NET download primitive",
+   "excerpt": "<DownloadFile"
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "docs/debugger-server.md",
+   "line": 81,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "It connects to `127.0.0.1:5714` and opens `http://127.0.0.1:8765/` by default."
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/README.md",
+   "line": 37,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "The frontend opens `http://127.0.0.1:8765/`. If SharpEmu is already running, it"
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/tests/test_debugger_frontend.py",
+   "line": 231,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "headers[\"Origin\"] = f\"http://127.0.0.1:{self.http_port}\""
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/tests/test_debugger_frontend.py",
+   "line": 235,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "headers[\"Referer\"] = f\"http://127.0.0.1:{self.http_port}/\""
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/tests/test_debugger_frontend.py",
+   "line": 243,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "f\"http://127.0.0.1:{self.http_port}{path}\","
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/tests/test_debugger_frontend.py",
+   "line": 273,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "with urlopen(f\"http://127.0.0.1:{self.http_port}/\", timeout=2) as response:"
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/tests/test_debugger_frontend.py",
+   "line": 283,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "with urlopen(f\"http://127.0.0.1:{self.http_port}/sharpemu-logo.webp\", timeout=2) as response:"
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/tests/test_debugger_frontend.py",
+   "line": 362,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "f\"http://127.0.0.1:{self.http_port}{path}\","
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/tests/test_debugger_frontend.py",
+   "line": 366,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "\"Origin\": f\"http://127.0.0.1:{self.http_port}\","
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/tests/test_debugger_frontend.py",
+   "line": 467,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "urlopen(f\"http://127.0.0.1:{self.http_port}/api/snapshot\", timeout=2)"
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tools/SharpEmu.DebuggerFrontend/tests/test_debugger_frontend.py",
+   "line": 490,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "f\"http://127.0.0.1:{self.http_port}/api/health\","
+  }
+ ],
+ "findings_truncated": false
+}

@@ -25,7 +25,8 @@ struct Case {
 
 std::vector<Case>& registry();
 void report_failure(const char* file, int line, const std::string& msg);
-int& current_failures();
+int current_failures_value();  // thread-safe read
+void reset_failures();
 
 struct Registrar {
   Registrar(const char* name, const char* file, int line, std::function<void()> fn) {

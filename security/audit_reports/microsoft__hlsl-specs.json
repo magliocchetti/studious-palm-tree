@@ -1,0 +1,100 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "microsoft__hlsl-specs",
+ "path": "<repo>\\third_party\\_quarantine\\microsoft__hlsl-specs",
+ "audited_at": "2026-12-09T04:12:59Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 2,
+   "LOW": 0,
+   "INFO": 1
+  },
+  "files": 151,
+  "bytes": 1912262,
+  "text_files_scanned": 143,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 8,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "3f452b6d61d4058f9de983d66eec2d97bacf789ecc59de6ff7f7efc27825d963",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/microsoft/hlsl-specs.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "47563f7f8e5a589261dbfeb687fe3d87c32a6691",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "website/themes/hugo-theme-techdoc",
+   "path": "website/themes/hugo-theme-techdoc",
+   "url": "https://github.com/thingsym/hugo-theme-techdoc.git",
+   "declared_in": ".gitmodules"
+  }
+ ],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": ".github/workflows/pr-description-checker.yml",
+   "line": 3,
+   "kind": "workflow_pull_request_target",
+   "severity": "MEDIUM"
+  },
+  {
+   "file": ".github/workflows/pr-labeler.yml",
+   "line": 3,
+   "kind": "workflow_pull_request_target",
+   "severity": "MEDIUM"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\microsoft__hlsl-specs",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\microsoft__hlsl-specs found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "workflow_pull_request_target",
+   "file": ".github/workflows/pr-description-checker.yml",
+   "line": 3,
+   "message": "pull_request_target trigger runs with secrets on untrusted PR code",
+   "excerpt": "pull_request_target:"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "workflow_pull_request_target",
+   "file": ".github/workflows/pr-labeler.yml",
+   "line": 3,
+   "message": "pull_request_target trigger runs with secrets on untrusted PR code",
+   "excerpt": "- pull_request_target"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'website/themes/hugo-theme-techdoc' -> https://github.com/thingsym/hugo-theme-techdoc.git"
+  }
+ ],
+ "findings_truncated": false
+}

@@ -1,0 +1,547 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "KytyPS5__KytyPS5",
+ "path": "<repo>\\third_party\\_quarantine\\KytyPS5__KytyPS5",
+ "audited_at": "2026-12-09T04:11:54Z",
+ "verdict": "BLOCK",
+ "summary": {
+  "counts": {
+   "HIGH": 1,
+   "MEDIUM": 15,
+   "LOW": 0,
+   "INFO": 15
+  },
+  "files": 758,
+  "bytes": 29548865,
+  "text_files_scanned": 744,
+  "executables": 1,
+  "archives": 1,
+  "bytecode": 0,
+  "other_binary": 12,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "10fc69bf2d993b8a082fa81c22c30548aa9289ee93e82f2b15ed5d3d8d8af648",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/KytyPS5/KytyPS5.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "d3e325159e5ce6cdb580c6f6b360430489fd0cda",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "3rdparty/SDL3",
+   "path": "3rdparty/SDL3",
+   "url": "https://github.com/libsdl-org/SDL.git",
+   "branch": "release-3.4.x",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/magic_enum",
+   "path": "3rdparty/magic_enum",
+   "url": "https://github.com/Neargye/magic_enum.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/xxHash",
+   "path": "3rdparty/xxHash",
+   "url": "https://github.com/Cyan4973/xxHash.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/Vulkan-Headers",
+   "path": "3rdparty/Vulkan-Headers",
+   "url": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/SPIRV-Tools",
+   "path": "3rdparty/SPIRV-Tools",
+   "url": "https://github.com/KhronosGroup/SPIRV-Tools.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/SPIRV-Headers",
+   "path": "3rdparty/SPIRV-Headers",
+   "url": "https://github.com/KhronosGroup/SPIRV-Headers.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/VulkanMemoryAllocator",
+   "path": "3rdparty/VulkanMemoryAllocator",
+   "url": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/ffmpeg-core",
+   "path": "3rdparty/ffmpeg-core",
+   "url": "https://github.com/KytyPS5/ext-ffmpeg-core.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/fmt",
+   "path": "3rdparty/fmt",
+   "url": "https://github.com/fmtlib/fmt.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/tracy",
+   "path": "3rdparty/tracy",
+   "url": "https://github.com/wolfpld/tracy.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/spdlog",
+   "path": "3rdparty/spdlog",
+   "url": "https://github.com/gabime/spdlog.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/LibAtrac9",
+   "path": "3rdparty/LibAtrac9",
+   "url": "https://github.com/shadps4-emu/ext-LibAtrac9.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/nlohmann_json",
+   "path": "3rdparty/nlohmann_json",
+   "url": "https://github.com/nlohmann/json.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/imgui",
+   "path": "3rdparty/imgui",
+   "url": "https://github.com/ocornut/imgui.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "3rdparty/openal-soft",
+   "path": "3rdparty/openal-soft",
+   "url": "https://github.com/kcat/openal-soft.git",
+   "declared_in": ".gitmodules"
+  }
+ ],
+ "executables": [
+  {
+   "file": "3rdparty/winpthread/bin/libwinpthread-1.dll",
+   "size": 90084,
+   "sha256": "78ebbc1480d62098aa66307db2ff139abc07c137bc188f5b73bf7b131492932c",
+   "type": "PE executable/DLL"
+  }
+ ],
+ "archives": [
+  {
+   "file": "3rdparty/winpthread/lib/libwinpthread.dll.a",
+   "size": 88994,
+   "sha256": "c0302c72dbd07e551c29e968d385cf315bf42ec8334a60b3acf39346e8f972ef",
+   "type": "ar archive / static library (prebuilt object code)"
+  }
+ ],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": "CMakeLists.txt",
+   "line": 202,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different \"${_patched}.tmp\" \"${_patched}\" ) file(REMOVE \"${_patched}.tmp\") set_source_files_properties(\"${_orig}\" DIRECTORY \"${KYTY_THIRD_PARTY_D"
+  },
+  {
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 79,
+   "kind": "cmake_file_download",
+   "severity": "MEDIUM",
+   "url": "${KYTY_NOTO_SANS_BASE_URL}/${path}"
+  },
+  {
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 49,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/xiph/opus.git",
+    "https://github.com/KhronosGroup/OpenXR-SDK.git"
+   ]
+  },
+  {
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 61,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/KhronosGroup/OpenXR-SDK.git"
+   ]
+  },
+  {
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 97,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/herumi/xbyak.git",
+    "https://github.com/zyantific/zydis.git",
+    "https://github.com/facebook/zstd.git",
+    "https://github.com/Exzap/ZArchive.git"
+   ]
+  },
+  {
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 108,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/zyantific/zydis.git",
+    "https://github.com/facebook/zstd.git",
+    "https://github.com/Exzap/ZArchive.git"
+   ]
+  },
+  {
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 128,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/facebook/zstd.git",
+    "https://github.com/Exzap/ZArchive.git"
+   ]
+  },
+  {
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 135,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/Exzap/ZArchive.git"
+   ]
+  },
+  {
+   "file": "src/embed_localization.cmake",
+   "line": 60,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different \"${OUTPUT}.tmp\" \"${OUTPUT}\" COMMAND_ERROR_IS_FATAL ANY) file(REMOVE \"${OUTPUT}.tmp\")"
+  },
+  {
+   "file": "src/generate_version.cmake",
+   "line": 5,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" describe --tags --always --dirty WORKING_DIRECTORY \"${GIT_WORKING_DIRECTORY}\" OUTPUT_VARIABLE KYTY_GIT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIA"
+  },
+  {
+   "file": "src/generate_version.cmake",
+   "line": 17,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" rev-parse HEAD WORKING_DIRECTORY \"${GIT_WORKING_DIRECTORY}\" OUTPUT_VARIABLE KYTY_GIT_REVISION OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE GIT_HASH_RESU"
+  },
+  {
+   "file": "src/generate_version.cmake",
+   "line": 30,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" diff-index --quiet HEAD -- WORKING_DIRECTORY \"${GIT_WORKING_DIRECTORY}\" RESULT_VARIABLE GIT_DIRTY_RESULT ERROR_QUIET ) if(NOT GIT_DIRTY_RESULT EQUAL"
+  },
+  {
+   "file": "src/launcher/CMakeLists.txt",
+   "line": 137,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \\\"${KYTY_MACDEPLOYQT}\\\" \\\"\\${CMAKE_INSTALL_PREFIX}/KytyPS5.app\\\" -codesign=- RESULT_VARIABLE _kyty_deploy_result) if(NOT _kyty_deploy_result EQUAL 0) message(FATAL_ERROR \\\"macde"
+  },
+  {
+   "file": "src/launcher/CMakeLists.txt",
+   "line": 152,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND ${QT_WINDEPLOYQT} \\\"\\${CMAKE_INSTALL_PREFIX}/${launcher_name}.exe\\\" --no-compiler-runtime --no-system-d3d-compiler --no-system-dxc-compiler --no-opengl-sw --n"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\KytyPS5__KytyPS5",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\KytyPS5__KytyPS5 found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "3rdparty/winpthread/bin/libwinpthread-1.dll",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "78ebbc1480d62098aa66307db2ff139abc07c137bc188f5b73bf7b131492932c"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 49,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(opus",
+   "urls": [
+    "https://github.com/xiph/opus.git",
+    "https://github.com/KhronosGroup/OpenXR-SDK.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 61,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(openxr",
+   "urls": [
+    "https://github.com/KhronosGroup/OpenXR-SDK.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_file_download",
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 79,
+   "message": "CMake file(DOWNLOAD) fetches at configure time",
+   "excerpt": "file(DOWNLOAD \"${KYTY_NOTO_SANS_BASE_URL}/${path}\" \"${KYTY_NOTO_SANS_DIR}/${name}\"",
+   "url": "${KYTY_NOTO_SANS_BASE_URL}/${path}"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 97,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": [
+    "https://github.com/herumi/xbyak.git",
+    "https://github.com/zyantific/zydis.git",
+    "https://github.com/facebook/zstd.git",
+    "https://github.com/Exzap/ZArchive.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 108,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": [
+    "https://github.com/zyantific/zydis.git",
+    "https://github.com/facebook/zstd.git",
+    "https://github.com/Exzap/ZArchive.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 128,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": [
+    "https://github.com/facebook/zstd.git",
+    "https://github.com/Exzap/ZArchive.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "3rdparty/CMakeLists.txt",
+   "line": 135,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": [
+    "https://github.com/Exzap/ZArchive.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "3rdparty/winpthread/lib/libwinpthread.dll.a",
+   "line": null,
+   "message": "ar archive / static library (prebuilt object code) in the source tree (cannot be reviewed as source)",
+   "sha256": "c0302c72dbd07e551c29e968d385cf315bf42ec8334a60b3acf39346e8f972ef"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "CMakeLists.txt",
+   "line": 202,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different \"${_patched}.tmp\" \"${_patched}\" ) file(REMOVE \"${_patched}.tmp\") set_source_files_properties(\"${_orig}\" DIRECTORY \"${KYTY_THIRD_PARTY_D"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "src/embed_localization.cmake",
+   "line": 60,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different \"${OUTPUT}.tmp\" \"${OUTPUT}\"",
+   "command": "COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different \"${OUTPUT}.tmp\" \"${OUTPUT}\" COMMAND_ERROR_IS_FATAL ANY) file(REMOVE \"${OUTPUT}.tmp\")"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "src/generate_version.cmake",
+   "line": 5,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" describe --tags --always --dirty WORKING_DIRECTORY \"${GIT_WORKING_DIRECTORY}\" OUTPUT_VARIABLE KYTY_GIT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIA"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "src/generate_version.cmake",
+   "line": 17,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" rev-parse HEAD WORKING_DIRECTORY \"${GIT_WORKING_DIRECTORY}\" OUTPUT_VARIABLE KYTY_GIT_REVISION OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE GIT_HASH_RESU"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "src/generate_version.cmake",
+   "line": 30,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" diff-index --quiet HEAD -- WORKING_DIRECTORY \"${GIT_WORKING_DIRECTORY}\" RESULT_VARIABLE GIT_DIRTY_RESULT ERROR_QUIET ) if(NOT GIT_DIRTY_RESULT EQUAL"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "src/launcher/CMakeLists.txt",
+   "line": 137,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND \\\"${KYTY_MACDEPLOYQT}\\\" \\\"\\${CMAKE_INSTALL_PREFIX}/KytyPS5.app\\\"",
+   "command": "COMMAND \\\"${KYTY_MACDEPLOYQT}\\\" \\\"\\${CMAKE_INSTALL_PREFIX}/KytyPS5.app\\\" -codesign=- RESULT_VARIABLE _kyty_deploy_result) if(NOT _kyty_deploy_result EQUAL 0) message(FATAL_ERROR \\\"macde"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "src/launcher/CMakeLists.txt",
+   "line": 152,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND ${QT_WINDEPLOYQT} \\\"\\${CMAKE_INSTALL_PREFIX}/${launcher_name}.exe\\\" --no-compiler-runtime --no-system-d3d-compiler --no-system-dxc-compiler --no-opengl-sw --n"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/SDL3' -> https://github.com/libsdl-org/SDL.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/magic_enum' -> https://github.com/Neargye/magic_enum.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/xxHash' -> https://github.com/Cyan4973/xxHash.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/Vulkan-Headers' -> https://github.com/KhronosGroup/Vulkan-Headers.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/SPIRV-Tools' -> https://github.com/KhronosGroup/SPIRV-Tools.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/SPIRV-Headers' -> https://github.com/KhronosGroup/SPIRV-Headers.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/VulkanMemoryAllocator' -> https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/ffmpeg-core' -> https://github.com/KytyPS5/ext-ffmpeg-core.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/fmt' -> https://github.com/fmtlib/fmt.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/tracy' -> https://github.com/wolfpld/tracy.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/spdlog' -> https://github.com/gabime/spdlog.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/LibAtrac9' -> https://github.com/shadps4-emu/ext-LibAtrac9.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/nlohmann_json' -> https://github.com/nlohmann/json.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/imgui' -> https://github.com/ocornut/imgui.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule '3rdparty/openal-soft' -> https://github.com/kcat/openal-soft.git"
+  }
+ ],
+ "findings_truncated": false
+}

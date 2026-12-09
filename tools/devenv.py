@@ -83,7 +83,13 @@ def environment() -> tuple[dict[str, str], dict]:
     # Toolchain-integrity overlay (see tools/security/toolchain_integrity.py + security/TOOLCHAIN_INTEGRITY.json):
     # official, SHA-256-verified copies of installed MSVC headers that were found corrupt. Never silent.
     overlay = ROOT / "build" / "toolchain_overlay" / "msvc_include"
-    if overlay.is_dir() and any(overlay.rglob("*")):
+    integ = ROOT / "security" / "TOOLCHAIN_INTEGRITY.json"
+    overlay_toolset = json.loads(integ.read_text()).get("installed_toolset") if integ.exists() else None
+    if overlay.is_dir() and any(overlay.rglob("*")) and overlay_toolset != env.get("VCTOOLSVERSION"):
+        # Toolset changed (VS repaired/updated): the overlay belongs to another MSVC version - never mix.
+        print(f"devenv: NOTE overlay is for MSVC {overlay_toolset}, active toolset is {env.get('VCTOOLSVERSION')}: "
+              "overlay ignored. Re-run tools/security/toolchain_integrity.py.", file=sys.stderr)
+    elif overlay.is_dir() and any(overlay.rglob("*")):
         env["INCLUDE"] = str(overlay) + ";" + env["INCLUDE"]
         files = sorted(q.relative_to(overlay).as_posix() for q in overlay.rglob("*") if q.is_file())
         info["msvc_header_overlay"] = files

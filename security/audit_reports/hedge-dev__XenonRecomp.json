@@ -1,0 +1,136 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "hedge-dev__XenonRecomp",
+ "path": "<repo>\\third_party\\_quarantine\\hedge-dev__XenonRecomp",
+ "audited_at": "2026-12-09T04:10:38Z",
+ "verdict": "PASS",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 0,
+   "LOW": 0,
+   "INFO": 6
+  },
+  "files": 70,
+  "bytes": 1016251,
+  "text_files_scanned": 70,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 0,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "0886bfd873f6be78e280505247447694ccee940a8c680b8443c82df4140ac54e",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/hedge-dev/XenonRecomp.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "ddd128bcca99fe8bfbb99bea583c972351fa6ace",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "thirdparty/xxHash",
+   "path": "thirdparty/xxHash",
+   "url": "https://github.com/Cyan4973/xxHash.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "thirdparty/fmt",
+   "path": "thirdparty/fmt",
+   "url": "https://github.com/fmtlib/fmt.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "thirdparty/tomlplusplus",
+   "path": "thirdparty/tomlplusplus",
+   "url": "https://github.com/marzer/tomlplusplus.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "thirdparty/libmspack",
+   "path": "thirdparty/libmspack",
+   "url": "https://github.com/kyz/libmspack",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "thirdparty/tiny-AES-c",
+   "path": "thirdparty/tiny-AES-c",
+   "url": "https://github.com/kokke/tiny-AES-c.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "thirdparty/simde",
+   "path": "thirdparty/simde",
+   "url": "https://github.com/simd-everywhere/simde-no-tests.git",
+   "declared_in": ".gitmodules"
+  }
+ ],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\hedge-dev__XenonRecomp",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\hedge-dev__XenonRecomp found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/xxHash' -> https://github.com/Cyan4973/xxHash.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/fmt' -> https://github.com/fmtlib/fmt.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/tomlplusplus' -> https://github.com/marzer/tomlplusplus.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/libmspack' -> https://github.com/kyz/libmspack"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/tiny-AES-c' -> https://github.com/kokke/tiny-AES-c.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/simde' -> https://github.com/simd-everywhere/simde-no-tests.git"
+  }
+ ],
+ "findings_truncated": false
+}

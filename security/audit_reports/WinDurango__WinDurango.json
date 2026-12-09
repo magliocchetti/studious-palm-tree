@@ -1,0 +1,262 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "WinDurango__WinDurango",
+ "path": "<repo>\\third_party\\_quarantine\\WinDurango__WinDurango",
+ "audited_at": "2026-12-09T04:16:23Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 11,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 420,
+  "bytes": 10726241,
+  "text_files_scanned": 397,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 23,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "115409551dc599ccc6e3bfb0a6d4b6945241305b72e56890a2b4750b2edd304e",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/WinDurango/WinDurango.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "ab7717f02119e375aa116acd3cf7676b1616b155",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": "projects/WinDurango.Common/CMakeLists.txt",
+   "line": 11,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/ocornut/imgui.git",
+    "https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz",
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "file": "projects/WinDurango.Common/CMakeLists.txt",
+   "line": 39,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz",
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "file": "projects/WinDurango.Common/CMakeLists.txt",
+   "line": 40,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "file": "projects/WinDurango.Kinect/CMakeLists.txt",
+   "line": 17,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND midl /winrt /h nul /nomidl /x64 /I \"${CMAKE_CURRENT_SOURCE_DIR}/idl\" /metadata_dir \"$ENV{WindowsSdkDir}References\\\\$ENV{Windows"
+  },
+  {
+   "file": "projects/WinDurango.Kinect/CMakeLists.txt",
+   "line": 29,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND midl /winrt /h nul /nomidl /x64 /I \"${CMAKE_CURRENT_SOURCE_DIR}/idl\" /metadata_dir \"$ENV{WindowsSdkDir}References\\\\$ENV{Windows"
+  },
+  {
+   "file": "projects/WinDurango.Kinect/CMakeLists.txt",
+   "line": 47,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND cppwinrt -prefix -pch . -input \"${CMAKE_CURRENT_SOURCE_DIR}\\\\WinMetadata\" -reference sdk -component \"${CMAKE_CURRENT_SOURCE_DIR}\\\\Generated F"
+  },
+  {
+   "file": "projects/WinDurango.Watchdog/CMakeLists.txt",
+   "line": 9,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/ocornut/imgui.git",
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "file": "projects/WinDurango.Watchdog/CMakeLists.txt",
+   "line": 27,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "file": "projects/WinDurango.WinRT/CMakeLists.txt",
+   "line": 15,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND midl /winrt /h nul /nomidl /x64 /I \"${CMAKE_SOURCE_DIR}/idl\" /metadata_dir \"$ENV{WindowsSdkDir}References\\\\$ENV{WindowsSdkVersi"
+  },
+  {
+   "file": "projects/WinDurango.WinRT/CMakeLists.txt",
+   "line": 27,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND midl /winrt /h nul /nomidl /x64 /I \"${CMAKE_SOURCE_DIR}/idl\" /metadata_dir \"$ENV{WindowsSdkDir}References\\\\$ENV{WindowsSdkVersi"
+  },
+  {
+   "file": "projects/WinDurango.WinRT/CMakeLists.txt",
+   "line": 45,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND cppwinrt -prefix -pch . -input \"${CMAKE_BINARY_DIR}\\\\WinMetadata\" -reference sdk -component \"${CMAKE_CURRENT_SOURCE_DIR}\\\\Generated Files\\\\so"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\WinDurango__WinDurango",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\WinDurango__WinDurango found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "projects/WinDurango.Common/CMakeLists.txt",
+   "line": 11,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": [
+    "https://github.com/ocornut/imgui.git",
+    "https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz",
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "projects/WinDurango.Common/CMakeLists.txt",
+   "line": 39,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(json URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz)",
+   "urls": [
+    "https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz",
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "projects/WinDurango.Common/CMakeLists.txt",
+   "line": 40,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(spdlog GIT_REPOSITORY https://github.com/Cherrytree56567/spdlog.git GIT_TAG v1.x)",
+   "urls": [
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "projects/WinDurango.Kinect/CMakeLists.txt",
+   "line": 17,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND midl /winrt /h nul /nomidl /x64 /I \"${CMAKE_CURRENT_SOURCE_DIR}/idl\" /metadata_dir \"$ENV{WindowsSdkDir}References\\\\$ENV{Windows"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "projects/WinDurango.Kinect/CMakeLists.txt",
+   "line": 29,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND midl /winrt /h nul /nomidl /x64 /I \"${CMAKE_CURRENT_SOURCE_DIR}/idl\" /metadata_dir \"$ENV{WindowsSdkDir}References\\\\$ENV{Windows"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "projects/WinDurango.Kinect/CMakeLists.txt",
+   "line": 47,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND cppwinrt -prefix -pch . -input \"${CMAKE_CURRENT_SOURCE_DIR}\\\\WinMetadata\" -reference sdk -component \"${CMAKE_CURRENT_SOURCE_DIR}\\\\Generated F"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "projects/WinDurango.Watchdog/CMakeLists.txt",
+   "line": 9,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": [
+    "https://github.com/ocornut/imgui.git",
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "projects/WinDurango.Watchdog/CMakeLists.txt",
+   "line": 27,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(spdlog GIT_REPOSITORY https://github.com/Cherrytree56567/spdlog.git GIT_TAG v1.x)",
+   "urls": [
+    "https://github.com/Cherrytree56567/spdlog.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "projects/WinDurango.WinRT/CMakeLists.txt",
+   "line": 15,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND midl /winrt /h nul /nomidl /x64 /I \"${CMAKE_SOURCE_DIR}/idl\" /metadata_dir \"$ENV{WindowsSdkDir}References\\\\$ENV{WindowsSdkVersi"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "projects/WinDurango.WinRT/CMakeLists.txt",
+   "line": 27,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND midl /winrt /h nul /nomidl /x64 /I \"${CMAKE_SOURCE_DIR}/idl\" /metadata_dir \"$ENV{WindowsSdkDir}References\\\\$ENV{WindowsSdkVersi"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "projects/WinDurango.WinRT/CMakeLists.txt",
+   "line": 45,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND cppwinrt -prefix -pch . -input \"${CMAKE_BINARY_DIR}\\\\WinMetadata\" -reference sdk -component \"${CMAKE_CURRENT_SOURCE_DIR}\\\\Generated Files\\\\so"
+  }
+ ],
+ "findings_truncated": false
+}

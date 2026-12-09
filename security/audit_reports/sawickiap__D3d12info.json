@@ -1,0 +1,194 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "sawickiap__D3d12info",
+ "path": "<repo>\\third_party\\_quarantine\\sawickiap__D3d12info",
+ "audited_at": "2026-12-09T04:13:18Z",
+ "verdict": "BLOCK",
+ "summary": {
+  "counts": {
+   "HIGH": 5,
+   "MEDIUM": 0,
+   "LOW": 0,
+   "INFO": 5
+  },
+  "files": 156,
+  "bytes": 32481143,
+  "text_files_scanned": 146,
+  "executables": 5,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 5,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "73a3b94e3f246f400068aa59d26ed30bc1effc1deb5173bbc7e99db81643f72f",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/sawickiap/D3d12info.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/master",
+  "head_commit": "97554f012703155a0f1879cc6653c2e416c922b0",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "Src/ThirdParty/gpudetect",
+   "path": "Src/ThirdParty/gpudetect",
+   "url": "https://github.com/GameTechDev/gpudetect.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "Src/ThirdParty/nvapi",
+   "path": "Src/ThirdParty/nvapi",
+   "url": "https://github.com/NVIDIA/nvapi.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "Src/ThirdParty/AGS_SDK",
+   "path": "Src/ThirdParty/AGS_SDK",
+   "url": "https://github.com/GPUOpen-LibrariesAndSDKs/AGS_SDK.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "Src/ThirdParty/Vulkan-Headers",
+   "path": "Src/ThirdParty/Vulkan-Headers",
+   "url": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "Src/ThirdParty/AMD_device_info",
+   "path": "Src/ThirdParty/AMD_device_info",
+   "url": "https://github.com/GPUOpen-Tools/device_info.git",
+   "declared_in": ".gitmodules"
+  }
+ ],
+ "executables": [
+  {
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.621.0/build/native/bin/x64/D3D12Core.dll",
+   "size": 4949312,
+   "sha256": "156098a8827828f378fc62d1a148b44cd062429e7dec14f109540f7b5b2048df",
+   "type": "PE executable/DLL"
+  },
+  {
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.621.0/build/native/bin/x64/d3d12SDKLayers.dll",
+   "size": 5964128,
+   "sha256": "c88965578df1e99c12beb178c77aee0c0359c85f0f50e506cb08afe12ec10cdd",
+   "type": "PE executable/DLL"
+  },
+  {
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.621.0/metadata/Microsoft.Direct3D.D3D12.winmd",
+   "size": 320512,
+   "sha256": "b7d9cfde01911a18731d54409c54cc34d22287afc52e65575fc1ddc796b0a2ec",
+   "type": "PE executable/DLL"
+  },
+  {
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.722.0-preview/build/native/bin/x64/D3D12Core.dll",
+   "size": 4992296,
+   "sha256": "1a588965b12422db5df18f9331e244616f4f7a3893db83a4c578f7de50a36f13",
+   "type": "PE executable/DLL"
+  },
+  {
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.722.0-preview/build/native/bin/x64/d3d12SDKLayers.dll",
+   "size": 5987128,
+   "sha256": "813ef7d06bc052d74e690acf1a40878932a280a34767998837d6c39e74cd7eab",
+   "type": "PE executable/DLL"
+  }
+ ],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\sawickiap__D3d12info",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\sawickiap__D3d12info found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.621.0/build/native/bin/x64/D3D12Core.dll",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "156098a8827828f378fc62d1a148b44cd062429e7dec14f109540f7b5b2048df"
+  },
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.621.0/build/native/bin/x64/d3d12SDKLayers.dll",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "c88965578df1e99c12beb178c77aee0c0359c85f0f50e506cb08afe12ec10cdd"
+  },
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.621.0/metadata/Microsoft.Direct3D.D3D12.winmd",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "b7d9cfde01911a18731d54409c54cc34d22287afc52e65575fc1ddc796b0a2ec"
+  },
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.722.0-preview/build/native/bin/x64/D3D12Core.dll",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "1a588965b12422db5df18f9331e244616f4f7a3893db83a4c578f7de50a36f13"
+  },
+  {
+   "severity": "HIGH",
+   "rule": "prebuilt_executable",
+   "file": "Src/ThirdParty/microsoft.direct3d.d3d12.1.722.0-preview/build/native/bin/x64/d3d12SDKLayers.dll",
+   "line": null,
+   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
+   "sha256": "813ef7d06bc052d74e690acf1a40878932a280a34767998837d6c39e74cd7eab"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'Src/ThirdParty/gpudetect' -> https://github.com/GameTechDev/gpudetect.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'Src/ThirdParty/nvapi' -> https://github.com/NVIDIA/nvapi.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'Src/ThirdParty/AGS_SDK' -> https://github.com/GPUOpen-LibrariesAndSDKs/AGS_SDK.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'Src/ThirdParty/Vulkan-Headers' -> https://github.com/KhronosGroup/Vulkan-Headers.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'Src/ThirdParty/AMD_device_info' -> https://github.com/GPUOpen-Tools/device_info.git"
+  }
+ ],
+ "findings_truncated": false
+}

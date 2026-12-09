@@ -1,0 +1,56 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "GPUOpen-Tools__isa_spec_manager",
+ "path": "<repo>\\third_party\\_quarantine\\GPUOpen-Tools__isa_spec_manager",
+ "audited_at": "2026-12-09T04:10:34Z",
+ "verdict": "PASS",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 0,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 89,
+  "bytes": 2805036,
+  "text_files_scanned": 89,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 0,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "ddea28898fdfc684f68227fd966a492065b6358f836c81441ed314a430641f6d",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/GPUOpen-Tools/isa_spec_manager.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "720736542c7177de7e7970dec53d6a4a72cfef52",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\GPUOpen-Tools__isa_spec_manager",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\GPUOpen-Tools__isa_spec_manager found no threats."
+  ]
+ },
+ "findings": [],
+ "findings_truncated": false
+}

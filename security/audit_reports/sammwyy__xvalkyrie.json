@@ -1,0 +1,244 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "sammwyy__xvalkyrie",
+ "path": "<repo>\\third_party\\_quarantine\\sammwyy__xvalkyrie",
+ "audited_at": "2026-12-09T04:13:11Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 9,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 358,
+  "bytes": 5510351,
+  "text_files_scanned": 348,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 10,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "69fbcf22dc5ff8c7689717489ecd644dc98b820a21dba4f97cebfc5e0cc40fa6",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/sammwyy/xvalkyrie.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "ca028920ec163b0a175635f2a9277ccb67e32197",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": "cmake/Dependencies.cmake",
+   "line": 4,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://codeload.github.com/${repo}/tar.gz/refs/tags/${version}",
+    "https://codeload.github.com/nothings/stb/tar.gz/5736b15f7ea0ffb08dd38af21067c314d6a3aae9"
+   ]
+  },
+  {
+   "file": "cmake/Dependencies.cmake",
+   "line": 35,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://codeload.github.com/nothings/stb/tar.gz/5736b15f7ea0ffb08dd38af21067c314d6a3aae9"
+   ]
+  },
+  {
+   "file": "cmake/Dependencies.cmake",
+   "line": 82,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/1.620.2/microsoft.direct3d.d3d12.1.620.2.nupkg",
+    "https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.dxc/1.8.2505.32/microsoft.direct3d.dxc.1.8.2505.32.nupkg",
+    "https://github.com/doitsujin/dxvk/releases/download/v2.5.3/dxvk-2.5.3.tar.gz",
+    "https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v2.14.1/vkd3d-proton-2.14.1.tar.zst"
+   ]
+  },
+  {
+   "file": "cmake/Dependencies.cmake",
+   "line": 89,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.dxc/1.8.2505.32/microsoft.direct3d.dxc.1.8.2505.32.nupkg",
+    "https://github.com/doitsujin/dxvk/releases/download/v2.5.3/dxvk-2.5.3.tar.gz",
+    "https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v2.14.1/vkd3d-proton-2.14.1.tar.zst"
+   ]
+  },
+  {
+   "file": "cmake/Dependencies.cmake",
+   "line": 97,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/doitsujin/dxvk/releases/download/v2.5.3/dxvk-2.5.3.tar.gz",
+    "https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v2.14.1/vkd3d-proton-2.14.1.tar.zst"
+   ]
+  },
+  {
+   "file": "cmake/Dependencies.cmake",
+   "line": 102,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v2.14.1/vkd3d-proton-2.14.1.tar.zst"
+   ]
+  },
+  {
+   "file": "cmake/Dxvk.cmake",
+   "line": 11,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/doitsujin/dxvk.git"
+   ]
+  },
+  {
+   "file": "cmake/Version.cmake",
+   "line": 7,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" -C \"${SOURCE_DIR}\" describe --always --dirty --abbrev=8 --exclude \"*\" OUTPUT_VARIABLE commit OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET) execute_process(COMMAND \""
+  },
+  {
+   "file": "cmake/Version.cmake",
+   "line": 9,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" -C \"${SOURCE_DIR}\" describe --tags --exact-match --match \"v[0-9]*\" --match \"[0-9]*\" OUTPUT_VARIABLE tag OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET) # a tag is the"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\sammwyy__xvalkyrie",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\sammwyy__xvalkyrie found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "cmake/Dependencies.cmake",
+   "line": 4,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(${name}",
+   "urls": [
+    "https://codeload.github.com/${repo}/tar.gz/refs/tags/${version}",
+    "https://codeload.github.com/nothings/stb/tar.gz/5736b15f7ea0ffb08dd38af21067c314d6a3aae9"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "cmake/Dependencies.cmake",
+   "line": 35,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(stb",
+   "urls": [
+    "https://codeload.github.com/nothings/stb/tar.gz/5736b15f7ea0ffb08dd38af21067c314d6a3aae9"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "cmake/Dependencies.cmake",
+   "line": 82,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(xv_agility",
+   "urls": [
+    "https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/1.620.2/microsoft.direct3d.d3d12.1.620.2.nupkg",
+    "https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.dxc/1.8.2505.32/microsoft.direct3d.dxc.1.8.2505.32.nupkg",
+    "https://github.com/doitsujin/dxvk/releases/download/v2.5.3/dxvk-2.5.3.tar.gz",
+    "https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v2.14.1/vkd3d-proton-2.14.1.tar.zst"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "cmake/Dependencies.cmake",
+   "line": 89,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(xv_dxc",
+   "urls": [
+    "https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.dxc/1.8.2505.32/microsoft.direct3d.dxc.1.8.2505.32.nupkg",
+    "https://github.com/doitsujin/dxvk/releases/download/v2.5.3/dxvk-2.5.3.tar.gz",
+    "https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v2.14.1/vkd3d-proton-2.14.1.tar.zst"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "cmake/Dependencies.cmake",
+   "line": 97,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(xv_dxvk_bin",
+   "urls": [
+    "https://github.com/doitsujin/dxvk/releases/download/v2.5.3/dxvk-2.5.3.tar.gz",
+    "https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v2.14.1/vkd3d-proton-2.14.1.tar.zst"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "cmake/Dependencies.cmake",
+   "line": 102,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(xv_vkd3d_bin",
+   "urls": [
+    "https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v2.14.1/vkd3d-proton-2.14.1.tar.zst"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "cmake/Dxvk.cmake",
+   "line": 11,
+   "message": "CMake ExternalProject_Add downloads code at configure/build time",
+   "excerpt": "ExternalProject_Add(xv_dxvk",
+   "urls": [
+    "https://github.com/doitsujin/dxvk.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "cmake/Version.cmake",
+   "line": 7,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND \"${GIT_EXECUTABLE}\" -C \"${SOURCE_DIR}\" describe --always --dirty --abbrev=8 --exclude \"*\"",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" -C \"${SOURCE_DIR}\" describe --always --dirty --abbrev=8 --exclude \"*\" OUTPUT_VARIABLE commit OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET) execute_process(COMMAND \""
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "cmake/Version.cmake",
+   "line": 9,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND \"${GIT_EXECUTABLE}\" -C \"${SOURCE_DIR}\" describe --tags --exact-match --match \"v[0-9]*\" --match \"[0-9]*\"",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" -C \"${SOURCE_DIR}\" describe --tags --exact-match --match \"v[0-9]*\" --match \"[0-9]*\" OUTPUT_VARIABLE tag OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET) # a tag is the"
+  }
+ ],
+ "findings_truncated": false
+}

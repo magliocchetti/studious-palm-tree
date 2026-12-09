@@ -1,0 +1,218 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "microsoft__Detours",
+ "path": "<repo>\\third_party\\_quarantine\\microsoft__Detours",
+ "audited_at": "2026-12-09T04:12:26Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 10,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 210,
+  "bytes": 3470276,
+  "text_files_scanned": 210,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 0,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "ccd7b6f241bd844dff81a4c2cb7ad8c1f93e554748eadddf79493fb4da50085c",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/microsoft/Detours.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "8ec477064c39a260fb6d9916c3e602168e63c0a4",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 283,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 307,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 333,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 359,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 385,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 409,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 435,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 463,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 491,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "file": "vc/Detours.vcxproj",
+   "line": 519,
+   "kind": "msbuild_build_event",
+   "severity": "MEDIUM",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\microsoft__Detours",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\microsoft__Detours found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 283,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 307,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 333,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 359,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 385,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 409,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 435,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 463,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 491,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_build_event",
+   "file": "vc/Detours.vcxproj",
+   "line": 519,
+   "message": "PreBuildEvent command runs during build",
+   "excerpt": "<PreBuildEvent>",
+   "command": "SET DETOURS_TARGET_PROCESSOR=$(Platform)\r\ncd ..\r\nnmake"
+  }
+ ],
+ "findings_truncated": false
+}

@@ -29,6 +29,7 @@ __pycache__/
 # ---- Editors / OS ----
 .vs/
 .vscode/
+*.code-workspace
 *.user
 *.suo
 .idea/

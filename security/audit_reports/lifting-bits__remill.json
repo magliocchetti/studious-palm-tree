@@ -1,0 +1,281 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "lifting-bits__remill",
+ "path": "<repo>\\third_party\\_quarantine\\lifting-bits__remill",
+ "audited_at": "2026-12-09T04:12:14Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 13,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 744,
+  "bytes": 10240489,
+  "text_files_scanned": 739,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 5,
+  "symlinks": 0,
+  "agent_instruction_files": 1,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "e242635fb0272561a6f2f21bc5dfb9121c9e0dbfc35079e81e896ccb611957a6",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/lifting-bits/remill.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/master",
+  "head_commit": "66c488c9911fd9b368e4d0c9647d74239f8bba8b",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [
+  "CLAUDE.md"
+ ],
+ "build_hooks": [
+  {
+   "file": "CMakeLists.txt",
+   "line": 107,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/lifting-bits/sleigh.git"
+   ]
+  },
+  {
+   "file": "cmake/BCCompiler.cmake",
+   "line": 36,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${CLANG_PATH}\" \"-emit-llvm\" \"-c\" \"emitllvm.test.cpp\" \"-o\" \"emitllvm.test.cpp.bc\" WORKING_DIRECTORY \"${CMAKE_BINARY_DIR}\" RESULT_VARIABLE AOUT_IS_NOT_BC OUTPUT_QUIET ERROR_QUIET )"
+  },
+  {
+   "file": "cmake/git_watcher.cmake",
+   "line": 121,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" ${ARGV} WORKING_DIRECTORY \"${_working_dir}\" RESULT_VARIABLE exit_code OUTPUT_VARIABLE output ERROR_VARIABLE stderr OUT"
+  },
+  {
+   "file": "dependencies/CMakeLists.txt",
+   "line": 18,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND brew --prefix llvm RESULT_VARIABLE BREW_LLVM OUTPUT_VARIABLE BREW_LLVM_PREFIX OUTPUT_STRIP_TRAILING_WHITESPACE ) if(BREW_"
+  },
+  {
+   "file": "dependencies/build_ppc_e200_sla.cmake",
+   "line": 25,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${sleigh_compiler}\" \"${spec_file}\" \"${out_file}\" WORKING_DIRECTORY \"${spec_dir}\" RESULT_VARIABLE sleigh_result OUTPUT_FILE \"${log_file}\" ERROR_FILE \"${log_file}\" )"
+  },
+  {
+   "file": "dependencies/llvm.cmake",
+   "line": 51,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "${LLVM_URL}"
+   ]
+  },
+  {
+   "file": "dependencies/superbuild.cmake",
+   "line": 160,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "${repo}"
+   ]
+  },
+  {
+   "file": "dependencies/superbuild.cmake",
+   "line": 192,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": []
+  },
+  {
+   "file": "dependencies/superbuild.cmake",
+   "line": 179,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" rev-parse --show-toplevel WORKING_DIRECTORY \"${CMAKE_CURRENT_SOURCE_DIR}\" OUTPUT_VARIABLE git_root OUTPUT_STRIP_TRAILIN"
+  },
+  {
+   "file": "dependencies/superbuild.cmake",
+   "line": 186,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" submodule update --init WORKING_DIRECTORY \"${git_root}\" COMMAND_ERROR_IS_FATAL ANY ) endif() ExternalProject_Add("
+  },
+  {
+   "file": "dependencies/xed.cmake",
+   "line": 88,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/intelxed/mbuild",
+    "https://github.com/intelxed/xed"
+   ]
+  },
+  {
+   "file": "dependencies/xed.cmake",
+   "line": 105,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/intelxed/xed"
+   ]
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\lifting-bits__remill",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\lifting-bits__remill found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "agent_instruction_file",
+   "file": "CLAUDE.md",
+   "line": null,
+   "message": "AI-agent instruction/configuration file: prompt-injection surface for coding agents (neutralized on promote)"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "CMakeLists.txt",
+   "line": 107,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(sleigh",
+   "urls": [
+    "https://github.com/lifting-bits/sleigh.git"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "cmake/BCCompiler.cmake",
+   "line": 36,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND \"${CLANG_PATH}\" \"-emit-llvm\" \"-c\" \"emitllvm.test.cpp\" \"-o\" \"emitllvm.test.cpp.bc\"",
+   "command": "COMMAND \"${CLANG_PATH}\" \"-emit-llvm\" \"-c\" \"emitllvm.test.cpp\" \"-o\" \"emitllvm.test.cpp.bc\" WORKING_DIRECTORY \"${CMAKE_BINARY_DIR}\" RESULT_VARIABLE AOUT_IS_NOT_BC OUTPUT_QUIET ERROR_QUIET )"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "cmake/git_watcher.cmake",
+   "line": 121,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" ${ARGV} WORKING_DIRECTORY \"${_working_dir}\" RESULT_VARIABLE exit_code OUTPUT_VARIABLE output ERROR_VARIABLE stderr OUT"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "dependencies/CMakeLists.txt",
+   "line": 18,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND brew --prefix llvm RESULT_VARIABLE BREW_LLVM OUTPUT_VARIABLE BREW_LLVM_PREFIX OUTPUT_STRIP_TRAILING_WHITESPACE ) if(BREW_"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "dependencies/build_ppc_e200_sla.cmake",
+   "line": 25,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND \"${sleigh_compiler}\" \"${spec_file}\" \"${out_file}\" WORKING_DIRECTORY \"${spec_dir}\" RESULT_VARIABLE sleigh_result OUTPUT_FILE \"${log_file}\" ERROR_FILE \"${log_file}\" )"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "dependencies/llvm.cmake",
+   "line": 51,
+   "message": "CMake ExternalProject_Add downloads code at configure/build time",
+   "excerpt": "ExternalProject_Add(llvm",
+   "urls": [
+    "${LLVM_URL}"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "dependencies/superbuild.cmake",
+   "line": 160,
+   "message": "CMake ExternalProject_Add downloads code at configure/build time",
+   "excerpt": "ExternalProject_Add(${name}",
+   "urls": [
+    "${repo}"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "dependencies/superbuild.cmake",
+   "line": 179,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" rev-parse --show-toplevel WORKING_DIRECTORY \"${CMAKE_CURRENT_SOURCE_DIR}\" OUTPUT_VARIABLE git_root OUTPUT_STRIP_TRAILIN"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "dependencies/superbuild.cmake",
+   "line": 186,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" submodule update --init WORKING_DIRECTORY \"${git_root}\" COMMAND_ERROR_IS_FATAL ANY ) endif() ExternalProject_Add("
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "dependencies/superbuild.cmake",
+   "line": 192,
+   "message": "CMake ExternalProject_Add downloads code at configure/build time",
+   "excerpt": "ExternalProject_Add(${folder}",
+   "urls": []
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "dependencies/xed.cmake",
+   "line": 88,
+   "message": "CMake ExternalProject_Add downloads code at configure/build time",
+   "excerpt": "ExternalProject_Add(mbuild",
+   "urls": [
+    "https://github.com/intelxed/mbuild",
+    "https://github.com/intelxed/xed"
+   ]
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "dependencies/xed.cmake",
+   "line": 105,
+   "message": "CMake ExternalProject_Add downloads code at configure/build time",
+   "excerpt": "ExternalProject_Add(xed",
+   "urls": [
+    "https://github.com/intelxed/xed"
+   ]
+  }
+ ],
+ "findings_truncated": false
+}

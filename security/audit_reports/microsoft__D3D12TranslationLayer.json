@@ -1,0 +1,78 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "microsoft__D3D12TranslationLayer",
+ "path": "<repo>\\third_party\\_quarantine\\microsoft__D3D12TranslationLayer",
+ "audited_at": "2026-12-09T04:12:19Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 1,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "files": 127,
+  "bytes": 2194378,
+  "text_files_scanned": 127,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 0,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "b1b3f77a45df3fb45f50def50c25577e184b65279d4c456cfabeb36c19071319",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/microsoft/D3D12TranslationLayer.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/master",
+  "head_commit": "81f92db74cfc8d358db7c77d71ee88caab2eef75",
+  "commit_count": 1
+ },
+ "submodules": [],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": "CMakeLists.txt",
+   "line": 10,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/Microsoft/DirectX-Headers.git"
+   ]
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\microsoft__D3D12TranslationLayer",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\microsoft__D3D12TranslationLayer found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "CMakeLists.txt",
+   "line": 10,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": [
+    "https://github.com/Microsoft/DirectX-Headers.git"
+   ]
+  }
+ ],
+ "findings_truncated": false
+}

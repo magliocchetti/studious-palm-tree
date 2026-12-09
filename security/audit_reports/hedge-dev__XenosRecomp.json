@@ -1,0 +1,123 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "hedge-dev__XenosRecomp",
+ "path": "<repo>\\third_party\\_quarantine\\hedge-dev__XenosRecomp",
+ "audited_at": "2026-12-09T04:10:40Z",
+ "verdict": "PASS",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 0,
+   "LOW": 0,
+   "INFO": 5
+  },
+  "files": 33,
+  "bytes": 144391,
+  "text_files_scanned": 33,
+  "executables": 0,
+  "archives": 0,
+  "bytecode": 0,
+  "other_binary": 0,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "468a73956f3e8c96a28a8ce0f737b90841679f448637b7efa620608a8efd0320",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/hedge-dev/XenosRecomp.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "70a084c2392378818a4da4086e8e3420b4c3ea8d",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "thirdparty/smol-v",
+   "path": "thirdparty/smol-v",
+   "url": "https://github.com/aras-p/smol-v",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "thirdparty/zstd",
+   "path": "thirdparty/zstd",
+   "url": "https://github.com/facebook/zstd.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "thirdparty/xxHash",
+   "path": "thirdparty/xxHash",
+   "url": "https://github.com/Cyan4973/xxHash.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "thirdparty/fmt",
+   "path": "thirdparty/fmt",
+   "url": "https://github.com/fmtlib/fmt.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "thirdparty/dxc-bin",
+   "path": "thirdparty/dxc-bin",
+   "url": "https://github.com/renderbag/dxc-bin.git",
+   "declared_in": ".gitmodules"
+  }
+ ],
+ "executables": [],
+ "archives": [],
+ "agent_instruction_files": [],
+ "build_hooks": [],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\hedge-dev__XenosRecomp",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\hedge-dev__XenosRecomp found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/smol-v' -> https://github.com/aras-p/smol-v"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/zstd' -> https://github.com/facebook/zstd.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/xxHash' -> https://github.com/Cyan4973/xxHash.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/fmt' -> https://github.com/fmtlib/fmt.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'thirdparty/dxc-bin' -> https://github.com/renderbag/dxc-bin.git"
+  }
+ ],
+ "findings_truncated": false
+}

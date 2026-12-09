@@ -1,0 +1,163 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "microsoft__DirectStorage",
+ "path": "<repo>\\third_party\\_quarantine\\microsoft__DirectStorage",
+ "audited_at": "2026-12-09T04:12:41Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 5,
+   "LOW": 0,
+   "INFO": 3
+  },
+  "files": 670,
+  "bytes": 24030695,
+  "text_files_scanned": 644,
+  "executables": 0,
+  "archives": 1,
+  "bytecode": 0,
+  "other_binary": 25,
+  "symlinks": 0,
+  "agent_instruction_files": 0,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "fa4eee29fb2659bdfe416b52ec6d9e31ac048f531ed29d72f903655ad434008e",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/microsoft/DirectStorage.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "1a68f632f0c88cb69d393b02343d0f5bddc932a7",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "GDeflate/vcpkg",
+   "path": "GDeflate/vcpkg",
+   "url": "https://github.com/microsoft/vcpkg",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "GDeflate/3rdparty/libdeflate",
+   "path": "GDeflate/3rdparty/libdeflate",
+   "url": "https://github.com/NVIDIA/libdeflate",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "zstd/ThirdParty/googletest",
+   "path": "zstd/ThirdParty/googletest",
+   "url": "https://github.com/google/googletest",
+   "declared_in": ".gitmodules"
+  }
+ ],
+ "executables": [],
+ "archives": [
+  {
+   "file": "Samples/GpuDecompressionBenchmark/Visualization.xlsx",
+   "size": 171520,
+   "sha256": "710e6377b4dd28a4861418a2f23cb5774b16aebf4ec4288619686e65e80a9b4e",
+   "type": "OLE compound file (MSI installer or legacy Office document, may carry macros)"
+  }
+ ],
+ "agent_instruction_files": [],
+ "build_hooks": [
+  {
+   "file": "Samples/BulkLoadDemo/BulkLoadDemo/BulkLoadDemo.vcxproj",
+   "line": 127,
+   "kind": "msbuild_exec",
+   "severity": "MEDIUM"
+  },
+  {
+   "file": "zstd/zstdgpu/zstdgpu.vcxproj",
+   "line": 267,
+   "kind": "msbuild_exec",
+   "severity": "MEDIUM"
+  },
+  {
+   "file": "zstd/zstdgpu/zstdgpu.vcxproj",
+   "line": 268,
+   "kind": "msbuild_exec",
+   "severity": "MEDIUM"
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\microsoft__DirectStorage",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\microsoft__DirectStorage found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_exec",
+   "file": "Samples/BulkLoadDemo/BulkLoadDemo/BulkLoadDemo.vcxproj",
+   "line": 127,
+   "message": "MSBuild Exec task runs a command during build",
+   "excerpt": "<Exec Command=\"&quot;$(MiniArchive)&quot; &quot;%(MarcFile.Identity)&quot; &quot;$(OutDir)%(MarcFile.OutputName).marc&quot; %(MarcFile.Options)\" />"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "invoke_expression",
+   "file": "Samples/BulkLoadDemo/MiniArchive/convert.ps1",
+   "line": 34,
+   "message": "Invoke-Expression / IEX (dynamic code execution)",
+   "excerpt": "Invoke-Expression \"${PSScriptRoot}../Build/x64/Release/Output/MiniArchive/MiniArchive.exe $using:additional `\"$inFile`\" `\"$outFile`\"\""
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "Samples/GpuDecompressionBenchmark/Visualization.xlsx",
+   "line": null,
+   "message": "OLE compound file (MSI installer or legacy Office document, may carry macros) in the source tree (cannot be reviewed as source)",
+   "sha256": "710e6377b4dd28a4861418a2f23cb5774b16aebf4ec4288619686e65e80a9b4e"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_exec",
+   "file": "zstd/zstdgpu/zstdgpu.vcxproj",
+   "line": 267,
+   "message": "MSBuild Exec task runs a command during build",
+   "excerpt": "<Exec Command=\"&quot;$(MSBuildBinPath)\\Tracker.exe&quot; /d &quot;$(MSBuildBinPath)\\FileTracker64.dll&quot; /i $(TLogLocation) /r &quot;%(Shader.FullPath)&quot; /c dxc.exe --version\" />"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "msbuild_exec",
+   "file": "zstd/zstdgpu/zstdgpu.vcxproj",
+   "line": 268,
+   "message": "MSBuild Exec task runs a command during build",
+   "excerpt": "<Exec Command=\"&quot;$(MSBuildBinPath)\\Tracker.exe&quot; /d &quot;$(MSBuildBinPath)\\FileTracker64.dll&quot; /i $(TLogLocation) /r &quot;%(Shader.FullPath)&quot; /c dxc.exe %(Shader.FullPath) $(DxcOpts) /I &quot;srt_headers&quot; /T%(Sha..."
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'GDeflate/vcpkg' -> https://github.com/microsoft/vcpkg"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'GDeflate/3rdparty/libdeflate' -> https://github.com/NVIDIA/libdeflate"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'zstd/ThirdParty/googletest' -> https://github.com/google/googletest"
+  }
+ ],
+ "findings_truncated": false
+}

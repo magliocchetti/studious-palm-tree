@@ -1,0 +1,862 @@
+{
+ "schema": "vi.audit_repo.report/1",
+ "tool": "audit_repo",
+ "tool_version": "1.0.0",
+ "name": "shadps4-emu__shadPS4",
+ "path": "<repo>\\third_party\\_quarantine\\shadps4-emu__shadPS4",
+ "audited_at": "2026-12-09T04:13:56Z",
+ "verdict": "REVIEW",
+ "summary": {
+  "counts": {
+   "HIGH": 0,
+   "MEDIUM": 13,
+   "LOW": 1,
+   "INFO": 46
+  },
+  "files": 1191,
+  "bytes": 73134708,
+  "text_files_scanned": 1151,
+  "executables": 0,
+  "archives": 2,
+  "bytecode": 0,
+  "other_binary": 38,
+  "symlinks": 0,
+  "agent_instruction_files": 1,
+  "truncated_scans": 0
+ },
+ "tree_sha256": "9a6295dbaa07652e362d9edefb9d09441bf5523976903007be433d4948bb6da5",
+ "git": {
+  "present": true,
+  "remotes": {
+   "origin": "https://github.com/shadps4-emu/shadPS4.git"
+  },
+  "active_hooks": [],
+  "head_ref": "refs/heads/main",
+  "head_commit": "6e1902d9fd6176739b22c131e49d5584014f6fac",
+  "commit_count": 1
+ },
+ "submodules": [
+  {
+   "name": "externals/zlib-ng",
+   "path": "externals/zlib-ng",
+   "url": "https://github.com/shadps4-emu/ext-zlib-ng.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/fmt",
+   "path": "externals/fmt",
+   "url": "https://github.com/shadps4-emu/ext-fmt.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/vulkan-headers",
+   "path": "externals/vulkan-headers",
+   "url": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/vma",
+   "path": "externals/vma",
+   "url": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/glslang",
+   "path": "externals/glslang",
+   "url": "https://github.com/KhronosGroup/glslang.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/robin-map",
+   "path": "externals/robin-map",
+   "url": "https://github.com/Tessil/robin-map.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/xbyak",
+   "path": "externals/xbyak",
+   "url": "https://github.com/herumi/xbyak.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/magic_enum",
+   "path": "externals/magic_enum",
+   "url": "https://github.com/Neargye/magic_enum.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/toml11",
+   "path": "externals/toml11",
+   "url": "https://github.com/ToruNiina/toml11.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/zydis",
+   "path": "externals/zydis",
+   "url": "https://github.com/zyantific/zydis.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/sirit",
+   "path": "externals/sirit",
+   "url": "https://github.com/shadps4-emu/sirit.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/xxhash",
+   "path": "externals/xxhash",
+   "url": "https://github.com/Cyan4973/xxHash.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/tracy",
+   "path": "externals/tracy",
+   "url": "https://github.com/shadps4-emu/tracy.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/ext-boost",
+   "path": "externals/ext-boost",
+   "url": "https://github.com/shadps4-emu/ext-boost.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/date",
+   "path": "externals/date",
+   "url": "https://github.com/HowardHinnant/date.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/ffmpeg-core",
+   "path": "externals/ffmpeg-core",
+   "url": "https://github.com/shadps4-emu/ext-ffmpeg-core.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/half",
+   "path": "externals/half",
+   "url": "https://github.com/ROCm/half.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/pugixml",
+   "path": "externals/pugixml",
+   "url": "https://github.com/zeux/pugixml.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/discord-rpc",
+   "path": "externals/discord-rpc",
+   "url": "https://github.com/shadps4-emu/ext-discord-rpc.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/LibAtrac9",
+   "path": "externals/LibAtrac9",
+   "url": "https://github.com/shadps4-emu/ext-LibAtrac9.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/libpng",
+   "path": "externals/libpng",
+   "url": "https://github.com/pnggroup/libpng",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/epoll-shim",
+   "path": "externals/epoll-shim",
+   "url": "https://github.com/jiixyj/epoll-shim.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/hwinfo",
+   "path": "externals/hwinfo",
+   "url": "https://github.com/shadps4-emu/ext-hwinfo",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/ext-wepoll",
+   "path": "externals/ext-wepoll",
+   "url": "https://github.com/shadps4-emu/ext-wepoll.git",
+   "branch": "dist",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/json",
+   "path": "externals/json",
+   "url": "https://github.com/nlohmann/json.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/miniz",
+   "path": "externals/miniz",
+   "url": "https://github.com/richgel999/miniz",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/aacdec/fdk-aac",
+   "path": "externals/aacdec/fdk-aac",
+   "url": "https://android.googlesource.com/platform/external/aac",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/freetype",
+   "path": "externals/freetype",
+   "url": "https://github.com/freetype/freetype.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/CLI11",
+   "path": "externals/CLI11",
+   "url": "https://github.com/shadexternals/CLI11.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/sdl3",
+   "path": "externals/sdl3",
+   "url": "https://github.com/shadexternals/sdl3.git",
+   "branch": "main",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/cpp-httplib",
+   "path": "externals/cpp-httplib",
+   "url": "https://github.com/shadexternals/cpp-httplib.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/openal-soft",
+   "path": "externals/openal-soft",
+   "url": "https://github.com/shadexternals/openal-soft.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/libusb",
+   "path": "externals/libusb",
+   "url": "https://github.com/shadexternals/libusb.git",
+   "branch": "shadps4",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/minimp3",
+   "path": "externals/minimp3",
+   "url": "https://github.com/lieff/minimp3",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/ImGuiFileDialog",
+   "path": "externals/ImGuiFileDialog",
+   "url": "https://github.com/shadexternals/ImGuiFileDialog.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/spdlog",
+   "path": "externals/spdlog",
+   "url": "https://github.com/gabime/spdlog.git",
+   "branch": "v2.x",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/libressl",
+   "path": "externals/libressl",
+   "url": "https://github.com/shadexternals/libressl",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/miniupnp",
+   "path": "externals/miniupnp",
+   "url": "https://github.com/miniupnp/miniupnp.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/mesa-kosmickrisp",
+   "path": "externals/mesa-kosmickrisp",
+   "url": "https://github.com/shadexternals/mesa-kosmickrisp",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/vulkan-loader",
+   "path": "externals/vulkan-loader",
+   "url": "https://github.com/KhronosGroup/Vulkan-Loader",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/protobuf",
+   "path": "externals/protobuf",
+   "url": "https://github.com/shadexternals/protobuf.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/zstd",
+   "path": "externals/zstd",
+   "url": "https://github.com/shadexternals/zstd.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/zarchive",
+   "path": "externals/zarchive",
+   "url": "https://github.com/shadexternals/ZArchive.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/abseil-cpp",
+   "path": "externals/abseil-cpp",
+   "url": "https://github.com/abseil/abseil-cpp.git",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/imgui",
+   "path": "externals/imgui",
+   "url": "https://github.com/shadexternals/imgui.git",
+   "branch": "docking",
+   "declared_in": ".gitmodules"
+  },
+  {
+   "name": "externals/boost-pfr",
+   "path": "externals/boost-pfr",
+   "url": "https://github.com/boostorg/pfr.git",
+   "declared_in": ".gitmodules"
+  }
+ ],
+ "executables": [],
+ "archives": [
+  {
+   "file": "src/resources/amd_rcp_index_table.bin.zstd",
+   "size": 1170,
+   "sha256": "3d5b514cb6364e470e244b5036c7de66244ddf69dfbf4414b1fb0f4419af96f5",
+   "type": "Zstandard stream"
+  },
+  {
+   "file": "src/resources/amd_rsqrt_index_table.bin.zstd",
+   "size": 1707,
+   "sha256": "20fb7f620c3d0a664d7fb6e27757fbfbbbb3bc6890e11c0392b4699a131b4cb9",
+   "type": "Zstandard stream"
+  }
+ ],
+ "agent_instruction_files": [
+  "AGENTS.md"
+ ],
+ "build_hooks": [
+  {
+   "file": "CMakeLists.txt",
+   "line": 131,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND git rev-parse --abbrev-ref --symbolic-full-name @{u} OUTPUT_VARIABLE GIT_REMOTE_NAME RESULT_VARIABLE GIT_REMOTE_RESULT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE ) # If t"
+  },
+  {
+   "file": "CMakeLists.txt",
+   "line": 142,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND git config --get remote.pushDefault OUTPUT_VARIABLE GIT_REMOTE_NAME RESULT_VARIABLE GIT_REMOTE_RESULT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE ) message(STA"
+  },
+  {
+   "file": "CMakeLists.txt",
+   "line": 210,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND git config --get remote.${GIT_REMOTE_NAME}.url OUTPUT_VARIABLE GIT_REMOTE_URL OUTPUT_STRIP_TRAILING_WHITESPACE ) # Set Version set(EMULATOR_VERSION_MAJOR \"0\") set(EMULATOR_VERS"
+  },
+  {
+   "file": "CMakeLists.txt",
+   "line": 230,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND git log -1 --format=%s WORKING_DIRECTORY \"${CMAKE_CURRENT_SOURCE_DIR}\" OUTPUT_VARIABLE GIT_HEAD_SUBJECT RESULT_VARIABLE GIT_HEAD_SUBJECT_RESULT ERROR_QUIET OUTPU"
+  },
+  {
+   "file": ".github/workflows/build.yml",
+   "line": 370,
+   "kind": "workflow_secrets_network",
+   "severity": "MEDIUM"
+  },
+  {
+   "file": "externals/CMakeLists.txt",
+   "line": 56,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": []
+  },
+  {
+   "file": "externals/cmake-modules/GetGitRevisionDescription.cmake",
+   "line": 93,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" rev-parse --abbrev-ref HEAD WORKING_DIRECTORY \"${CMAKE_SOURCE_DIR}\" RESULT_VARIABLE res OUTPUT_VARIABLE out ERROR_QUIET OUTPUT_STRIP_TRAILING_"
+  },
+  {
+   "file": "externals/cmake-modules/GetGitRevisionDescription.cmake",
+   "line": 135,
+   "kind": "cmake_execute_process",
+   "severity": "MEDIUM",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" describe ${hash} ${ARGN} WORKING_DIRECTORY \"${CMAKE_SOURCE_DIR}\" RESULT_VARIABLE res OUTPUT_VARIABLE out ERROR_QUIET OUTPUT_STRIP_TRAILI"
+  },
+  {
+   "file": "tests/CMakeLists.txt",
+   "line": 6,
+   "kind": "cmake_fetch",
+   "severity": "MEDIUM",
+   "urls": [
+    "https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip"
+   ]
+  }
+ ],
+ "defender": {
+  "exe": "C:\\Program Files\\Windows Defender\\MpCmdRun.exe",
+  "target": "<repo>\\third_party\\_quarantine\\shadps4-emu__shadPS4",
+  "exit_code": 0,
+  "status": "clean",
+  "output_tail": [
+   "Scan starting...",
+   "Scan finished.",
+   "Scanning <repo>\\third_party\\_quarantine\\shadps4-emu__shadPS4 found no threats."
+  ]
+ },
+ "findings": [
+  {
+   "severity": "MEDIUM",
+   "rule": "workflow_secrets_network",
+   "file": ".github/workflows/build.yml",
+   "line": 370,
+   "message": "workflow uses secrets and performs network fetches (review for exfiltration)",
+   "excerpt": "GITHUB_TOKEN: ${{ secrets.SHADPS4_TOKEN_REPO }}"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "agent_instruction_file",
+   "file": "AGENTS.md",
+   "line": null,
+   "message": "AI-agent instruction/configuration file: prompt-injection surface for coding agents (neutralized on promote)"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "CMakeLists.txt",
+   "line": 131,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND git rev-parse --abbrev-ref --symbolic-full-name @{u} OUTPUT_VARIABLE GIT_REMOTE_NAME RESULT_VARIABLE GIT_REMOTE_RESULT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE ) # If t"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "CMakeLists.txt",
+   "line": 142,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND git config --get remote.pushDefault OUTPUT_VARIABLE GIT_REMOTE_NAME RESULT_VARIABLE GIT_REMOTE_RESULT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE ) message(STA"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "CMakeLists.txt",
+   "line": 210,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND git config --get remote.${GIT_REMOTE_NAME}.url OUTPUT_VARIABLE GIT_REMOTE_URL OUTPUT_STRIP_TRAILING_WHITESPACE ) # Set Version set(EMULATOR_VERSION_MAJOR \"0\") set(EMULATOR_VERS"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "CMakeLists.txt",
+   "line": 230,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(",
+   "command": "COMMAND git log -1 --format=%s WORKING_DIRECTORY \"${CMAKE_CURRENT_SOURCE_DIR}\" OUTPUT_VARIABLE GIT_HEAD_SUBJECT RESULT_VARIABLE GIT_HEAD_SUBJECT_RESULT ERROR_QUIET OUTPU"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "pipe_to_shell",
+   "file": "documents/building-macos.md",
+   "line": 17,
+   "message": "remote script piped into a shell (curl|bash, wget|sh)",
+   "excerpt": "/bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\""
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "externals/CMakeLists.txt",
+   "line": 56,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": []
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "externals/cmake-modules/GetGitRevisionDescription.cmake",
+   "line": 93,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" rev-parse --abbrev-ref HEAD WORKING_DIRECTORY \"${CMAKE_SOURCE_DIR}\" RESULT_VARIABLE res OUTPUT_VARIABLE out ERROR_QUIET OUTPUT_STRIP_TRAILING_"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_execute_process",
+   "file": "externals/cmake-modules/GetGitRevisionDescription.cmake",
+   "line": 135,
+   "message": "CMake execute_process runs a program at configure time",
+   "excerpt": "execute_process(COMMAND",
+   "command": "COMMAND \"${GIT_EXECUTABLE}\" describe ${hash} ${ARGN} WORKING_DIRECTORY \"${CMAKE_SOURCE_DIR}\" RESULT_VARIABLE res OUTPUT_VARIABLE out ERROR_QUIET OUTPUT_STRIP_TRAILI"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "src/resources/amd_rcp_index_table.bin.zstd",
+   "line": null,
+   "message": "Zstandard stream in the source tree (cannot be reviewed as source)",
+   "sha256": "3d5b514cb6364e470e244b5036c7de66244ddf69dfbf4414b1fb0f4419af96f5"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "archive",
+   "file": "src/resources/amd_rsqrt_index_table.bin.zstd",
+   "line": null,
+   "message": "Zstandard stream in the source tree (cannot be reviewed as source)",
+   "sha256": "20fb7f620c3d0a664d7fb6e27757fbfbbbb3bc6890e11c0392b4699a131b4cb9"
+  },
+  {
+   "severity": "MEDIUM",
+   "rule": "cmake_fetch",
+   "file": "tests/CMakeLists.txt",
+   "line": 6,
+   "message": "CMake FetchContent_Declare downloads code at configure/build time",
+   "excerpt": "FetchContent_Declare(",
+   "urls": [
+    "https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip"
+   ]
+  },
+  {
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "tests/network/test_http_lifecycle.cpp",
+   "line": 1889,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "\"analytics.example.com\":   \"https://127.0.0.1:9090\","
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/zlib-ng' -> https://github.com/shadps4-emu/ext-zlib-ng.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/fmt' -> https://github.com/shadps4-emu/ext-fmt.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/vulkan-headers' -> https://github.com/KhronosGroup/Vulkan-Headers.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/vma' -> https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/glslang' -> https://github.com/KhronosGroup/glslang.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/robin-map' -> https://github.com/Tessil/robin-map.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/xbyak' -> https://github.com/herumi/xbyak.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/magic_enum' -> https://github.com/Neargye/magic_enum.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/toml11' -> https://github.com/ToruNiina/toml11.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/zydis' -> https://github.com/zyantific/zydis.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/sirit' -> https://github.com/shadps4-emu/sirit.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/xxhash' -> https://github.com/Cyan4973/xxHash.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/tracy' -> https://github.com/shadps4-emu/tracy.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/ext-boost' -> https://github.com/shadps4-emu/ext-boost.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/date' -> https://github.com/HowardHinnant/date.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/ffmpeg-core' -> https://github.com/shadps4-emu/ext-ffmpeg-core.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/half' -> https://github.com/ROCm/half.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/pugixml' -> https://github.com/zeux/pugixml.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/discord-rpc' -> https://github.com/shadps4-emu/ext-discord-rpc.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/LibAtrac9' -> https://github.com/shadps4-emu/ext-LibAtrac9.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/libpng' -> https://github.com/pnggroup/libpng"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/epoll-shim' -> https://github.com/jiixyj/epoll-shim.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/hwinfo' -> https://github.com/shadps4-emu/ext-hwinfo"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/ext-wepoll' -> https://github.com/shadps4-emu/ext-wepoll.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/json' -> https://github.com/nlohmann/json.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/miniz' -> https://github.com/richgel999/miniz"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/aacdec/fdk-aac' -> https://android.googlesource.com/platform/external/aac"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/freetype' -> https://github.com/freetype/freetype.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/CLI11' -> https://github.com/shadexternals/CLI11.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/sdl3' -> https://github.com/shadexternals/sdl3.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/cpp-httplib' -> https://github.com/shadexternals/cpp-httplib.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/openal-soft' -> https://github.com/shadexternals/openal-soft.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/libusb' -> https://github.com/shadexternals/libusb.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/minimp3' -> https://github.com/lieff/minimp3"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/ImGuiFileDialog' -> https://github.com/shadexternals/ImGuiFileDialog.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/spdlog' -> https://github.com/gabime/spdlog.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/libressl' -> https://github.com/shadexternals/libressl"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/miniupnp' -> https://github.com/miniupnp/miniupnp.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/mesa-kosmickrisp' -> https://github.com/shadexternals/mesa-kosmickrisp"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/vulkan-loader' -> https://github.com/KhronosGroup/Vulkan-Loader"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/protobuf' -> https://github.com/shadexternals/protobuf.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/zstd' -> https://github.com/shadexternals/zstd.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/zarchive' -> https://github.com/shadexternals/ZArchive.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/abseil-cpp' -> https://github.com/abseil/abseil-cpp.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/imgui' -> https://github.com/shadexternals/imgui.git"
+  },
+  {
+   "severity": "INFO",
+   "rule": "submodule",
+   "file": ".gitmodules",
+   "line": null,
+   "message": "submodule 'externals/boost-pfr' -> https://github.com/boostorg/pfr.git"
+  }
+ ],
+ "findings_truncated": false
+}
