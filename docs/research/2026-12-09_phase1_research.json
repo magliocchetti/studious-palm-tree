@@ -1,6 +1,6 @@
 {
  "run_id": "wf_eff1ac98-39a",
- "status": "partial: 5/6 research topics; gtav_pc + design/critique pending",
+ "status": "complete: 6/6 research topics (design + critique in 2026-12-09_phase1_design.json)",
  "research": [
   {
    "topic": "External frame-time capture for vi_tune (Track A) using PresentMon's PresentData ETW library, with a DXGI/in-process fallback for the Track B3 stand-in renderer",
@@ -176,6 +176,194 @@
    ]
   },
   {
+   "topic": "GPU/CPU/power telemetry without admin on Lunar Lake (Core Ultra 7 258V) and Arc 140V: IGCL, PDH, EMI/RAPL, thermal zones, battery. Design for vi_telemetry (Track A, vi_tune).",
+   "findings": [
+    {
+     "claim": "IGCL licensing: the repo's License.txt and LICENSE are the proprietary 'Intel Software License Agreement' (dated 10.07.21), not an OSI license. According to a summary of the text (not read verbatim), it allows use and redistribution of the Control API software and IGCL headers only on Intel platforms and forbids reverse engineering of the binaries. The loader wrapper Source/cApiWrapper.cpp is separately 'SPDX-License-Identifier: MIT'. The igcl_api.h copy vendored in PresentMon has an Intel 'copyrighted materials ... express license' header.",
+     "source": "https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/License.txt ; https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/LICENSE ; https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/Source/cApiWrapper.cpp (line 5) ; third_party/_quarantine/GameTechDev__PresentMon/IntelPresentMon/ControlLib/igcl/igcl_api.h:1-9",
+     "confidence": "likely"
+    },
+    {
+     "claim": "IGCL distribution: the GitHub repo ships only the header, the wrapper library and samples ('IGCL version 1.0'). The README says 'IGCL binaries are distributed as part of Intel Graphics driver package'. It also says the Performance and Telemetry APIs (engine, fan, telemetry, frequency, memory, overclock, PCI, power, temperature) work only for 64-bit applications, which it calls 'a Level0 limitation'.",
+     "source": "https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/README.md",
+     "confidence": "verified"
+    },
+    {
+     "claim": "On this machine the driver installed C:\\Windows\\System32\\ControlLib.dll (the loader; hard link count 2 shared with DriverStore). The runtime is ...\\DriverStore\\FileRepository\\iigd_dch.inf_amd64_6e3b35432d67cb4c\\IntelControlLib.dll, whose path is stored in the registry value ControlApiPath under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000 (DriverDesc 'Intel(R) Arc(TM) 140V GPU (16GB)', DriverVersion 32.0.101.8860). Both DLLs have file version 1.2.291.0. Both pass Get-AuthenticodeSignature as Valid, catalog-signed by 'Microsoft Windows Hardware Compatibility Publisher'.",
+     "source": "local: ls System32/DriverStore; reg query ...\\0000 /v ControlApiPath, DriverVersion, DriverDesc; GetFileVersionInfoW (scratchpad ver.py); Get-AuthenticodeSignature",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The IGCL loader wrapper loads L\"ControlLib.dll\" (ControlLib32 on x86) with LoadLibraryExW(..., LOAD_LIBRARY_SEARCH_SYSTEM32). In _DEBUG builds it also adds LOAD_LIBRARY_SEARCH_APPLICATION_DIR, which is a DLL-planting risk if copied as-is. It then calls GetProcAddress(\"ctlInit\") and the other entry points.",
+     "source": "third_party/_quarantine/GameTechDev__PresentMon/IntelPresentMon/ControlLib/igcl/cApiWrapper.cpp:46-48,126-130,143-147 (identical in intel/drivers.gpu.control-library Source/cApiWrapper.cpp)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The installed ControlLib.dll 1.2.291.0 does NOT export ctlPowerTelemetryGetV2. It does export ctlPowerTelemetryGet, ctlEngineGetActivity and ctlMemoryGetBandwidth. This explains PresentMon's fallback from V2 to V1 when it gets CTL_RESULT_ERROR_NOT_INITIALIZED.",
+     "source": "local ctypes hasattr() check on C:\\Windows\\System32\\ControlLib.dll; IgclTelemetryProvider.cpp:572-600",
+     "confidence": "verified"
+    },
+    {
+     "claim": "ctlInit contract: ctl_init_args_t has the fields {Size, Version, AppVersion, flags, SupportedVersion, ApplicationUID}. The header says CTL_INIT_FLAG_USE_LEVEL_ZERO (bit 0) 'is usually required for telemetry, performance, frequency related APIs'. PresentMon passes AppVersion=CTL_MAKE_VERSION(CTL_IMPL_MAJOR_VERSION, CTL_IMPL_MINOR_VERSION) (=1.1) with flags=CTL_INIT_FLAG_USE_LEVEL_ZERO.",
+     "source": "igcl_api.h:119-127,575-585,643-647 ; IgclTelemetryProvider.cpp:81-87",
+     "confidence": "verified"
+    },
+    {
+     "claim": "ctl_power_telemetry_t is a set of ctl_oc_telemetry_item_t {bSupported, units, type, value}. Fields: timeStamp (seconds); gpuEnergyCounter (monotonic, J; take the delta over Δt to get W); gpuVoltage; gpuCurrentClockFrequency; gpuCurrentTemperature; globalActivityCounter, renderComputeActivityCounter and mediaActivityCounter (monotonic busy seconds; delta/Δt gives utilization). It also has bools gpuPowerLimited, gpuTemperatureLimited, gpuCurrentLimited, gpuVoltageLimited and gpuUtilizationLimited, plus vram*, totalCardEnergyCounter, psu[5], fanSpeed[5], and the Version>0 fields gpuVrTemp/vramVrTemp/saVrTemp/gpuEffectiveClock/gpuOverVoltagePercent/gpuPowerPercent/gpuTemperaturePercent/vramRead/WriteBandwidth. The doc comment says 'Limited rate of 50 ms, any call under 50 ms will return the same information'.",
+     "source": "igcl_api.h:6576-6583,6699-6790,7288-7311 (V2 struct 7314-7433)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "In this header, CTL_RESULT_ERROR_INSUFFICIENT_PERMISSIONS (0x40000006) is documented only for set or raw-IO functions (ctlI2CAccess, ctlAUXAccess, ctlPanelDescriptorAccess, ctlPixelTransformation*, ctlFan*Set*, ctlFrequencySetRange, ctlPowerSetLimits, ctlGetVblankTimestamp) and for one telemetry getter, ctlMemoryGetBandwidth ('User does not have permissions to query this telemetry'). ctlPowerTelemetryGet, ctlFrequencyGetState, ctlEngineGetActivity and ctlTemperatureGetState document no permission error.",
+     "source": "igcl_api.h:362, 2699-2838, 3424-3512, 4255, 4389, 5257-5310, 5798, 6549, 8252",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED, unelevated (medium IL, UAC-filtered token): ctlInit(USE_LEVEL_ZERO) succeeds (SupportedVersion 0x10001) and enumerates 1 device. ctlPowerTelemetryGet (Version=1) succeeds. Supported fields: timeStamp, gpuEnergyCounter (J; about 0.066 W at near-idle), gpuCurrentClockFrequency (400 MHz at idle), globalActivityCounter, renderComputeActivityCounter, mediaActivityCounter, and the 5 gpu*Limited flags. NOT supported (bSupported=false): gpuVoltage, gpuCurrentTemperature, every vram* field, totalCardEnergyCounter, the VR temps, gpuEffectiveClock, gpuOverVoltagePercent, gpuPowerPercent and gpuTemperaturePercent. So IGCL gives NO GPU temperature on the Arc 140V.",
+     "source": "local probe <scratchpad>\\igcl_probe.py (struct layouts transcribed from igcl_api.h)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED: ctlEnumFrequencyDomains returns 2 domains: GPU (type 0, min 100, max 1950 MHz) and MEDIA (type 2, min 100, max 1200 MHz). ctlFrequencyGetState works (request/actual/tdp/efficient MHz plus throttleReasons bitmask; voltage -1 = unknown). ctlFrequencyGetThrottleTime returns 0x4000000a (CTL_RESULT_ERROR_UNSUPPORTED_FEATURE). ctlEnumTemperatureSensors returns 0 sensors. ctlEnumPowerDomains returns 0 domains, so ctlPowerGetEnergyCounter and ctlPowerGetLimits are unusable and PL1/PL2 are not readable via IGCL. ctlEnumEngineGroups returns 3 groups (GT, RENDER, MEDIA) and ctlEngineGetActivity works.",
+     "source": "local probes igcl_probe.py and igcl_rate2.py (same scratchpad); enum/flag definitions igcl_api.h:4934-4975,5557-5580,5609-5680,8274-8284",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The missing GPU temperature in IGCL on an Intel iGPU is publicly reported for Arc B390 (Panther Lake iGPU) on driver 32.0.101.8626: 'IGCL reports support flag false and temperature 0' (issue #150, opened 2026-04-04, no maintainer reply). Separately, issue #138 reports vramEnergyCounter/totalCardEnergyCounter returning 0 on B580.",
+     "source": "https://github.com/intel/drivers.gpu.control-library/issues/150 ; https://github.com/intel/drivers.gpu.control-library/issues",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED IGCL refresh and cost (idle GPU, one run): back-to-back ctlPowerTelemetryGet returned a new timeStamp on every call, and gpuEnergyCounter changed about every 1 ms (median), so the documented 50 ms caching is NOT enforced by ControlLib 1.2.291.0. Call latency: median ~59 µs when hammered. When spaced 10-60 ms apart: median ~0.53-0.60 ms, p99 up to ~26 ms. That long tail means IGCL must never be called on a frame-critical thread.",
+     "source": "local probes igcl_rate2.py / igcl_rate3.py (scratchpad)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "PresentMon refuses to call ctlInit if display adapters carry mixed IGCL runtimes (some below 1.2.269.269 and some at 1.3+). It checks this by reading ControlApiPath for every present display adapter via SetupDiOpenDevRegKey(DIREG_DRV) and GetFileVersionInfoW. This machine has a single adapter at 1.2.291.0, so the guard passes.",
+     "source": "IgclControlLibCompatibility.cpp:28-60,140-205,213-258 ; IgclControlLibCompatibility.h:22-28",
+     "confidence": "verified"
+    },
+    {
+     "claim": "PDH (verified unelevated via typeperf): these counter sets exist and return data: GPU Engine (Running Time, Utilization Percentage), GPU Adapter Memory, GPU Process Memory, GPU Local/Non Local Adapter Memory, Processor Information (including Actual Frequency, Processor Frequency, % Processor Performance, % Processor Utility, % Performance Limit, Performance Limit Flags, Parking Status, % C1/C2/C3 Time), Thermal Zone Information, Energy Meter, Power Meter. Processor Information instances are '0,0'..'0,7' plus totals.",
+     "source": "local: typeperf -q / -qx / -sc on Windows 11 build 26340",
+     "confidence": "verified"
+    },
+    {
+     "claim": "GPU Engine instance names have the form pid_<PID>_luid_0x<High>_0x<Low>_phys_0_eng_<N>_engtype_<Type> (763 instances at the time). Three LUIDs appear: 0x0000FE9E has the Arc engine set (3D eng_0, Copy, VideoDecode, VideoProcessing, Compute, GSC, Neural ...; 1.68 GB Shared Usage), 0x00010B89 has nine 3D engines, and 0x00010C0D has a Neural engine. Per-process 3D utilization returned non-zero values for several PIDs. Mapping 0xFE9E to the Arc and the other two LUIDs to Basic Render and the NPU is an inference, not confirmed against DXGI, so filter by the DXGI adapter LUID at runtime.",
+     "source": "local typeperf sampling (scratchpad gpu.csv); D3DKMTOpenAdapterFromLuid(0xFE9E) succeeded",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Task Manager defines overall GPU utilization as 'the percentage utilization of the busiest engine', takes its data 'directly from VidSch and VidMm', and requires WDDM 2.0+ drivers. On integrated GPUs, 'dedicated' means system memory reserved for graphics and 'shared' means normal system memory usable by CPU or GPU.",
+     "source": "https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/",
+     "confidence": "verified"
+    },
+    {
+     "claim": "CPU effective frequency without admin: '\\Processor Information(0,N)\\Actual Frequency' equals Processor Frequency × % Processor Performance / 100 on this build (measured LP0 2208.04 vs 2200×1.00368; LP4 2696.3 vs 2200×1.22561). PresentMon computes CPU MHz the same way (Processor Frequency × % Processor Performance) and collects PDH at most once per second. '% Processor Utility' accounts for P-state and turbo, so it can exceed 100%.",
+     "source": "local typeperf sample; WmiTelemetryProvider.cpp:30-35,353,372 ; https://learn.microsoft.com/troubleshoot/windows-client/performance/cpu-usage-exceeds-100",
+     "confidence": "verified"
+    },
+    {
+     "claim": "'% Performance Limit' read 100 and 'Performance Limit Flags' read 0 when sampled. The flag bits probably mirror the PEP limit reasons PERFORMANCE_LIMIT_THERMAL 0x1, PERFORMANCE_LIMIT_POWER 0x2 and PERFORMANCE_LIMIT_DOMAIN_DEPENDENCY 0x4, but no Microsoft doc ties that counter to those bits.",
+     "source": "local typeperf ; https://learn.microsoft.com/windows-hardware/drivers/ddi/pepfx/ns-pepfx-_pep_ppm_query_perf_constraints",
+     "confidence": "unverified"
+    },
+    {
+     "claim": "MEASURED PDH collection cost (PdhCollectQueryData, 20 samples at 50 ms spacing, unelevated): 6 Processor Information counters × 10 instances median 1.28 ms (max 31 ms); all 763 GPU Engine instances median 0.89 ms (max 5.6 ms); Energy Meter median 0.49 ms; GPU Adapter Memory median 0.09 ms; Thermal Zone median 0.19 ms (max 26 ms). All PdhAddEnglishCounterW calls returned 0.",
+     "source": "local probe scratchpad pdh_cost.py",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Thermal zones are useless for temperature on this Yoga. There is one ACPI zone, \\_TZ.TZ00, with Temperature = 0 and High Precision Temperature = 0, % Passive Limit = 100 and Throttle Reasons = 0. Microsoft documents Temperature in Kelvin, % passive limit 100 = not throttled, and throttle reason 0x1 = thermal, 0x2 = current. % Passive Limit and Throttle Reasons are still worth logging as throttle flags.",
+     "source": "local typeperf ; https://learn.microsoft.com/windows-hardware/design/device-experiences/examples--requirements-and-diagnostics#diagnostics",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The WDDM perf-data path is not populated by the Intel driver. D3DKMTQueryAdapterInfo with KMTQAITYPE_NODEPERFDATA (61), KMTQAITYPE_ADAPTERPERFDATA (62) and KMTQAITYPE_ADAPTERPERFDATA_CAPS (63) returns STATUS_SUCCESS for the Arc LUID, but every field is 0 (Frequency, MaxFrequency, Voltage for nodes 0-13; MemoryFrequency, Power, Temperature, TemperatureMax). MaxFrequency = 0 rules out an 'idle GPU' explanation.",
+     "source": "local probe scratchpad kmt_probe.py; struct definitions third_party/winsdk/c/Include/10.0.28000.0/shared/d3dkmthk.h:2471-2510,2636-2680",
+     "confidence": "verified"
+    },
+    {
+     "claim": "No unelevated CPU or GPU temperature source exists on this machine. PresentMon gets CPU package power ('pkg-pwr') and per-core temperature ('core-temp') from Intel UCI (unified-collector-interface.dll), and that provider throws 'disabled because service is not elevated' when not elevated. The usual MSR-driver route, WinRing0, is flagged by Defender as VulnerableDriver:WinNT/Winring0 / HackTool:Win32/Winring0 (CVE-2020-14979) and must not be used.",
+     "source": "IntelPresentMon/ControlLib/uci/UciTelemetryProvider.cpp:32-35,196-198 ; uci/UciWrapper.h (DllModule unified-collector-interface.dll) ; https://support.microsoft.com/en-us/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0",
+     "confidence": "verified"
+    },
+    {
+     "claim": "EMI API (Windows SDK 10.0.28000.0 emi.h): GUID_DEVICE_ENERGY_METER = {45BD8344-7ED6-49cf-A440-C276C933B053}. IOCTL_EMI_GET_VERSION, IOCTL_EMI_GET_METADATA_SIZE, IOCTL_EMI_GET_METADATA and IOCTL_EMI_GET_MEASUREMENT are CTL_CODE(FILE_DEVICE_UNKNOWN, 0..3, METHOD_BUFFERED, FILE_READ_ACCESS), so they need only read access. The V2 structs are EMI_METADATA_V2 {HardwareOEM[16], HardwareModel[16], HardwareRevision, ChannelCount, EMI_CHANNEL_V2 Channels[]} and EMI_MEASUREMENT_DATA_V2 {EMI_CHANNEL_MEASUREMENT_DATA ChannelData[]}. Energy is in picowatt-hours; AbsoluteTime is in 100 ns units.",
+     "source": "third_party/winsdk/c/Include/10.0.28000.0/shared/emi.h:33-120 ; https://learn.microsoft.com/windows-hardware/drivers/powermeter/energy-meter-interface ; https://learn.microsoft.com/windows/win32/api/emi/ns-emi-emi_channel_measurement_data",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED: one EMI device exists: \\\\?\\acpi#genuineintel_-_intel64_family_6_model_189_-_intel(r)_core(tm)_ultra_7_258v#0#{45bd8344-...}. CreateFileW(GENERIC_READ, FILE_SHARE_READ|WRITE) succeeds unelevated. It reports EMI_VERSION_V2, HardwareOEM 'Microsoft', HardwareModel 'PPM', rev 1, and 4 channels in pWh: RAPL_Package0_PKG, RAPL_Package0_DRAM, RAPL_Package0_PP0, RAPL_Package0_PP1. A 1 s sample while the machine was busy (agent and typeperf running, so not an idle baseline): PKG 15.6 W, PP0 9.7 W, DRAM 0.44 W, PP1 0.044 W. So package, core and graphics-plane power are readable without admin.",
+     "source": "local probe scratchpad power_probe.py",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED EMI cadence and cost: 6044 IOCTL_EMI_GET_MEASUREMENT calls in 200 ms produced 163 distinct PKG energy values, so the update granularity is about 1.2 ms. Call cost median 10 µs, p99 352 µs. Microsoft notes that EMI V2 samples all channels of a device on each request.",
+     "source": "local probe power_probe.py ; https://learn.microsoft.com/windows/win32/api/emi/ni-emi-ioctl_emi_get_measurement",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The same RAPL data appears unelevated as PDH '\\Energy Meter(RAPL_Package0_{PKG,PP0,PP1,DRAM})\\{Power,Energy,Time}'. Units derived from samples: Power in mW, Energy in pWh, Time in ms (ΔEnergy 6.694e9 pWh over 1.576 s ≈ 15.29 W, matching Power = 15288). The _Total instance's Power reads 0. I found no Microsoft documentation for this counter set.",
+     "source": "local typeperf -sc 3 on \\Energy Meter(*)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "RAPL domain meaning on Intel client parts: PKG = whole package, PP0 = IA cores (the 'core' zone), PP1 = the 'uncore' zone, usually the integrated GPU, DRAM = memory. What these domains cover on Lunar Lake (memory on package, LP-E island) has not been checked against an Intel source. The two GPU readings also disagree at near-idle: IGCL gpuEnergy gave ~0.066 W, RAPL PP1 gave 0.013-0.044 W, so they must be cross-checked under load.",
+     "source": "https://docs.kernel.org/power/powercap/powercap.html ; https://kernel.googlesource.com/pub/scm/linux/kernel/git/krisman/unicode/+/cfeb007a96b15cafe1b8cc7aa8d43da77a97b7ae/drivers/powercap/intel_rapl_common.c ; https://web.eece.maine.edu/~vweaver/projects/rapl/rapl_support.html",
+     "confidence": "likely"
+    },
+    {
+     "claim": "GetSystemPowerStatus has NO discharge-rate field. It returns only ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag (battery/energy saver), BatteryLifeTime and BatteryFullLifeTime (-1 on AC). The rate comes from IOCTL_BATTERY_QUERY_STATUS, whose BATTERY_STATUS.Rate is in mW (positive = charging, negative = discharging, arbitrary units if BATTERY_CAPACITY_RELATIVE is set), or from CallNtPowerInformation(SystemBatteryState), whose SYSTEM_BATTERY_STATE.Rate is in mW and must be treated as a LONG. BATTERY_WAIT_STATUS lets a caller block until the status or capacity changes instead of polling.",
+     "source": "https://learn.microsoft.com/windows/win32/api/winbase/ns-winbase-system_power_status ; https://learn.microsoft.com/windows/win32/power/battery-status-str ; https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-system_battery_state ; https://learn.microsoft.com/windows/win32/power/battery-wait-status-str ; poclass.h:362-470",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED on AC at 79%, unelevated: the battery interface \\\\?\\acpi#pnp0c0a#0#{72631e54-...} opens with GENERIC_READ. IOCTL_BATTERY_QUERY_TAG returned tag 1. BATTERY_INFORMATION: Capabilities 0x80000000 (system battery, absolute mWh), Designed 70000 mWh, FullCharged 71390 mWh. BATTERY_STATUS: PowerState 0x1 (on line), Capacity 56740 mWh, Voltage ~8320 mV, Rate 0 mW. CallNtPowerInformation(SystemBatteryState=5) agrees (Max 71390, Remaining 56740, Rate 0). Behaviour on battery and the rate refresh cadence were not tested.",
+     "source": "local probe power_probe.py and inline CallNtPowerInformation check; enum order winnt.h:19934-19941",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Privilege state of the owner's session: Medium Mandatory Level, BUILTIN\\Administrators as 'Group used for deny only' (UAC-filtered), and NOT a member of Performance Log Users (S-1-5-32-559). Every source above (EMI, PDH, IGCL telemetry getters, battery IOCTL, D3DKMT) worked under this token. PresentMon ETW frame capture needs Performance Log Users membership or admin; without admin, processes from other accounts or short-lived processes show as <unknown>.",
+     "source": "local whoami /groups ; third_party/_quarantine/GameTechDev__PresentMon/README.md:51-65 ; PresentMon/Privilege.cpp:10",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The repo already captures AC/DC status, the active power scheme and the effective power mode (PowerRegisterForEffectivePowerModeNotifications with EFFECTIVE_POWER_MODE_V2, which reports BatterySaver/BetterBattery/Balanced/MaxPerformance/GameMode ...) in src/runtime/probe.cpp. It also already has CPU-set and EcoQoS thread policies in src/runtime/include/vi/runtime/thread_policy.h, and frame-time statistics in src/gpu_ext/include/vi/gpu_ext/frame_stats.h. vi_telemetry should reuse these.",
+     "source": "src/runtime/probe.cpp:38-130 ; src/runtime/include/vi/runtime/thread_policy.h:1-80 ; src/gpu_ext/include/vi/gpu_ext/frame_stats.h:4-30 ; https://learn.microsoft.com/windows/win32/api/powersetting/nf-powersetting-powerregisterforeffectivepowermodenotifications",
+     "confidence": "verified"
+    },
+    {
+     "claim": "EcoQoS: a thread that sets THREAD_POWER_THROTTLING_EXECUTION_SPEED in both ControlMask and StateMask via SetThreadInformation(ThreadPowerThrottling) is classified as EcoQoS. The system may then lower its CPU frequency or move it to more power-efficient cores, which suits a background telemetry sampler.",
+     "source": "https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreadinformation ; https://learn.microsoft.com/windows/ai/new-windows-ml/efficiency-tips",
+     "confidence": "verified"
+    }
+   ],
+   "recommendation": "Build vi_telemetry as an out-of-process, no-admin sampler: new component src/telemetry (option VI_BUILD_TELEMETRY, library vi_telemetry, CLI tools/vi_telemetry_probe), with tests via vi_add_test that check correctness, never timing. It has six sources. Every sample stores QueryPerformanceCounter at call time, the source's own timestamp, and RAW cumulative counters (not only rates). Post-processing can then integrate energy and busy time exactly over PresentMon frame windows, which share the same QPC timebase.\n\n(1) EmiSource (CPU/package/GPU-plane power, no admin, verified):\n- Open: SetupDiGetClassDevsW(&GUID_DEVICE_ENERGY_METER, nullptr, nullptr, DIGCF_PRESENT|DIGCF_DEVICEINTERFACE), then SetupDiEnumDeviceInterfaces, then SetupDiGetDeviceInterfaceDetailW, then CreateFileW(path, GENERIC_READ, FILE_SHARE_READ|FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr).\n- Discover: IOCTL_EMI_GET_VERSION (require EMI_VERSION_V2), then IOCTL_EMI_GET_METADATA_SIZE, then IOCTL_EMI_GET_METADATA. Walk EMI_METADATA_V2.Channels with EMI_CHANNEL_V2_NEXT_CHANNEL, assert EmiMeasurementUnitPicowattHours, and select channels by NAME (\"RAPL_Package0_PKG/PP0/PP1/DRAM\"), never by index.\n- Sample: IOCTL_EMI_GET_MEASUREMENT into EMI_MEASUREMENT_DATA_V2[ChannelCount]. W = ΔAbsoluteEnergy × 3.6e-9 / (ΔAbsoluteTime × 1e-7).\n- Cadence: 100 Hz in bench mode (measured ~10 µs per call, ~1.2 ms counter granularity), 10 Hz in monitor mode. Keep the PDH '\\Energy Meter(*)' path only as a fallback or cross-check.\n\n(2) IgclSource (GPU clock, GPU energy, busy time, throttle flags, no admin, verified):\n- Write our own ~100-line loader. LoadLibraryExW(L\"ControlLib.dll\", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32) only (never the application directory). GetProcAddress for ctlInit, ctlClose, ctlEnumerateDevices, ctlGetDeviceProperties, ctlPowerTelemetryGet, ctlEnumFrequencyDomains, ctlFrequencyGetProperties, ctlFrequencyGetState, ctlEnumEngineGroups, ctlEngineGetProperties, ctlEngineGetActivity, ctlEnumTemperatureSensors and ctlEnumPowerDomains. Do NOT bind ctlPowerTelemetryGetV2: driver 1.2.291.0 does not export it.\n- Before init, repeat PresentMon's ControlApiPath version-mismatch check: SetupDiOpenDevRegKey(DIREG_DRV) plus GetFileVersionInfoW.\n- Init with ctl_init_args_t{Size=sizeof, AppVersion=CTL_MAKE_VERSION(1,1), flags=CTL_INIT_FLAG_USE_LEVEL_ZERO}.\n- Sample ctl_power_telemetry_t{Size=sizeof, Version=1} and read only items with bSupported && type==CTL_DATA_TYPE_DOUBLE:\n  - GPU W = ΔgpuEnergyCounter / ΔtimeStamp\n  - GPU busy % = ΔglobalActivityCounter / Δt\n  - 3D/compute busy % = ΔrenderComputeActivityCounter / Δt; media % from mediaActivityCounter\n  - gpuCurrentClockFrequency MHz\n  - gpuPowerLimited / gpuTemperatureLimited / gpuCurrentLimited / gpuVoltageLimited / gpuUtilizationLimited\n  - plus ctlFrequencyGetState for the GPU and MEDIA domains (request / actual / tdp / efficient, CTL_FREQ_THROTTLE_REASON_FLAG_*), and ctlEngineGetActivity for GT/RENDER/MEDIA.\n- Treat the frequency domain max (measured 1950 MHz GPU, 1200 MHz media) as the ceiling. Flag the GPU as 'power-bound' when tdp < request or gpuPowerLimited is set.\n- Cadence: 20 Hz (the header's 50 ms contract) on its OWN thread, because the measured p99 call latency is ~26 ms.\n- Header: bring intel/drivers.gpu.control-library in through quarantine/ (pinned commit), run security/audit_repo.py, then promote it. Use igcl_api.h only (Intel Software License Agreement, Intel-platform use). Add MSVC static_asserts on the struct sizes; ctypes computed sizeof(ctl_power_telemetry_t)=1024 on x64, to be confirmed with MSVC.\n\n(3) PdhSource (no admin, verified):\n- One query via PdhOpenQueryW and PdhAddEnglishCounterW (locale-independent):\n  - CPU, per logical processor: '\\Processor Information(*)\\% Processor Performance', '\\Processor Information(*)\\Processor Frequency', '\\Processor Information(*)\\% Processor Utility', '\\Processor Information(*)\\% Performance Limit', '\\Processor Information(*)\\Performance Limit Flags', '\\Processor Information(*)\\Parking Status'. Effective MHz = Processor Frequency × % Processor Performance / 100; 'Actual Frequency' exists on 26340 but may be absent elsewhere.\n  - GPU: '\\GPU Engine(*)\\Utilization Percentage' (all 763 instances cost ~0.9 ms median), read with PdhGetFormattedCounterArrayW(PDH_FMT_DOUBLE). Filter client-side on pid_<targetPID>, luid_0x%08X_0x%08X and engtype_.\n  - Memory: '\\GPU Process Memory(*)\\Shared Usage', '\\GPU Process Memory(*)\\Local Usage', '\\GPU Adapter Memory(*)\\Shared Usage'.\n  - Thermal flags: '\\Thermal Zone Information(*)\\% Passive Limit', '\\Thermal Zone Information(*)\\Throttle Reasons'.\n- Take the luid string from DXGI_ADAPTER_DESC1.AdapterLuid (HighPart, LowPart) at runtime; never hard-code 0xFE9E. GPU utilization follows the Task Manager convention: busiest engine, with 3D per process and globally.\n- Split CPU into P and LP-E classes with vi::runtime topology EfficiencyClass, not hard-coded LP indices.\n- Cadence: 10 Hz, with a priming PdhCollectQueryData at start.\n\n(4) BatterySource (no admin, verified on AC):\n- GetSystemPowerStatus for AC/DC, percent and saver flag.\n- CallNtPowerInformation(SystemBatteryState) for Rate (mW, signed LONG) and RemainingCapacity.\n- Optionally, per battery: IOCTL_BATTERY_QUERY_TAG, then IOCTL_BATTERY_QUERY_INFORMATION(BatteryInformation) to check the BATTERY_CAPACITY_RELATIVE flag and get FullChargedCapacity, then IOCTL_BATTERY_QUERY_STATUS with BATTERY_WAIT_STATUS{Tag, Timeout=0}.\n- 1 Hz. On DC, report whole-system W = -Rate/1000 and cross-check with ΔRemainingCapacity over 60 s or more.\n\n(5) PowerModeSource: reuse src/runtime/probe.cpp (PowerRegisterForEffectivePowerModeNotifications V2 + PowerGetActiveScheme), event-driven. A change in AC/DC or power mode during a run marks that run invalid.\n\n(6) An optional D3D12 self-source applies only to the in-tree stand-in renderer (QueryVideoMemoryInfo, timestamp queries).\n\nTemperature is deliberately left out. This machine has no unelevated source: IGCL reports 0 sensors, the ACPI thermal zone reads 0 K, and D3DKMT perf data is all zeros. The UCI route needs elevation, and WinRing0 is banned. vi_telemetry uses throttle proxies instead: IGCL limited flags and throttleReasons, tdp vs request, PDH % Performance Limit and flags, and thermal-zone % Passive Limit.\n\nThreads:\n- Each sampler thread is placed on the LP-E class via vi::runtime::set_thread_class(efficiency class) and set to QosLevel::Eco.\n- 10 ms cadence uses CreateWaitableTimerExW(..., CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS).\n- All rates are computed from the source timestamps, so jitter does not matter.\n- Measure and publish the telemetry overhead itself: EMI-only baseline vs full sampler, ΔPKG W.\n\nPer-run outputs for the vi_tune score:\n- power: avg/p95 PKG, PP0 and PP1 W, IGCL GPU W, J/frame (ΔPKG energy / presented frames)\n- GPU: busy % (render), clock actual/tdp vs 1950 MHz, power-bound fraction\n- CPU: effective MHz per class, min % Performance Limit\n- platform: battery W (DC only), power mode, AC/DC.\n\nPrivilege matrix: everything above needs no admin. Only PresentMon/ETW frame capture needs the owner to add the account to Performance Log Users once. The tool detects this with CheckTokenMembership on S-1-5-32-559 and prints instructions; it never self-elevates or changes groups.",
+   "risks": [
+    "IGCL telemetry behaviour is driver-version specific. Driver 32.0.101.8860 (ControlLib 1.2.291.0) exposes no GPU temperature, no power domains and no ctlPowerTelemetryGetV2. Future drivers may add or remove fields or change the 50 ms caching behaviour, so always gate each field on bSupported and record the ControlLib version in every capture.",
+    "IGCL call latency has a heavy tail (measured p99 ~26 ms). Putting it on a frame-critical or shared sampler thread would distort the other cadences.",
+    "RAPL PP1 (0.013-0.044 W) and IGCL gpuEnergyCounter (~0.066 W) disagree at near-idle. Which domain covers what on Lunar Lake (memory on package, LP-E island, media/display engines) is unverified, so neither should be treated as 'GPU power' until cross-validated under controlled load.",
+    "The measured near-idle PKG power (~15.6 W) was taken while the agent and typeperf were running. It is not an idle baseline and must not go into hardware_profile.json as one.",
+    "The observer effect: 100 Hz EMI and 10 Hz PDH sampling (PDH max spikes up to 31 ms) add CPU work and package power on a 17-37 W shared budget (project figure from CLAUDE.md). The telemetry overhead must be measured and subtracted, or at least reported, for every run.",
+    "PDH GPU Engine instances are keyed by PID and LUID. LUIDs differ between adapters (Arc, NPU, Basic Render) and may change across reboots, so resolving the LUID via DXGI at runtime is mandatory. Processes that start or exit during a run change the instance set.",
+    "On DC, the battery Rate is refreshed by firmware (ACPI _BST) at an unknown cadence. It is a coarse, laggy whole-system signal and is unusable on AC (Rate = 0 when not charging).",
+    "Performance Limit Flags bit semantics are inferred from PEP LimitReasons, not documented for the counter. Throttle classification that relies on them could be wrong.",
+    "The IGCL headers are under the proprietary Intel Software License Agreement, not MIT. Vendoring them must go through quarantine, audit and promote and be recorded in config/deps.lock.json. Copying the wrapper's _DEBUG LOAD_LIBRARY_SEARCH_APPLICATION_DIR behaviour would create a DLL-planting hole.",
+    "No CPU or GPU temperature means thermal saturation can only be inferred from throttle proxies and frequency droop. Long sustained runs may be misclassified as power-limited when the cause is thermal.",
+    "Probes were run under a UAC-filtered admin token at medium IL. A true standard-user account is expected to behave the same (the Administrators SID is deny-only), but that was not tested."
+   ],
+   "open_questions": [
+    "Under a fixed GPU load from the stand-in renderer, how do IGCL gpuEnergyCounter W, RAPL PP1 W and (on battery) battery-Rate W minus an idle baseline compare? Which one should vi_tune use as 'GPU power'?",
+    "What are the actual PL1/PL2 and the sustained package-power plateau in each Windows power mode on AC and on battery? IGCL exposes no power domains and MSRs need admin, so this must be inferred empirically from EMI PKG plateaus.",
+    "How often does BATTERY_STATUS.Rate refresh on this Yoga when discharging, and with what granularity (BatteryGranularityInformation)?",
+    "Do IGCL gpu*Limited flags, ctlFrequencyGetState.throttleReasons and PDH Performance Limit Flags actually assert during sustained gaming load and thermal saturation on this chassis? Not observed yet; everything was sampled near idle.",
+    "Does a partial-wildcard PDH path such as '\\GPU Engine(pid_<PID>_*)\\Utilization Percentage' work and lower the cost compared with the full wildcard plus client-side filtering (~0.9 ms measured)?",
+    "Is LUID 0x00010B89 (nine 3D engines) the Microsoft Basic Render Driver, and is 0x00010C0D the NPU? Confirm via DXGI/DXCore enumeration in hw_probe and record it in hardware_profile.json.",
+    "Will the owner add the account to Performance Log Users (a one-time admin action), or should PresentMon capture run elevated per session? The rest of vi_telemetry needs neither."
+   ]
+  },
+  {
    "topic": "Controlling another process from outside on Windows 11 for game tuning without touching anti-cheat: vi_procctl design (CPU sets, priority, QoS/power throttling, memory priority, Game Mode, GPU scheduling priority, power mode, launch strategy, how BattlEye and EAC treat handles)",
    "findings": [
     {
@@ -346,6 +534,176 @@
     "On this 4P+4LP-E machine, does Game Mode actually reserve CPU sets for a foreground D3D12 game (AllocatedToTargetProcess), and which ones?",
     "Which process names make up the GTA V Enhanced and Rockstar Games Launcher chain? These are needed for the watcher's target name and the exclusion list, and are not verified here.",
     "Should the owner add their account to Performance Log Users (ETW capture without admin), or should vi_tune run elevated for sweeps only?"
+   ]
+  },
+  {
+   "topic": "GTA V PC (Enhanced 2025 + Legacy) as the vi_tune rehearsal target: settings files, command-line/benchmark, anti-cheat, specs/Arc iGPU, DX12/RT/upscalers, GTA VI PC status, and a generic game-adapter design",
+   "findings": [
+    {
+     "claim": "GTA V Enhanced (free PC upgrade, announced 2025-02-20, live 2025-03-04) lists these PC features: ray-traced ambient occlusion and global illumination (PC-only), ray-traced shadows and reflections (first on consoles), AMD FSR1 and FSR3, NVIDIA DLSS 3, SSD + DirectStorage loading, higher resolutions, aspect ratios and framerates, and 'kernel-based anti-cheat protections' for GTA Online. XeSS is not on the list.",
+     "source": "https://www.rockstargames.com/newswire/article/akk98a4o755825/free-upgrade-for-grand-theft-auto-v-on-pc-coming-march-4 (rendered in browser, 2026-12-09)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "No XeSS in GTA V Enhanced. A regex search of Rockstar's TU 1.70, 1.71, 1.72 and 1.73 notes (all PC Enhanced/Legacy) found zero XeSS mentions. An Intel Community thread on missing XeSS/XeFG has an Intel reply saying the request is noted. On Arc the upscalers available are FSR1, FSR3 (PCGamingWiki says FSR 3.1) and SSAA/'Sampling' resolution scaling. DLSS is NVIDIA-only.",
+     "source": "support.rockstargames.com TU notes: /articles/2Bg4OssFDYK9cgg0CBChnU (1.70), /articles/5IxfVX33w3X8fKooGKswfj (1.71), /articles/0ExWSr9Bvq5Putzsn5w54 (1.72), /articles/4vRqEDvjUs9h7nqRUgc8YO (1.73); https://community.intel.com/t5/Intel-Arc-Discrete-Graphics/Issues-with-Frametime-Stability-Frame-Gen-and-Missing-XeSS/m-p/1718435",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Enhanced PC graphics history from the TU notes: 2025-03-05 fixed 'a 120hz cap being applied when Frame Limit is set to Off' (so a Frame Limit setting exists). 2025-03-07 added an error 'when they are not running a required DirectX 12 compatible video card'. 2025-03-13 'Updated error messaging for issues related to out-of-date drivers, machines under minimum specs'. 2025-04-10 fixed the 'Ignore Suggested Limits' option reverting. 2025-06-17 added high-resolution RT reflections and a second RTGI bounce. 2025-08-12 added FSR and DLSS frame generation. 2025-12-17 updated DLSS, allowing Frame Generation with VSync.",
+     "source": "TU 1.70 notes (https://support.rockstargames.com/articles/2Bg4OssFDYK9cgg0CBChnU/...), TU 1.71 notes (/articles/5IxfVX33w3X8fKooGKswfj/...), TU 1.72 notes (/articles/0ExWSr9Bvq5Putzsn5w54/...)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Enhanced is Direct3D 12 only. Rockstar requires a DX12-compatible video card (TU 1.70, 2025-03-07), and PCGamingWiki's API table lists Direct3D 12 only. Legacy is D3D11 with DX10/10.1 fallbacks: Rockstar's flags -DX10, -DX10_1, -DX11, and PCGamingWiki 'Direct3D 11'.",
+     "source": "TU 1.70 notes (above); https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V_Enhanced (API section); https://support.rockstargames.com/articles/2VjbVziQCiTiiVhDbmnexc/full-list-of-command-line-parameters-for-grand-theft-auto-v-on-pc; https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Official specs (updated 2025-12-10). Enhanced minimum: Win10 1909+, i7-4770/FX-9590, 8 GB, GTX 1630 4GB / RX 6400 4GB, 105 GB SSD required. Enhanced recommended: Win11, i5-9600K/Ryzen 5 3600, 16 GB dual-channel, RTX 3060 8GB / RX 6600XT 8GB, DirectStorage-compatible drive. Legacy minimum: Q6600, 4 GB, 9800 GT 1GB (DX10/10.1/11), 125 GB HDD. The page says 'mobile chipsets, integrated, and AGP graphics cards may be incompatible' and 'Unlisted specifications may not be supported'. No Intel GPU, Arc or Lunar Lake is listed. Internet is needed for activation and 'periodic entitlement verification'.",
+     "source": "https://support.rockstargames.com/articles/lMQXeP2Z1mN3g9oZiBZFR/grand-theft-auto-v-pc-system-requirements",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The Steam store page for Enhanced (AppID 3240220, released 2025-03-04) shows 'Uses Kernel Level Anti-Cheat' and 'BattlEye - Requires manual removal after game uninstall'. Its requirements say SSD Required (minimum) and SSD with DirectStorage-compatibility (recommended). Legacy is Steam AppID 271590.",
+     "source": "https://store.steampowered.com/app/3240220/ ; https://steamcommunity.com/app/271590",
+     "confidence": "verified"
+    },
+    {
+     "claim": "BattlEye scope (TU 1.69, PC, 2024-09-17): 'Integrated BattlEye Anti-Cheat for GTA Online'. The same update added a Rockstar Games Launcher option to disable BattlEye for Story Mode and the launch argument -nobattleye 'when needed on third-party launchers and Story Mode play'. Story Mode can therefore run without anti-cheat; Online cannot.",
+     "source": "https://support.rockstargames.com/articles/eUgRHVRSN2V9gimBT32YX/gtav-title-update-1-69-notes-ps5-ps4-xbox-series-x-s-xbox-one-pc",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Rockstar's BattlEye troubleshooting article (updated 2026-02-24) says that for GTA Online the launch arguments in RGL, Steam and Epic must be blank. The game should be opened through the platform, not 'from a desktop shortcut, .bat file, or Command Prompt'. BattlEye installs under <game>\\BattlEye. Its known issues say ReShade and Special_K are disabled during play under BattlEye. It says nothing about PresentMon or ETW-based tools.",
+     "source": "https://support.rockstargames.com/articles/ocorZr1KpQE8WvoHE3gBG/battleye-troubleshooting-for-grand-theft-auto-v",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The BattlEye FAQ says: 'Generally we only ever ban for the use of actual cheats/hacks'. BattlEye may kick, but not ban, for specific programs such as macro tools. It blocks software that uses kernel drivers with known security issues. Non-cheat overlays are 'generally supported' unless the game developer decides otherwise. BE 'is only ever active when you are playing a BE-protected game with BE enabled'. I found no official Rockstar or BattlEye statement about PresentMon. PresentMon's console mode is a non-injecting ETW consumer, but whether it is tolerated is UNVERIFIED.",
+     "source": "https://www.battleye.com/support/faq/ ; third_party/_quarantine/GameTechDev__PresentMon/README-ConsoleApplication.md:14-52",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Rockstar's official command-line list (updated 2025-08-27, with no Enhanced/Legacy distinction) puts parameters in 'commandline.txt' in the game root, or in Steam Launch Options. Benchmarking flags: -benchmark, -benchmarkFrameTimes, -benchmarkIterations, -benchmarkPass, -benchmarknoaudio. Window flags: -windowed, -fullscreen, -borderless, -width, -height. Other flags include -frameLimit (0-1, 'number of vertical synchronizations'), -scofflineonly, -useMinimumSettings, -UseAutoSettings, -ignoreprofile and per-feature quality flags (-shadowQuality, -textureQuality, -lodScale, ...). It still lists -DX10/-DX11, which shows the list was written for Legacy.",
+     "source": "https://support.rockstargames.com/articles/2VjbVziQCiTiiVhDbmnexc/full-list-of-command-line-parameters-for-grand-theft-auto-v-on-pc",
+     "confidence": "verified"
+    },
+    {
+     "claim": "NVIDIA's official GTA V guide (2015, Legacy) says '-benchmark: Automatically loads the in-game benchmark instead of single or multiplayer game modes'. It also says '-benchmarkPass x: Limits the benchmark to one of the four scenes' and '-benchmarkFrameTimes: Output frame times from the benchmark to help identify stuttering'. Benchmark results vary by about ±5 fps between passes.",
+     "source": "https://www.nvidia.com/en-us/geforce/news/grand-theft-auto-v-pc-graphics-and-performance-guide/",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Enhanced keeps a built-in benchmark, but it is not on the main menu. It appears only in Story Mode (Pause > Graphics, press Tab) and not always during missions. The results screen no longer summarises performance. Results are text files with per-section min/avg fps in Documents\\Rockstar Games\\GTAV Enhanced\\Benchmarks. Corsair does not mention command-line triggering for Enhanced, so -benchmark on Enhanced is UNVERIFIED.",
+     "source": "https://www.corsair.com/us/en/explorer/gamer/gaming-pcs/how-to-benchmark-gta-v-enhanced/ (hardware vendor, not Rockstar)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "PC Gamer (Andy Edser, 2025-03-07) used the in-game benchmark on discrete GPUs. Of the ROG Ally X it wrote: 'it flat out refused to offer a benchmark option for anything using an iGPU'. On the Arc 140V iGPU the built-in benchmark may therefore be hidden.",
+     "source": "https://www.pcgamer.com/hardware/gta-5-enhanced-performance-analysis-forget-max-settings-my-advice-is-to-enable-very-high-rt-and-enjoy-the-show/",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Legacy benchmark output, per community sources: %USERPROFILE%\\Documents\\Rockstar Games\\GTA V\\Benchmarks\\Benchmark*.txt. Each file has per-pass (Pass 0-4) Min/Max/Avg FPS, 'Frames under 16ms/33ms' counts, percentiles and the settings used. The exact format is UNVERIFIED. Parse it from a real file on the owner's machine.",
+     "source": "https://forums.guru3d.com/threads/gta-v-benchmark.398478/ ; https://steamcommunity.com/app/271590/discussions/0/611703709830049686/ (community)",
+     "confidence": "unverified"
+    },
+    {
+     "claim": "Rockstar's settings-reset procedure (Error Code 17, updated 2024-05-31, before Enhanced) says to rename C:\\Users\\[USERNAME]\\Documents\\Rockstar Games\\GTAV\\settings.xml. It also says to rename cfg.dat and pc_settings.bin in Documents\\Rockstar Games\\GTAV\\Profiles\\[PROFILEFOLDER]. Settings state therefore spans settings.xml plus two binary profile files. Rockstar writes the folder as 'GTAV', while PCGamingWiki's Legacy page writes 'GTA V' (conflict). The adapter must probe both.",
+     "source": "https://support.rockstargames.com/articles/4YCEXeZHZXBkQuzdTJcqLB/rockstar-games-error-code-17 ; https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V (Configuration file location)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Enhanced paths: settings at %USERPROFILE%\\Documents\\Rockstar Games\\GTAV Enhanced\\settings.xml, saves in ...\\GTAV Enhanced\\Profiles\\<user-id>. These are separate from Legacy. Rockstar has not documented them; Corsair's ...\\GTAV Enhanced\\Benchmarks path agrees with them.",
+     "source": "https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V_Enhanced (Configuration file(s) location / Save game data location)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Enhanced settings.xml element names, from PCGamingWiki (community source). Format is <Name value=\"x\" />. <AAType>: 0 off, 1 FXAA, 2 TAA. <ResScalingType>: 0 Off, 1 SSAA, 2 FSR, 3 FSR 3, 4 DLSS/DLAA. <SamplingMode>: 4 = x1.25, 5 = x1.5, 6 = x1.75, 7 = x2.0, 8 = x2.5. With RT enabled, changing anything in the Graphics tab reverts AA to TAA. No other Enhanced element names (resolution, VSync, frame limit, RT quality) are documented by any official source. They are UNVERIFIED until diffed on the owner's real file.",
+     "source": "https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V_Enhanced (Video > Disable forced TAA while keeping RT enabled)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Intel support article 000098184 (last reviewed 2026-07-23): GTA V Enhanced's VSync option has a 'Half' setting that caps the game at half the monitor's refresh rate. Setting it to Off removes that cap, and the maximum is then 'determined by the Frame Limit setting'. On this 60 Hz panel, VSync Half gives a 30 fps lock, which is the 2:1 cadence in ARCHITECTURE.md Decision E.",
+     "source": "https://www.intel.com/content/www/us/en/support/articles/000098184/graphics.html",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Frame-cap sources disagree. PCGamingWiki says Enhanced stutters above 140 fps and has a 163 fps cap. NVIDIA says configurations hit 'Grand Theft Auto V Enhanced's 500 frames per second cap'. This matters little at 60 Hz, but sweep logs must record VSync and Frame Limit.",
+     "source": "https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V_Enhanced (Video); https://www.nvidia.com/en-in/geforce/news/grand-theft-auto-v-enhanced-dlss-4-multi-frame-generation/ (search snippet)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Intel Arc driver 32.0.101.8974 WHQL (August 2026) lists a fix for 'Grand Theft Auto V Enhanced* (DX12) may exhibit blurry items when Post FX is set to Very High or Ultra' on Core Ultra Series 1/2 built-in Arc GPUs. This machine runs 32.0.101.8860 (config/hardware_profile.json), which is older. I could not open Intel's PDF directly (Access Denied); the fix text comes from the search index and from reproductions of the release notes.",
+     "source": "https://downloadmirror.intel.com/926177/ReleaseNotes_101.8974_WHQL.pdf (search snippet); https://www.techpowerup.com/351663/intel-releases-arc-gpu-graphics-drivers-101-8974-whql ; https://www.wagnardsoft.com/content/Intel%C2%AE-Graphics-Driver-3201018974-WHQL ; config/hardware_profile.json:1010",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Measured on this machine: Arc 140V DXGI DedicatedVideoMemory = 134217728 B (128 MiB) and SharedSystemMemory = 29470189240 B, with a local budget of 28664882872 B. If Enhanced sizes its VRAM 'suggested limits' from dedicated memory it may restrict settings. The 'Ignore Suggested Limits' option exists. How the game detects VRAM is UNVERIFIED.",
+     "source": "config/hardware_profile.json:989-991,1013-1018; TU 1.70 notes 2025-04-10",
+     "confidence": "verified"
+    },
+    {
+     "claim": "NVIDIA (2025-03-05): Enhanced added DLSS Super Resolution and NVIDIA Reflex, plus four RT options: ray-traced ambient occlusion, global illumination, shadows and reflections. PCGamingWiki adds a 'Scene BVH Quality' setting and per-RT-feature quality levels.",
+     "source": "https://www.nvidia.com/en-us/geforce/news/fragpunk-dlss-4-multi-frame-generation/ ; https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V_Enhanced",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Rockstar documents launcher.log at 'My Documents\\Rockstar Games\\GTAV' as a diagnostic, and the default RGL install path as C:\\Program Files\\Rockstar Games\\Grand Theft Auto V. BattlEye's install paths are <install>\\BattlEye for RGL, Steam and Epic.",
+     "source": "https://support.rockstargames.com/articles/1yIMMXYwArdpjqwe6RDItY/gtav-pc-general-troubleshooting-installation-issues-crashes-freezes-poor-performance ; BattlEye troubleshooting article (above)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Steam's documented URI steam://run/<id>//<args>/ passes args to the application as launch parameters. steam://rungameid/<id> is 'same as run, but with support for mods and non-Steam shortcuts'. This allows a platform launch of Story Mode with -nobattleye without CreateProcess on the game exe.",
+     "source": "https://developer.valvesoftware.com/wiki/Steam_browser_protocol",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The Enhanced game executable name is probably GTA5_Enhanced.exe. This is inferred only from the mod filename 'GTA5_Enhanced.Patches.asi' on PCGamingWiki; neither the exe name nor the launcher process chain is documented officially.",
+     "source": "https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V_Enhanced (Essential improvements)",
+     "confidence": "unverified"
+    },
+    {
+     "claim": "GTA VI on PC: Rockstar's official platforms article (updated 2026-11-18) says GTA VI 'is available for PlayStation 5 and XBOX Series X|S'. Cloud play is via Xbox Cloud Gaming on Xbox consoles. I found no PC announcement, PC specs or PC store listing on rockstargames.com. A 'Q1 2027 PC' date is a press report (GamesBeat, anonymous sources), not a Rockstar statement.",
+     "source": "https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions ; https://www.videogameschronicle.com/guide/gta-6-pc-version/ (press, for the rumor only)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Enhanced and Legacy are separate games with separate Online populations. Progress migrates one-way and once. Per the Rockstar Steam announcement, new PC buyers get both editions, so a Legacy D3D11 install with a CLI benchmark is a likely second target for the same purchase.",
+     "source": "https://store.steampowered.com/news/app/3240220/view/536595840131661977 (via search summary, not opened directly)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Neither the game nor any settings file is on this machine. No Documents\\Rockstar Games folder, OneDrive variant, or RGL/Steam/Epic install was found, so every Enhanced schema detail must be confirmed after the owner installs the game.",
+     "source": "local check 2026-12-09: ls C:/Users/<owner>/Documents/Rockstar Games, OneDrive/Documents, Program Files/Rockstar Games, Steam/steamapps/common, Epic Games (all absent)",
+     "confidence": "verified"
+    }
+   ],
+   "recommendation": "Build the game adapter as data plus a small amount of code in the planned Track A component (src/tune, VI_BUILD_TUNE, library vi_tune). Each game is a JSON manifest, config/games/<id>.json, read through a single C++ interface. GTA VI should then need only a new manifest, not new code.\n\n1) Manifest: config/games/gtav_enhanced.json and gtav_legacy.json.\n- Identity: id, edition, d3d_api (12 or 11), stores {steam_appid 3240220 or 271590, rgl, epic}.\n- Install discovery rules.\n- process_match: an exe-name candidate list (GTA5_Enhanced.exe is UNVERIFIED) plus a fallback that picks the first process under the install dir to show PresentMon swap-chain presents.\n- settings_files:\n  - The primary file has format \"xml_value_attr\" and path template {KNOWNFOLDER:Documents}\\Rockstar Games\\GTAV Enhanced\\settings.xml. Resolve it with SHGetKnownFolderPath(FOLDERID_Documents), verified in winsdk um/KnownFolders.h:87 and ShlObj_core.h:1046, so OneDrive redirection works. For Legacy, probe both 'GTAV' and 'GTA V'.\n  - Companions are backup-only binaries: Profiles\\*\\pc_settings.bin and cfg.dat, per Rockstar Error Code 17.\n- knobs: logical name to {xpath, encoding, allowed values, provenance}. Seed it only with ResScalingType {off:0, ssaa:1, fsr1:2, fsr3:3, dlss:4}, AAType and SamplingMode, all with provenance \"pcgamingwiki-unverified\". Mark every other knob unknown until learned.\n- launch_modes:\n  - story_no_ac: steam://run/3240220//-nobattleye/, or the RGL 'disable BattlEye' toggle.\n  - online: platform launch, blank args, no process handles.\n- benchmark: {kind: cli | menu_only | none, args [-benchmark, -benchmarkFrameTimes, -benchmarkIterations N, -benchmarkPass N], results_glob: {Documents}\\Rockstar Games\\<folder>\\Benchmarks\\*.txt}. Legacy is cli. Enhanced is menu_only (CLI UNVERIFIED) and may be none on iGPU.\n- anti_cheat {vendor: BattlEye, kernel: true, forbidden_in_game_dir: [d3d9.dll, dxgi.dll, dsound.dll]}.\n\n2) Interface:\n```\nclass GameAdapter {\n  probe() -> InstallInfo;                          // install, edition, exe file version, settings path, AC state\n  read_settings() -> SettingsSnapshot;             // raw bytes + SHA-256 + parsed map\n  plan(SettingsDelta) -> expected<WritePlan, Err>; // rejects unknown knobs and out-of-range values\n  apply(const WritePlan&);\n  restore(JournalId);\n  launch(LaunchMode) -> RunHandle;                 // URI/launcher only; never CreateProcess on a protected exe\n  start_benchmark(RunHandle) -> BenchMode;         // cli | operator_prompt | fixed_window\n  collect(RunHandle) -> RunArtifacts;              // newest results file after run start + vi_capture CSV + vi_telemetry\n  shutdown(RunHandle);\n};\n```\n- apply() runs only when no target process is alive, because the game rewrites settings on exit. It writes the file atomically (temp file, then ReplaceFileW, verified in winbase.h:6315), journals the original first, and re-reads the result to confirm.\n- If start_benchmark() finds no CLI benchmark, it falls back to a fixed-duration capture window: vi_capture --process_name/--timed, with warm-up discarded. A human starts the menu benchmark, or a deterministic idle scene runs.\n- Scores always come from external PresentMon data: avg, 1% low, 0.1% low, p99 of MsBetweenPresents and MsBetweenDisplayChange. The game's own Benchmarks\\*.txt is kept only as secondary evidence.\n\n3) Schema learning mode ('vi_tune learn <game>'): snapshot all settings files, ask the owner to change one in-game option, then diff. The result is a proposed knob entry with provenance 'observed-on-this-machine'. This is how the resolution, VSync (Off/On/Half), Frame Limit, RT and upscaler element names get confirmed for GTA V. The same mode serves GTA VI the day an official PC build ships.\n\n4) Run policy for GTA V:\n- Run sweeps only in story_no_ac (Rockstar's official BattlEye-off path).\n- Never run sweeps in Online.\n- Leave launch args blank whenever BattlEye is on.\n- Treat the GTA V Legacy CLI benchmark (D3D11, -benchmark -benchmarkFrameTimes) as the first fully automated end-to-end rehearsal of the pipeline.\n- Use Enhanced (D3D12, FSR1/FSR3/SSAA scaling, no XeSS) as the realistic rehearsal, at 1920x1200 with VSync Half (a 30 fps lock on 60 Hz) and with VSync Off plus Frame Limit for headroom runs.\n- Exclude Post FX Very High/Ultra unless the owner updates to driver 32.0.101.8974 or later.",
+   "risks": [
+    "The built-in benchmark may not be offered on the Arc 140V iGPU: PC Gamer saw it refused on an iGPU (ROG Ally X). The adapter needs a fixed-window PresentMon capture fallback, which is less repeatable than a canned run.",
+    "Whether GTA V Enhanced honours -benchmark/-benchmarkFrameTimes is UNVERIFIED. Rockstar's CLI list does not separate editions and still lists DX10/11 flags; Corsair describes only menu access in Story Mode.",
+    "The 258V/Arc 140V is below Rockstar's listed GPU tier. Integrated graphics 'may be incompatible' and Rockstar added 'under minimum specs' error messaging (TU 1.70, 2025-03-13), so the game might refuse settings or warn. The 128 MiB DXGI dedicated memory may trigger 'suggested limits' (detection method UNVERIFIED).",
+    "There is no XeSS, so the Arc XMX upscaling path is unused. Only FSR1, FSR3/3.1 and SSAA scaling are available on Arc. Whether FSR frame generation works on Arc 140V in this title is UNVERIFIED.",
+    "Settings are spread across settings.xml and the binary pc_settings.bin and cfg.dat. Writing only settings.xml may be overridden, and the game rewrites settings on exit, so writes must happen while the game is not running and be verified on relaunch.",
+    "Enhanced settings.xml element names come from PCGamingWiki only (community). Rockstar documents no schema, and a title update can change element names or value encodings, so every knob needs re-verification after updates (key the manifest by exe file version).",
+    "Path ambiguity: Rockstar writes 'GTAV' while PCGamingWiki Legacy writes 'GTA V'. Documents may be redirected to OneDrive.",
+    "Anti-cheat: BattlEye is kernel-level and installed with the game, and Online requires blank launch arguments and a platform launch. Any process-handle tier of vi_procctl or settings sweep against Online risks kicks. No official statement covers PresentMon/ETW consumers.",
+    "The installed driver 32.0.101.8860 predates the Intel fix (32.0.101.8974) for blurry items at Post FX Very High/Ultra in GTA V Enhanced on Core Ultra Series 2. Updating the driver is an owner decision (CLAUDE.md: never modify system installs).",
+    "Entitlement needs internet ('periodic entitlement verification') and a Rockstar account, so unattended overnight sweeps can fail on sign-in or connectivity. -scofflineonly is documented, but its effect on Enhanced is UNVERIFIED.",
+    "GTA VI PC does not officially exist. Any adapter field for it is a placeholder, and press rumours such as a Q1 2027 window must not drive design decisions.",
+    "Rockstar's support site resets non-browser HTTP connections from this network (curl error 56). Automated doc re-verification must use a browser session."
+   ],
+   "open_questions": [
+    "Does the owner have GTA V on PC, on which store (Steam 3240220/271590, Epic, RGL), and will they install both Enhanced and Legacy?",
+    "On this Arc 140V, does Enhanced launch without an 'under minimum spec' block, and does the Story Mode Graphics menu offer the benchmark (Tab)?",
+    "Does Enhanced accept -benchmark -benchmarkFrameTimes -benchmarkIterations via commandline.txt or Steam launch options, and with -nobattleye?",
+    "Which of resolution, VSync (Off/On/Half), Frame Limit, ResScalingType, RT toggles and quality levels live in settings.xml and which in pc_settings.bin? Use the 'learn' diff mode once installed.",
+    "What are the exact process names of the Enhanced game and the RGL/launcher chain? These are needed for vi_capture --process_name and the vi_procctl exclusion list.",
+    "Will the owner update the Intel driver to 32.0.101.8974 or later before rehearsal, or should sweeps exclude Post FX Very High/Ultra?",
+    "Does FSR 3 frame generation run on Arc 140V in Enhanced, and does it interact with VSync Half pacing on the 60 Hz panel?",
+    "What is the exact Legacy Benchmarks\\*.txt format with -benchmarkFrameTimes? It needs a real file to write and test the parser."
    ]
   },
   {
@@ -795,194 +1153,6 @@
     "Does the 258V implement CLWB, RDPID, SHA-NI, MOVBE and RDSEED? The host-features JSON from vi::runtime::HostIsa should confirm this before any rewrite is marked mandatory (UNVERIFIED here).",
     "Should B2 emit HLSL text (debuggable, matching Decision B) or go through SPIR-V plus SPIRV-Cross as Prosperity does? That choice affects whether we take SPIRV-Tools/SPIRV-Cross as new pinned dependencies.",
     "Can a legitimate gfx1030 test corpus with expected outputs be produced purely from official LLVM (llvm-mc / clang -target amdgcn) plus a CPU interpreter, given that we have no AMD GPU to act as a hardware oracle?"
-   ]
-  },
-  {
-   "topic": "GPU/CPU/power telemetry without admin on Lunar Lake (Core Ultra 7 258V) and Arc 140V: IGCL, PDH, EMI/RAPL, thermal zones, battery. Design for vi_telemetry (Track A, vi_tune).",
-   "findings": [
-    {
-     "claim": "IGCL licensing: the repo's License.txt and LICENSE are the proprietary 'Intel Software License Agreement' (dated 10.07.21), not an OSI license. According to a summary of the text (not read verbatim), it allows use and redistribution of the Control API software and IGCL headers only on Intel platforms and forbids reverse engineering of the binaries. The loader wrapper Source/cApiWrapper.cpp is separately 'SPDX-License-Identifier: MIT'. The igcl_api.h copy vendored in PresentMon has an Intel 'copyrighted materials ... express license' header.",
-     "source": "https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/License.txt ; https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/LICENSE ; https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/Source/cApiWrapper.cpp (line 5) ; third_party/_quarantine/GameTechDev__PresentMon/IntelPresentMon/ControlLib/igcl/igcl_api.h:1-9",
-     "confidence": "likely"
-    },
-    {
-     "claim": "IGCL distribution: the GitHub repo ships only the header, the wrapper library and samples ('IGCL version 1.0'). The README says 'IGCL binaries are distributed as part of Intel Graphics driver package'. It also says the Performance and Telemetry APIs (engine, fan, telemetry, frequency, memory, overclock, PCI, power, temperature) work only for 64-bit applications, which it calls 'a Level0 limitation'.",
-     "source": "https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/README.md",
-     "confidence": "verified"
-    },
-    {
-     "claim": "On this machine the driver installed C:\\Windows\\System32\\ControlLib.dll (the loader; hard link count 2 shared with DriverStore). The runtime is ...\\DriverStore\\FileRepository\\iigd_dch.inf_amd64_6e3b35432d67cb4c\\IntelControlLib.dll, whose path is stored in the registry value ControlApiPath under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000 (DriverDesc 'Intel(R) Arc(TM) 140V GPU (16GB)', DriverVersion 32.0.101.8860). Both DLLs have file version 1.2.291.0. Both pass Get-AuthenticodeSignature as Valid, catalog-signed by 'Microsoft Windows Hardware Compatibility Publisher'.",
-     "source": "local: ls System32/DriverStore; reg query ...\\0000 /v ControlApiPath, DriverVersion, DriverDesc; GetFileVersionInfoW (scratchpad ver.py); Get-AuthenticodeSignature",
-     "confidence": "verified"
-    },
-    {
-     "claim": "The IGCL loader wrapper loads L\"ControlLib.dll\" (ControlLib32 on x86) with LoadLibraryExW(..., LOAD_LIBRARY_SEARCH_SYSTEM32). In _DEBUG builds it also adds LOAD_LIBRARY_SEARCH_APPLICATION_DIR, which is a DLL-planting risk if copied as-is. It then calls GetProcAddress(\"ctlInit\") and the other entry points.",
-     "source": "third_party/_quarantine/GameTechDev__PresentMon/IntelPresentMon/ControlLib/igcl/cApiWrapper.cpp:46-48,126-130,143-147 (identical in intel/drivers.gpu.control-library Source/cApiWrapper.cpp)",
-     "confidence": "verified"
-    },
-    {
-     "claim": "The installed ControlLib.dll 1.2.291.0 does NOT export ctlPowerTelemetryGetV2. It does export ctlPowerTelemetryGet, ctlEngineGetActivity and ctlMemoryGetBandwidth. This explains PresentMon's fallback from V2 to V1 when it gets CTL_RESULT_ERROR_NOT_INITIALIZED.",
-     "source": "local ctypes hasattr() check on C:\\Windows\\System32\\ControlLib.dll; IgclTelemetryProvider.cpp:572-600",
-     "confidence": "verified"
-    },
-    {
-     "claim": "ctlInit contract: ctl_init_args_t has the fields {Size, Version, AppVersion, flags, SupportedVersion, ApplicationUID}. The header says CTL_INIT_FLAG_USE_LEVEL_ZERO (bit 0) 'is usually required for telemetry, performance, frequency related APIs'. PresentMon passes AppVersion=CTL_MAKE_VERSION(CTL_IMPL_MAJOR_VERSION, CTL_IMPL_MINOR_VERSION) (=1.1) with flags=CTL_INIT_FLAG_USE_LEVEL_ZERO.",
-     "source": "igcl_api.h:119-127,575-585,643-647 ; IgclTelemetryProvider.cpp:81-87",
-     "confidence": "verified"
-    },
-    {
-     "claim": "ctl_power_telemetry_t is a set of ctl_oc_telemetry_item_t {bSupported, units, type, value}. Fields: timeStamp (seconds); gpuEnergyCounter (monotonic, J; take the delta over Δt to get W); gpuVoltage; gpuCurrentClockFrequency; gpuCurrentTemperature; globalActivityCounter, renderComputeActivityCounter and mediaActivityCounter (monotonic busy seconds; delta/Δt gives utilization). It also has bools gpuPowerLimited, gpuTemperatureLimited, gpuCurrentLimited, gpuVoltageLimited and gpuUtilizationLimited, plus vram*, totalCardEnergyCounter, psu[5], fanSpeed[5], and the Version>0 fields gpuVrTemp/vramVrTemp/saVrTemp/gpuEffectiveClock/gpuOverVoltagePercent/gpuPowerPercent/gpuTemperaturePercent/vramRead/WriteBandwidth. The doc comment says 'Limited rate of 50 ms, any call under 50 ms will return the same information'.",
-     "source": "igcl_api.h:6576-6583,6699-6790,7288-7311 (V2 struct 7314-7433)",
-     "confidence": "verified"
-    },
-    {
-     "claim": "In this header, CTL_RESULT_ERROR_INSUFFICIENT_PERMISSIONS (0x40000006) is documented only for set or raw-IO functions (ctlI2CAccess, ctlAUXAccess, ctlPanelDescriptorAccess, ctlPixelTransformation*, ctlFan*Set*, ctlFrequencySetRange, ctlPowerSetLimits, ctlGetVblankTimestamp) and for one telemetry getter, ctlMemoryGetBandwidth ('User does not have permissions to query this telemetry'). ctlPowerTelemetryGet, ctlFrequencyGetState, ctlEngineGetActivity and ctlTemperatureGetState document no permission error.",
-     "source": "igcl_api.h:362, 2699-2838, 3424-3512, 4255, 4389, 5257-5310, 5798, 6549, 8252",
-     "confidence": "verified"
-    },
-    {
-     "claim": "MEASURED, unelevated (medium IL, UAC-filtered token): ctlInit(USE_LEVEL_ZERO) succeeds (SupportedVersion 0x10001) and enumerates 1 device. ctlPowerTelemetryGet (Version=1) succeeds. Supported fields: timeStamp, gpuEnergyCounter (J; about 0.066 W at near-idle), gpuCurrentClockFrequency (400 MHz at idle), globalActivityCounter, renderComputeActivityCounter, mediaActivityCounter, and the 5 gpu*Limited flags. NOT supported (bSupported=false): gpuVoltage, gpuCurrentTemperature, every vram* field, totalCardEnergyCounter, the VR temps, gpuEffectiveClock, gpuOverVoltagePercent, gpuPowerPercent and gpuTemperaturePercent. So IGCL gives NO GPU temperature on the Arc 140V.",
-     "source": "local probe <home>\\AppData\\Local\\Temp\\claude\\f47589521668feac\\bcd753d9-1a3c-4904-8c00-1ca96068026f\\scratchpad\\igcl_probe.py (struct layouts transcribed from igcl_api.h)",
-     "confidence": "verified"
-    },
-    {
-     "claim": "MEASURED: ctlEnumFrequencyDomains returns 2 domains: GPU (type 0, min 100, max 1950 MHz) and MEDIA (type 2, min 100, max 1200 MHz). ctlFrequencyGetState works (request/actual/tdp/efficient MHz plus throttleReasons bitmask; voltage -1 = unknown). ctlFrequencyGetThrottleTime returns 0x4000000a (CTL_RESULT_ERROR_UNSUPPORTED_FEATURE). ctlEnumTemperatureSensors returns 0 sensors. ctlEnumPowerDomains returns 0 domains, so ctlPowerGetEnergyCounter and ctlPowerGetLimits are unusable and PL1/PL2 are not readable via IGCL. ctlEnumEngineGroups returns 3 groups (GT, RENDER, MEDIA) and ctlEngineGetActivity works.",
-     "source": "local probes igcl_probe.py and igcl_rate2.py (same scratchpad); enum/flag definitions igcl_api.h:4934-4975,5557-5580,5609-5680,8274-8284",
-     "confidence": "verified"
-    },
-    {
-     "claim": "The missing GPU temperature in IGCL on an Intel iGPU is publicly reported for Arc B390 (Panther Lake iGPU) on driver 32.0.101.8626: 'IGCL reports support flag false and temperature 0' (issue #150, opened 2026-04-04, no maintainer reply). Separately, issue #138 reports vramEnergyCounter/totalCardEnergyCounter returning 0 on B580.",
-     "source": "https://github.com/intel/drivers.gpu.control-library/issues/150 ; https://github.com/intel/drivers.gpu.control-library/issues",
-     "confidence": "verified"
-    },
-    {
-     "claim": "MEASURED IGCL refresh and cost (idle GPU, one run): back-to-back ctlPowerTelemetryGet returned a new timeStamp on every call, and gpuEnergyCounter changed about every 1 ms (median), so the documented 50 ms caching is NOT enforced by ControlLib 1.2.291.0. Call latency: median ~59 µs when hammered. When spaced 10-60 ms apart: median ~0.53-0.60 ms, p99 up to ~26 ms. That long tail means IGCL must never be called on a frame-critical thread.",
-     "source": "local probes igcl_rate2.py / igcl_rate3.py (scratchpad)",
-     "confidence": "verified"
-    },
-    {
-     "claim": "PresentMon refuses to call ctlInit if display adapters carry mixed IGCL runtimes (some below 1.2.269.269 and some at 1.3+). It checks this by reading ControlApiPath for every present display adapter via SetupDiOpenDevRegKey(DIREG_DRV) and GetFileVersionInfoW. This machine has a single adapter at 1.2.291.0, so the guard passes.",
-     "source": "IgclControlLibCompatibility.cpp:28-60,140-205,213-258 ; IgclControlLibCompatibility.h:22-28",
-     "confidence": "verified"
-    },
-    {
-     "claim": "PDH (verified unelevated via typeperf): these counter sets exist and return data: GPU Engine (Running Time, Utilization Percentage), GPU Adapter Memory, GPU Process Memory, GPU Local/Non Local Adapter Memory, Processor Information (including Actual Frequency, Processor Frequency, % Processor Performance, % Processor Utility, % Performance Limit, Performance Limit Flags, Parking Status, % C1/C2/C3 Time), Thermal Zone Information, Energy Meter, Power Meter. Processor Information instances are '0,0'..'0,7' plus totals.",
-     "source": "local: typeperf -q / -qx / -sc on Windows 11 build 26340",
-     "confidence": "verified"
-    },
-    {
-     "claim": "GPU Engine instance names have the form pid_<PID>_luid_0x<High>_0x<Low>_phys_0_eng_<N>_engtype_<Type> (763 instances at the time). Three LUIDs appear: 0x0000FE9E has the Arc engine set (3D eng_0, Copy, VideoDecode, VideoProcessing, Compute, GSC, Neural ...; 1.68 GB Shared Usage), 0x00010B89 has nine 3D engines, and 0x00010C0D has a Neural engine. Per-process 3D utilization returned non-zero values for several PIDs. Mapping 0xFE9E to the Arc and the other two LUIDs to Basic Render and the NPU is an inference, not confirmed against DXGI, so filter by the DXGI adapter LUID at runtime.",
-     "source": "local typeperf sampling (scratchpad gpu.csv); D3DKMTOpenAdapterFromLuid(0xFE9E) succeeded",
-     "confidence": "likely"
-    },
-    {
-     "claim": "Task Manager defines overall GPU utilization as 'the percentage utilization of the busiest engine', takes its data 'directly from VidSch and VidMm', and requires WDDM 2.0+ drivers. On integrated GPUs, 'dedicated' means system memory reserved for graphics and 'shared' means normal system memory usable by CPU or GPU.",
-     "source": "https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/",
-     "confidence": "verified"
-    },
-    {
-     "claim": "CPU effective frequency without admin: '\\Processor Information(0,N)\\Actual Frequency' equals Processor Frequency × % Processor Performance / 100 on this build (measured LP0 2208.04 vs 2200×1.00368; LP4 2696.3 vs 2200×1.22561). PresentMon computes CPU MHz the same way (Processor Frequency × % Processor Performance) and collects PDH at most once per second. '% Processor Utility' accounts for P-state and turbo, so it can exceed 100%.",
-     "source": "local typeperf sample; WmiTelemetryProvider.cpp:30-35,353,372 ; https://learn.microsoft.com/troubleshoot/windows-client/performance/cpu-usage-exceeds-100",
-     "confidence": "verified"
-    },
-    {
-     "claim": "'% Performance Limit' read 100 and 'Performance Limit Flags' read 0 when sampled. The flag bits probably mirror the PEP limit reasons PERFORMANCE_LIMIT_THERMAL 0x1, PERFORMANCE_LIMIT_POWER 0x2 and PERFORMANCE_LIMIT_DOMAIN_DEPENDENCY 0x4, but no Microsoft doc ties that counter to those bits.",
-     "source": "local typeperf ; https://learn.microsoft.com/windows-hardware/drivers/ddi/pepfx/ns-pepfx-_pep_ppm_query_perf_constraints",
-     "confidence": "unverified"
-    },
-    {
-     "claim": "MEASURED PDH collection cost (PdhCollectQueryData, 20 samples at 50 ms spacing, unelevated): 6 Processor Information counters × 10 instances median 1.28 ms (max 31 ms); all 763 GPU Engine instances median 0.89 ms (max 5.6 ms); Energy Meter median 0.49 ms; GPU Adapter Memory median 0.09 ms; Thermal Zone median 0.19 ms (max 26 ms). All PdhAddEnglishCounterW calls returned 0.",
-     "source": "local probe scratchpad pdh_cost.py",
-     "confidence": "verified"
-    },
-    {
-     "claim": "Thermal zones are useless for temperature on this Yoga. There is one ACPI zone, \\_TZ.TZ00, with Temperature = 0 and High Precision Temperature = 0, % Passive Limit = 100 and Throttle Reasons = 0. Microsoft documents Temperature in Kelvin, % passive limit 100 = not throttled, and throttle reason 0x1 = thermal, 0x2 = current. % Passive Limit and Throttle Reasons are still worth logging as throttle flags.",
-     "source": "local typeperf ; https://learn.microsoft.com/windows-hardware/design/device-experiences/examples--requirements-and-diagnostics#diagnostics",
-     "confidence": "verified"
-    },
-    {
-     "claim": "The WDDM perf-data path is not populated by the Intel driver. D3DKMTQueryAdapterInfo with KMTQAITYPE_NODEPERFDATA (61), KMTQAITYPE_ADAPTERPERFDATA (62) and KMTQAITYPE_ADAPTERPERFDATA_CAPS (63) returns STATUS_SUCCESS for the Arc LUID, but every field is 0 (Frequency, MaxFrequency, Voltage for nodes 0-13; MemoryFrequency, Power, Temperature, TemperatureMax). MaxFrequency = 0 rules out an 'idle GPU' explanation.",
-     "source": "local probe scratchpad kmt_probe.py; struct definitions third_party/winsdk/c/Include/10.0.28000.0/shared/d3dkmthk.h:2471-2510,2636-2680",
-     "confidence": "verified"
-    },
-    {
-     "claim": "No unelevated CPU or GPU temperature source exists on this machine. PresentMon gets CPU package power ('pkg-pwr') and per-core temperature ('core-temp') from Intel UCI (unified-collector-interface.dll), and that provider throws 'disabled because service is not elevated' when not elevated. The usual MSR-driver route, WinRing0, is flagged by Defender as VulnerableDriver:WinNT/Winring0 / HackTool:Win32/Winring0 (CVE-2020-14979) and must not be used.",
-     "source": "IntelPresentMon/ControlLib/uci/UciTelemetryProvider.cpp:32-35,196-198 ; uci/UciWrapper.h (DllModule unified-collector-interface.dll) ; https://support.microsoft.com/en-us/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0",
-     "confidence": "verified"
-    },
-    {
-     "claim": "EMI API (Windows SDK 10.0.28000.0 emi.h): GUID_DEVICE_ENERGY_METER = {45BD8344-7ED6-49cf-A440-C276C933B053}. IOCTL_EMI_GET_VERSION, IOCTL_EMI_GET_METADATA_SIZE, IOCTL_EMI_GET_METADATA and IOCTL_EMI_GET_MEASUREMENT are CTL_CODE(FILE_DEVICE_UNKNOWN, 0..3, METHOD_BUFFERED, FILE_READ_ACCESS), so they need only read access. The V2 structs are EMI_METADATA_V2 {HardwareOEM[16], HardwareModel[16], HardwareRevision, ChannelCount, EMI_CHANNEL_V2 Channels[]} and EMI_MEASUREMENT_DATA_V2 {EMI_CHANNEL_MEASUREMENT_DATA ChannelData[]}. Energy is in picowatt-hours; AbsoluteTime is in 100 ns units.",
-     "source": "third_party/winsdk/c/Include/10.0.28000.0/shared/emi.h:33-120 ; https://learn.microsoft.com/windows-hardware/drivers/powermeter/energy-meter-interface ; https://learn.microsoft.com/windows/win32/api/emi/ns-emi-emi_channel_measurement_data",
-     "confidence": "verified"
-    },
-    {
-     "claim": "MEASURED: one EMI device exists: \\\\?\\acpi#genuineintel_-_intel64_family_6_model_189_-_intel(r)_core(tm)_ultra_7_258v#0#{45bd8344-...}. CreateFileW(GENERIC_READ, FILE_SHARE_READ|WRITE) succeeds unelevated. It reports EMI_VERSION_V2, HardwareOEM 'Microsoft', HardwareModel 'PPM', rev 1, and 4 channels in pWh: RAPL_Package0_PKG, RAPL_Package0_DRAM, RAPL_Package0_PP0, RAPL_Package0_PP1. A 1 s sample while the machine was busy (agent and typeperf running, so not an idle baseline): PKG 15.6 W, PP0 9.7 W, DRAM 0.44 W, PP1 0.044 W. So package, core and graphics-plane power are readable without admin.",
-     "source": "local probe scratchpad power_probe.py",
-     "confidence": "verified"
-    },
-    {
-     "claim": "MEASURED EMI cadence and cost: 6044 IOCTL_EMI_GET_MEASUREMENT calls in 200 ms produced 163 distinct PKG energy values, so the update granularity is about 1.2 ms. Call cost median 10 µs, p99 352 µs. Microsoft notes that EMI V2 samples all channels of a device on each request.",
-     "source": "local probe power_probe.py ; https://learn.microsoft.com/windows/win32/api/emi/ni-emi-ioctl_emi_get_measurement",
-     "confidence": "verified"
-    },
-    {
-     "claim": "The same RAPL data appears unelevated as PDH '\\Energy Meter(RAPL_Package0_{PKG,PP0,PP1,DRAM})\\{Power,Energy,Time}'. Units derived from samples: Power in mW, Energy in pWh, Time in ms (ΔEnergy 6.694e9 pWh over 1.576 s ≈ 15.29 W, matching Power = 15288). The _Total instance's Power reads 0. I found no Microsoft documentation for this counter set.",
-     "source": "local typeperf -sc 3 on \\Energy Meter(*)",
-     "confidence": "likely"
-    },
-    {
-     "claim": "RAPL domain meaning on Intel client parts: PKG = whole package, PP0 = IA cores (the 'core' zone), PP1 = the 'uncore' zone, usually the integrated GPU, DRAM = memory. What these domains cover on Lunar Lake (memory on package, LP-E island) has not been checked against an Intel source. The two GPU readings also disagree at near-idle: IGCL gpuEnergy gave ~0.066 W, RAPL PP1 gave 0.013-0.044 W, so they must be cross-checked under load.",
-     "source": "https://docs.kernel.org/power/powercap/powercap.html ; https://kernel.googlesource.com/pub/scm/linux/kernel/git/krisman/unicode/+/cfeb007a96b15cafe1b8cc7aa8d43da77a97b7ae/drivers/powercap/intel_rapl_common.c ; https://web.eece.maine.edu/~vweaver/projects/rapl/rapl_support.html",
-     "confidence": "likely"
-    },
-    {
-     "claim": "GetSystemPowerStatus has NO discharge-rate field. It returns only ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag (battery/energy saver), BatteryLifeTime and BatteryFullLifeTime (-1 on AC). The rate comes from IOCTL_BATTERY_QUERY_STATUS, whose BATTERY_STATUS.Rate is in mW (positive = charging, negative = discharging, arbitrary units if BATTERY_CAPACITY_RELATIVE is set), or from CallNtPowerInformation(SystemBatteryState), whose SYSTEM_BATTERY_STATE.Rate is in mW and must be treated as a LONG. BATTERY_WAIT_STATUS lets a caller block until the status or capacity changes instead of polling.",
-     "source": "https://learn.microsoft.com/windows/win32/api/winbase/ns-winbase-system_power_status ; https://learn.microsoft.com/windows/win32/power/battery-status-str ; https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-system_battery_state ; https://learn.microsoft.com/windows/win32/power/battery-wait-status-str ; poclass.h:362-470",
-     "confidence": "verified"
-    },
-    {
-     "claim": "MEASURED on AC at 79%, unelevated: the battery interface \\\\?\\acpi#pnp0c0a#0#{72631e54-...} opens with GENERIC_READ. IOCTL_BATTERY_QUERY_TAG returned tag 1. BATTERY_INFORMATION: Capabilities 0x80000000 (system battery, absolute mWh), Designed 70000 mWh, FullCharged 71390 mWh. BATTERY_STATUS: PowerState 0x1 (on line), Capacity 56740 mWh, Voltage ~8320 mV, Rate 0 mW. CallNtPowerInformation(SystemBatteryState=5) agrees (Max 71390, Remaining 56740, Rate 0). Behaviour on battery and the rate refresh cadence were not tested.",
-     "source": "local probe power_probe.py and inline CallNtPowerInformation check; enum order winnt.h:19934-19941",
-     "confidence": "verified"
-    },
-    {
-     "claim": "Privilege state of the owner's session: Medium Mandatory Level, BUILTIN\\Administrators as 'Group used for deny only' (UAC-filtered), and NOT a member of Performance Log Users (S-1-5-32-559). Every source above (EMI, PDH, IGCL telemetry getters, battery IOCTL, D3DKMT) worked under this token. PresentMon ETW frame capture needs Performance Log Users membership or admin; without admin, processes from other accounts or short-lived processes show as <unknown>.",
-     "source": "local whoami /groups ; third_party/_quarantine/GameTechDev__PresentMon/README.md:51-65 ; PresentMon/Privilege.cpp:10",
-     "confidence": "verified"
-    },
-    {
-     "claim": "The repo already captures AC/DC status, the active power scheme and the effective power mode (PowerRegisterForEffectivePowerModeNotifications with EFFECTIVE_POWER_MODE_V2, which reports BatterySaver/BetterBattery/Balanced/MaxPerformance/GameMode ...) in src/runtime/probe.cpp. It also already has CPU-set and EcoQoS thread policies in src/runtime/include/vi/runtime/thread_policy.h, and frame-time statistics in src/gpu_ext/include/vi/gpu_ext/frame_stats.h. vi_telemetry should reuse these.",
-     "source": "src/runtime/probe.cpp:38-130 ; src/runtime/include/vi/runtime/thread_policy.h:1-80 ; src/gpu_ext/include/vi/gpu_ext/frame_stats.h:4-30 ; https://learn.microsoft.com/windows/win32/api/powersetting/nf-powersetting-powerregisterforeffectivepowermodenotifications",
-     "confidence": "verified"
-    },
-    {
-     "claim": "EcoQoS: a thread that sets THREAD_POWER_THROTTLING_EXECUTION_SPEED in both ControlMask and StateMask via SetThreadInformation(ThreadPowerThrottling) is classified as EcoQoS. The system may then lower its CPU frequency or move it to more power-efficient cores, which suits a background telemetry sampler.",
-     "source": "https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreadinformation ; https://learn.microsoft.com/windows/ai/new-windows-ml/efficiency-tips",
-     "confidence": "verified"
-    }
-   ],
-   "recommendation": "Build vi_telemetry as an out-of-process, no-admin sampler: new component src/telemetry (option VI_BUILD_TELEMETRY, library vi_telemetry, CLI tools/vi_telemetry_probe), with tests via vi_add_test that check correctness, never timing. It has six sources. Every sample stores QueryPerformanceCounter at call time, the source's own timestamp, and RAW cumulative counters (not only rates). Post-processing can then integrate energy and busy time exactly over PresentMon frame windows, which share the same QPC timebase.\n\n(1) EmiSource (CPU/package/GPU-plane power, no admin, verified):\n- Open: SetupDiGetClassDevsW(&GUID_DEVICE_ENERGY_METER, nullptr, nullptr, DIGCF_PRESENT|DIGCF_DEVICEINTERFACE), then SetupDiEnumDeviceInterfaces, then SetupDiGetDeviceInterfaceDetailW, then CreateFileW(path, GENERIC_READ, FILE_SHARE_READ|FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr).\n- Discover: IOCTL_EMI_GET_VERSION (require EMI_VERSION_V2), then IOCTL_EMI_GET_METADATA_SIZE, then IOCTL_EMI_GET_METADATA. Walk EMI_METADATA_V2.Channels with EMI_CHANNEL_V2_NEXT_CHANNEL, assert EmiMeasurementUnitPicowattHours, and select channels by NAME (\"RAPL_Package0_PKG/PP0/PP1/DRAM\"), never by index.\n- Sample: IOCTL_EMI_GET_MEASUREMENT into EMI_MEASUREMENT_DATA_V2[ChannelCount]. W = ΔAbsoluteEnergy × 3.6e-9 / (ΔAbsoluteTime × 1e-7).\n- Cadence: 100 Hz in bench mode (measured ~10 µs per call, ~1.2 ms counter granularity), 10 Hz in monitor mode. Keep the PDH '\\Energy Meter(*)' path only as a fallback or cross-check.\n\n(2) IgclSource (GPU clock, GPU energy, busy time, throttle flags, no admin, verified):\n- Write our own ~100-line loader. LoadLibraryExW(L\"ControlLib.dll\", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32) only (never the application directory). GetProcAddress for ctlInit, ctlClose, ctlEnumerateDevices, ctlGetDeviceProperties, ctlPowerTelemetryGet, ctlEnumFrequencyDomains, ctlFrequencyGetProperties, ctlFrequencyGetState, ctlEnumEngineGroups, ctlEngineGetProperties, ctlEngineGetActivity, ctlEnumTemperatureSensors and ctlEnumPowerDomains. Do NOT bind ctlPowerTelemetryGetV2: driver 1.2.291.0 does not export it.\n- Before init, repeat PresentMon's ControlApiPath version-mismatch check: SetupDiOpenDevRegKey(DIREG_DRV) plus GetFileVersionInfoW.\n- Init with ctl_init_args_t{Size=sizeof, AppVersion=CTL_MAKE_VERSION(1,1), flags=CTL_INIT_FLAG_USE_LEVEL_ZERO}.\n- Sample ctl_power_telemetry_t{Size=sizeof, Version=1} and read only items with bSupported && type==CTL_DATA_TYPE_DOUBLE:\n  - GPU W = ΔgpuEnergyCounter / ΔtimeStamp\n  - GPU busy % = ΔglobalActivityCounter / Δt\n  - 3D/compute busy % = ΔrenderComputeActivityCounter / Δt; media % from mediaActivityCounter\n  - gpuCurrentClockFrequency MHz\n  - gpuPowerLimited / gpuTemperatureLimited / gpuCurrentLimited / gpuVoltageLimited / gpuUtilizationLimited\n  - plus ctlFrequencyGetState for the GPU and MEDIA domains (request / actual / tdp / efficient, CTL_FREQ_THROTTLE_REASON_FLAG_*), and ctlEngineGetActivity for GT/RENDER/MEDIA.\n- Treat the frequency domain max (measured 1950 MHz GPU, 1200 MHz media) as the ceiling. Flag the GPU as 'power-bound' when tdp < request or gpuPowerLimited is set.\n- Cadence: 20 Hz (the header's 50 ms contract) on its OWN thread, because the measured p99 call latency is ~26 ms.\n- Header: bring intel/drivers.gpu.control-library in through quarantine/ (pinned commit), run security/audit_repo.py, then promote it. Use igcl_api.h only (Intel Software License Agreement, Intel-platform use). Add MSVC static_asserts on the struct sizes; ctypes computed sizeof(ctl_power_telemetry_t)=1024 on x64, to be confirmed with MSVC.\n\n(3) PdhSource (no admin, verified):\n- One query via PdhOpenQueryW and PdhAddEnglishCounterW (locale-independent):\n  - CPU, per logical processor: '\\Processor Information(*)\\% Processor Performance', '\\Processor Information(*)\\Processor Frequency', '\\Processor Information(*)\\% Processor Utility', '\\Processor Information(*)\\% Performance Limit', '\\Processor Information(*)\\Performance Limit Flags', '\\Processor Information(*)\\Parking Status'. Effective MHz = Processor Frequency × % Processor Performance / 100; 'Actual Frequency' exists on 26340 but may be absent elsewhere.\n  - GPU: '\\GPU Engine(*)\\Utilization Percentage' (all 763 instances cost ~0.9 ms median), read with PdhGetFormattedCounterArrayW(PDH_FMT_DOUBLE). Filter client-side on pid_<targetPID>, luid_0x%08X_0x%08X and engtype_.\n  - Memory: '\\GPU Process Memory(*)\\Shared Usage', '\\GPU Process Memory(*)\\Local Usage', '\\GPU Adapter Memory(*)\\Shared Usage'.\n  - Thermal flags: '\\Thermal Zone Information(*)\\% Passive Limit', '\\Thermal Zone Information(*)\\Throttle Reasons'.\n- Take the luid string from DXGI_ADAPTER_DESC1.AdapterLuid (HighPart, LowPart) at runtime; never hard-code 0xFE9E. GPU utilization follows the Task Manager convention: busiest engine, with 3D per process and globally.\n- Split CPU into P and LP-E classes with vi::runtime topology EfficiencyClass, not hard-coded LP indices.\n- Cadence: 10 Hz, with a priming PdhCollectQueryData at start.\n\n(4) BatterySource (no admin, verified on AC):\n- GetSystemPowerStatus for AC/DC, percent and saver flag.\n- CallNtPowerInformation(SystemBatteryState) for Rate (mW, signed LONG) and RemainingCapacity.\n- Optionally, per battery: IOCTL_BATTERY_QUERY_TAG, then IOCTL_BATTERY_QUERY_INFORMATION(BatteryInformation) to check the BATTERY_CAPACITY_RELATIVE flag and get FullChargedCapacity, then IOCTL_BATTERY_QUERY_STATUS with BATTERY_WAIT_STATUS{Tag, Timeout=0}.\n- 1 Hz. On DC, report whole-system W = -Rate/1000 and cross-check with ΔRemainingCapacity over 60 s or more.\n\n(5) PowerModeSource: reuse src/runtime/probe.cpp (PowerRegisterForEffectivePowerModeNotifications V2 + PowerGetActiveScheme), event-driven. A change in AC/DC or power mode during a run marks that run invalid.\n\n(6) An optional D3D12 self-source applies only to the in-tree stand-in renderer (QueryVideoMemoryInfo, timestamp queries).\n\nTemperature is deliberately left out. This machine has no unelevated source: IGCL reports 0 sensors, the ACPI thermal zone reads 0 K, and D3DKMT perf data is all zeros. The UCI route needs elevation, and WinRing0 is banned. vi_telemetry uses throttle proxies instead: IGCL limited flags and throttleReasons, tdp vs request, PDH % Performance Limit and flags, and thermal-zone % Passive Limit.\n\nThreads:\n- Each sampler thread is placed on the LP-E class via vi::runtime::set_thread_class(efficiency class) and set to QosLevel::Eco.\n- 10 ms cadence uses CreateWaitableTimerExW(..., CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS).\n- All rates are computed from the source timestamps, so jitter does not matter.\n- Measure and publish the telemetry overhead itself: EMI-only baseline vs full sampler, ΔPKG W.\n\nPer-run outputs for the vi_tune score:\n- power: avg/p95 PKG, PP0 and PP1 W, IGCL GPU W, J/frame (ΔPKG energy / presented frames)\n- GPU: busy % (render), clock actual/tdp vs 1950 MHz, power-bound fraction\n- CPU: effective MHz per class, min % Performance Limit\n- platform: battery W (DC only), power mode, AC/DC.\n\nPrivilege matrix: everything above needs no admin. Only PresentMon/ETW frame capture needs the owner to add the account to Performance Log Users once. The tool detects this with CheckTokenMembership on S-1-5-32-559 and prints instructions; it never self-elevates or changes groups.",
-   "risks": [
-    "IGCL telemetry behaviour is driver-version specific. Driver 32.0.101.8860 (ControlLib 1.2.291.0) exposes no GPU temperature, no power domains and no ctlPowerTelemetryGetV2. Future drivers may add or remove fields or change the 50 ms caching behaviour, so always gate each field on bSupported and record the ControlLib version in every capture.",
-    "IGCL call latency has a heavy tail (measured p99 ~26 ms). Putting it on a frame-critical or shared sampler thread would distort the other cadences.",
-    "RAPL PP1 (0.013-0.044 W) and IGCL gpuEnergyCounter (~0.066 W) disagree at near-idle. Which domain covers what on Lunar Lake (memory on package, LP-E island, media/display engines) is unverified, so neither should be treated as 'GPU power' until cross-validated under controlled load.",
-    "The measured near-idle PKG power (~15.6 W) was taken while the agent and typeperf were running. It is not an idle baseline and must not go into hardware_profile.json as one.",
-    "The observer effect: 100 Hz EMI and 10 Hz PDH sampling (PDH max spikes up to 31 ms) add CPU work and package power on a 17-37 W shared budget (project figure from CLAUDE.md). The telemetry overhead must be measured and subtracted, or at least reported, for every run.",
-    "PDH GPU Engine instances are keyed by PID and LUID. LUIDs differ between adapters (Arc, NPU, Basic Render) and may change across reboots, so resolving the LUID via DXGI at runtime is mandatory. Processes that start or exit during a run change the instance set.",
-    "On DC, the battery Rate is refreshed by firmware (ACPI _BST) at an unknown cadence. It is a coarse, laggy whole-system signal and is unusable on AC (Rate = 0 when not charging).",
-    "Performance Limit Flags bit semantics are inferred from PEP LimitReasons, not documented for the counter. Throttle classification that relies on them could be wrong.",
-    "The IGCL headers are under the proprietary Intel Software License Agreement, not MIT. Vendoring them must go through quarantine, audit and promote and be recorded in config/deps.lock.json. Copying the wrapper's _DEBUG LOAD_LIBRARY_SEARCH_APPLICATION_DIR behaviour would create a DLL-planting hole.",
-    "No CPU or GPU temperature means thermal saturation can only be inferred from throttle proxies and frequency droop. Long sustained runs may be misclassified as power-limited when the cause is thermal.",
-    "Probes were run under a UAC-filtered admin token at medium IL. A true standard-user account is expected to behave the same (the Administrators SID is deny-only), but that was not tested."
-   ],
-   "open_questions": [
-    "Under a fixed GPU load from the stand-in renderer, how do IGCL gpuEnergyCounter W, RAPL PP1 W and (on battery) battery-Rate W minus an idle baseline compare? Which one should vi_tune use as 'GPU power'?",
-    "What are the actual PL1/PL2 and the sustained package-power plateau in each Windows power mode on AC and on battery? IGCL exposes no power domains and MSRs need admin, so this must be inferred empirically from EMI PKG plateaus.",
-    "How often does BATTERY_STATUS.Rate refresh on this Yoga when discharging, and with what granularity (BatteryGranularityInformation)?",
-    "Do IGCL gpu*Limited flags, ctlFrequencyGetState.throttleReasons and PDH Performance Limit Flags actually assert during sustained gaming load and thermal saturation on this chassis? Not observed yet; everything was sampled near idle.",
-    "Does a partial-wildcard PDH path such as '\\GPU Engine(pid_<PID>_*)\\Utilization Percentage' work and lower the cost compared with the full wildcard plus client-side filtering (~0.9 ms measured)?",
-    "Is LUID 0x00010B89 (nine 3D engines) the Microsoft Basic Render Driver, and is 0x00010C0D the NPU? Confirm via DXGI/DXCore enumeration in hw_probe and record it in hardware_profile.json.",
-    "Will the owner add the account to Performance Log Users (a one-time admin action), or should PresentMon capture run elevated per session? The rest of vi_telemetry needs neither."
    ]
   }
  ]

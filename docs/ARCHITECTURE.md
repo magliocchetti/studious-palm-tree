@@ -12,12 +12,14 @@ studies how x86-64 console-class binaries (AMD Zen 2 + RDNA2 platforms) could ex
 Lunar Lake + Xe2, and builds the reusable pieces: hardware characterization, a D3D12/Xe2 backend,
 a hybrid-core scheduler, guest memory management, and x86-64 loaders/analysis/patching/lifting.
 
-**Private, single-machine project (rules: `docs/SCOPE_AND_LEGAL.md`, revised 2026-12-09).** Two
-tracks: **Track A** — a game-performance tuning kit for this laptop, applied from outside the game
-(rehearsal target GTA V Enhanced if owned, final target GTA VI's official PC release); **Track B** —
-a console-translation engineering playground on legitimate inputs. Hard lines: no leaked/pirated
-builds (every current GTA VI "PC port" uses the leaked console build), no leaked NDA SDKs (GDKX),
-no code derived from them, no decryption code. GPL references may be read and reused privately.
+**Single-machine project, private now, public portfolio release planned (rules:
+`docs/SCOPE_AND_LEGAL.md`, revised 2026-12-09).** Two tracks: **Track A** — a game-performance
+tuning kit for this laptop, applied from outside the game (rehearsal target GTA V Enhanced if owned,
+final target GTA VI's official PC release); **Track B** — a console-translation engineering
+playground on legitimate inputs. Hard lines: no leaked/pirated builds (every current GTA VI "PC
+port" uses the leaked console build), no leaked NDA SDKs (GDKX), no code derived from them, no
+decryption code. GPL references are read for architecture ideas only and never copied (original
+code only, so the project license stays open). Phase 1 design: `docs/PHASE1_DESIGN.md`.
 
 ## 2. First principles: what actually has to be solved?
 

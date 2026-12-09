@@ -1,6 +1,6 @@
 # STATE — read this first
 
-_Last updated: 2026-12-09 (end of Phase 0). Owner direction: **Option 3 — both tracks**; public
+_Last updated: 2026-12-09 (Phase 0 complete; Phase 1 design complete, implementation not started). Owner direction: **Option 3 — both tracks**; public
 portfolio release when complete (see `docs/SCOPE_AND_LEGAL.md` → "Before the repository goes public")._
 
 ## Phase 0 — COMPLETE ✅
@@ -46,10 +46,34 @@ passed an independent adversarial review (bugs found → fixed → re-tested).
    P-core likely clock-limited during the probe (memory load was 95%); re-run `hw_probe` with apps closed.
 6. Before public release: license, neutral rename, history sweep, CI (checklist in `docs/SCOPE_AND_LEGAL.md`).
 
-## Phase 1 research — 5 of 6 topics done (run stopped at the owner's time limit)
+## Phase 1 design — COMPLETE ✅ (not implemented)
 
-Digest: `docs/research/PHASE1_RESEARCH_DIGEST.md` · full sourced findings (169):
+**`docs/PHASE1_DESIGN.md`** (machine-readable: `docs/research/2026-12-09_phase1_design.json`):
+6 sourced research topics → design draft → independent adversarial critique (7 blocking issues,
+12 unverified API usages, 18 missing pieces, 8 wave conflicts) → revised design with every blocking
+issue addressed. 18 components, ~42k estimated lines, 6 waves:
+
+| Wave | Components | Entry gates |
+|---|---|---|
+| 0 | `p1_scaffold`, `vendor_intake`, `b2_corpus` | OA-0 (owner says CONTINUE), OA-2, OA-8 |
+| 1 | `capture`, `telemetry`, `procctl`, `b1_patcher` | OA-1 (PresentMon promote) for `capture` |
+| 2 | `refrender_core`, `tune_core`, `b2_decoder`, `hw_probe_p1` | OA-3 (AMD ISA XML) for `b2_decoder`; OA-5 recommended |
+| 3 | `tune_cli`, `refrender_features`, `b2_ir`, `b1_bridge` | — |
+| 4 | `a_validation`, `b2_backend` | OA-4 (Performance Log Users) |
+| 5 | `campaign` (incl. optional GTA V Enhanced rehearsal) | OA-6 (quiet machine), OA-4, OA-7 (GTA V owned) |
+
+Owner decisions the plan needs (details in the design, §4): **OA-1** approve deleting the 2 vendored
+tool `.exe` files from the quarantined PresentMon (or `promote --force` with justification) ·
+**OA-2** pin PresentMon HEAD `02aa0982` (2.7.0-dev) or re-clone tag v2.6.1 · **OA-3** approve the
+trust-on-first-use fetch of AMD's ISA XML zip (AMD publishes no hash) · **OA-4** Performance Log
+Users membership · **OA-11** power-mode changes and background shaping stay OFF unless opted in per
+sweep after a dry-run diff.
+
+## Phase 1 research — 6 of 6 topics done
+
+Digest: `docs/research/PHASE1_RESEARCH_DIGEST.md` · full sourced findings (197):
 `docs/research/2026-12-09_phase1_research.json`. Headlines:
+
 - Frame-time capture: vendor PresentMon's MIT `PresentData` ETW library; Performance Log Users is enough.
 - Telemetry without admin: Intel IGCL power/energy telemetry works unelevated (measured); PDH gives
   GPU engine utilization and CPU *Actual Frequency* per core.
@@ -61,17 +85,21 @@ Digest: `docs/research/PHASE1_RESEARCH_DIGEST.md` · full sourced findings (169)
   instead of `get_global_id()` with `-nogpulib` (otherwise it compiles to an unresolved library
   call). Command: `clang-18 -x cl -cl-std=CL2.0 -target amdgcn-amd-amdhsa -mcpu=gfx1030 -nogpulib -O3 -c k.cl`
   then `llvm-objdump-18 -d --mcpu=gfx1030`. AMD ISA XML license is unstated on GPUOpen.
+- GTA V rehearsal (28 findings): one generic, data-driven game adapter (`config/games/<id>.json`
+  manifests) so GTA VI needs a new manifest, not new code. Settings live in
+  `Documents\Rockstar Games\<folder>\settings.xml` (resolve Documents via `SHGetKnownFolderPath`
+  — OneDrive redirection); `pc_settings.bin`/`cfg.dat` are backup-only. Launch only through the
+  platform launcher, never with process handles on the game; Story Mode may use `-nobattleye`.
+  No unsourced constants are shipped — learn mode fills the rest once the game is installed.
 
 ## Next — what `CONTINUE` does
 
-1. **Finish the Phase 1 design** by resuming the stopped workflow (the 5 finished research agents
-   replay from cache; only the GTA V PC topic + design → critique → revision run):
-   `Workflow({scriptPath: "<session>/workflows/scripts/phase1-research-design-wf_eff1ac98-39a.js",
-   resumeFromRunId: "wf_eff1ac98-39a"})` — same session only; in a new session, re-run that script
-   with the digest above as input. Save the result as `docs/PHASE1_DESIGN.md`; commit + push.
-2. Phase 1 implementation, following `docs/PHASE1_DESIGN.md` wave by wave: **Track A** = `vi_tune` (external frame-time capture, telemetry,
-anti-cheat-safe process policies, settings sweeps, optimizer, reports; validated first on the in-tree
-reference renderer, then GTA V Enhanced if owned, then GTA VI's official PC release) and **Track B** =
-ISA bridge end-to-end, RDNA2→DXIL shader translator, native reference renderer for the 258V.
-Each wave: implement (parallel, disjoint paths) → independent adversarial review → integrate → full
-build + tests → commit + push. Stop and report after each wave.
+**Nothing is running and no implementation has started** (owner's instruction, 2026-12-09).
+`CONTINUE` = start **Phase 1 implementation, wave 0** of `docs/PHASE1_DESIGN.md`, after answering
+the wave-0 gates (OA-0 is the CONTINUE itself; OA-2 PresentMon pin; OA-8 keep WSL clang-18).
+Each wave follows design rule R8: implement (parallel, disjoint owned paths) → independent
+adversarial review → integrate (`devenv.py build release`, 0 warnings, full ctest + JUnit,
+`check_must_run`, pytest) → update STATE.md → commit + push → report → **STOP** until the next
+`CONTINUE`. Track A = `vi_tune` (capture, telemetry, process policy, sweeps, optimizer, reports;
+validated on the in-tree reference renderer, then GTA V Enhanced if owned, then GTA VI's official PC
+release). Track B = ISA bridge end-to-end, RDNA2→DXIL shader translator, native reference renderer.
