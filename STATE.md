@@ -120,7 +120,13 @@ Digest: `docs/research/PHASE1_RESEARCH_DIGEST.md` · full sourced findings (197)
 
 ## Next — what `CONTINUE` does
 
-**Nothing is running.** Wave 0 is committed and pushed; work stopped after it (rule R8).
+**Nothing is running.** Wave 0 is committed and pushed. **Wave 1 was started and then stopped by
+the owner mid-implementation (2026-12-09, machine overloaded)**: the partial, unbuilt-as-a-whole,
+unreviewed work of all four components is preserved on branch **`wip/phase1-wave1`** (commit
+`c192000`, pushed); `main` is unchanged at wave 0. To resume: `git checkout wip/phase1-wave1` (or
+merge it into a fresh work branch), then re-run wave 1's implement → review → integrate loop on top
+of the partial files (implementers must first read what is already there). Consider running the four
+components two at a time to keep the laptop responsive (each builds the whole tree).
 `CONTINUE` = **Phase 1 wave 1** of `docs/PHASE1_DESIGN.md`: `capture` (vendored PresentData +
 metrics from the promoted PresentMon v2.6.1 — mind the v2.6.1 API notes), `telemetry` (IGCL, PDH,
 EMI, battery — all unelevated), `procctl` (limited-rights process knobs, statically forbidden
