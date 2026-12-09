@@ -38,17 +38,34 @@ passed an independent adversarial review (bugs found → fixed → re-tested).
 2. **Graphics Tools** optional feature (admin) — D3D12 debug layer/GBV currently unavailable
    (`DXGI_ERROR_SDK_COMPONENT_MISSING`); GPU tests' "0 validation errors" checks are vacuous until then.
 3. **PIX + PresentMon** (`winget install --id Microsoft.PIX -e`, `--id Intel.PresentMon.Console -e`).
-4. **ETW capture privilege** for Track A: add the user to *Performance Log Users*
-   (`net localgroup "Performance Log Users" %USERNAME% /add`, admin, then sign out/in) — exact
-   requirement to be confirmed by the Phase 1 research.
+4. **ETW capture privilege** for Track A (verified by Phase 1 research — Microsoft docs + PresentMon
+   code): PresentData uses an ordinary real-time ETW session, so *Performance Log Users* membership
+   suffices (no full admin): `net localgroup "Performance Log Users" %USERNAME% /add` (one-time,
+   admin), then sign out/in.
 5. **Investigate:** single-thread AVX2 FMA measured 47 GFLOPS on a P-core vs 84 on an LP-E core —
    P-core likely clock-limited during the probe (memory load was 95%); re-run `hw_probe` with apps closed.
 6. Before public release: license, neutral rename, history sweep, CI (checklist in `docs/SCOPE_AND_LEGAL.md`).
 
+## Phase 1 research — 5 of 6 topics done (run stopped at the owner's time limit)
+
+Digest: `docs/research/PHASE1_RESEARCH_DIGEST.md` · full sourced findings (169):
+`docs/research/2026-12-09_phase1_research.json`. Headlines:
+- Frame-time capture: vendor PresentMon's MIT `PresentData` ETW library; Performance Log Users is enough.
+- Telemetry without admin: Intel IGCL power/energy telemetry works unelevated (measured); PDH gives
+  GPU engine utilization and CPU *Actual Frequency* per core.
+- Process control: only limited-rights knobs (CPU sets, priority, QoS) — anti-cheat-safe; GTA V
+  Story Mode supports `-nobattleye` (TU 1.69).
+- Track B2: **official Windows LLVM builds lack the AMDGPU target** → compile the gfx1030 corpus
+  with Ubuntu's LLVM in WSL2 (or a source build); AMD ISA XML license is unstated on GPUOpen.
+
 ## Next — what `CONTINUE` does
 
-Phase 1 implementation, following `docs/PHASE1_DESIGN.md` (research-grounded, adversarially
-critiqued design) wave by wave: **Track A** = `vi_tune` (external frame-time capture, telemetry,
+1. **Finish the Phase 1 design** by resuming the stopped workflow (the 5 finished research agents
+   replay from cache; only the GTA V PC topic + design → critique → revision run):
+   `Workflow({scriptPath: "<session>/workflows/scripts/phase1-research-design-wf_eff1ac98-39a.js",
+   resumeFromRunId: "wf_eff1ac98-39a"})` — same session only; in a new session, re-run that script
+   with the digest above as input. Save the result as `docs/PHASE1_DESIGN.md`; commit + push.
+2. Phase 1 implementation, following `docs/PHASE1_DESIGN.md` wave by wave: **Track A** = `vi_tune` (external frame-time capture, telemetry,
 anti-cheat-safe process policies, settings sweeps, optimizer, reports; validated first on the in-tree
 reference renderer, then GTA V Enhanced if owned, then GTA VI's official PC release) and **Track B** =
 ISA bridge end-to-end, RDNA2→DXIL shader translator, native reference renderer for the 258V.

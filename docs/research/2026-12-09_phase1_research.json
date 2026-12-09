@@ -1,0 +1,989 @@
+{
+ "run_id": "wf_eff1ac98-39a",
+ "status": "partial: 5/6 research topics; gtav_pc + design/critique pending",
+ "research": [
+  {
+   "topic": "External frame-time capture for vi_tune (Track A) using PresentMon's PresentData ETW library, with a DXGI/in-process fallback for the Track B3 stand-in renderer",
+   "findings": [
+    {
+     "claim": "The quarantined PresentMon checkout is HEAD 02aa0982 (2026-12-08, 'Fix simulation metrics display names') with Version.props 2.7.0. That is newer than the last release recorded in our audit (v2.6.1, 2026-12-04), so it is unreleased development code. The tree contains an AGENTS.md, which I treated as untrusted data and did not follow.",
+     "source": "third_party/_quarantine/GameTechDev__PresentMon (git log -1; Version.props:5); docs/research/2026-12-09_reference_audit.json discovered[20].evidence",
+     "confidence": "verified"
+    },
+    {
+     "claim": "PresentMon is MIT-licensed (Copyright 2017-2024 Intel). PresentMonTraceSession.cpp/.hpp add an NVIDIA 2025 copyright, also SPDX MIT. THIRD_PARTY.txt lists ADL (MIT), NVAPI (MIT) and CEF (BSD), but those sit only in ControlLib/UI parts that PresentData does not use.",
+     "source": "LICENSE.txt:1-19; PresentData/PresentMonTraceSession.hpp:1-3; THIRD_PARTY.txt:1-80",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(1) Privilege, from Microsoft docs: only elevated administrators, members of Performance Log Users, and LocalSystem/LocalService/NetworkService can control ETW sessions. Only administrators and LocalSystem can control the NT Kernel Logger. Microsoft warns that Performance Log Users membership exposes potentially sensitive system information.",
+     "source": "https://learn.microsoft.com/windows/win32/api/evntrace/nf-evntrace-starttracew#return-value ; https://learn.microsoft.com/windows/win32/etw/controlling-event-tracing-sessions",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(1) Privilege, from PresentMon code: PresentData starts an ordinary real-time session with StartTraceW (EVENT_TRACE_REAL_TIME_MODE, 64 KB buffers, 32 to 1024 buffers), not the NT Kernel Logger. Performance Log Users membership is therefore enough to start it. When StartTraceW returns ERROR_ACCESS_DENIED, the console checks membership in S-1-5-32-559 and tells the user to be an admin or a member of Performance Log Users.",
+     "source": "PresentData/PresentMonTraceSession.cpp:551-566; PresentMon/MainThread.cpp:362-377; PresentMon/Privilege.cpp:8-25; README.md:49-60; BUILDING.md:653",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(1) What administrator rights add: only the Microsoft-Windows-Kernel-Process provider may fail with ERROR_ACCESS_DENIED (it is tolerated; process start/stop and rundown events are lost). DxgKrnl, DXGI, D3D9, Win32k, Dwm-Core and Intel-PresentMon must all enable successfully. The console wants SeDebugPrivilege only to open processes started by other accounts or short-lived ones. Without it they appear as '<unknown>' and cannot be targeted by name. The PresentMon service documents the same non-elevated limitation for process-exit detection.",
+     "source": "PresentData/PresentMonTraceSession.cpp:870-885,930-932,1001-1011; PresentMon/MainThread.cpp:255-277; README.md:62-65; IntelPresentMon/PresentMonService/PresentMon.h:205-207",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Measured on this machine (read-only whoami /groups): this shell's token is medium integrity (S-1-16-8192), BUILTIN\\Administrators (S-1-5-32-544) is 'Group used for deny only' (a UAC-filtered admin), and Performance Log Users (S-1-5-32-559) is absent. A non-elevated StartTraceW from this account is therefore expected to fail with ERROR_ACCESS_DENIED (not executed, per the no-execution rule). The SDK value DOMAIN_ALIAS_RID_LOGGING_USERS = 0x22F = 559 matches.",
+     "source": "C:/Windows/System32/whoami.exe /groups output (this session); third_party/winsdk/c/Include/10.0.28000.0/um/winnt.h:11084",
+     "confidence": "likely"
+    },
+    {
+     "claim": "(2) Upstream build files: PresentData builds as STATIC pmon_present_data from 8 TUs (Debug, GpuTrace, InterPresentActivity, NvidiaTraceConsumer, PresentMonTraceConsumer, PresentMonTraceSession, TraceConsumer, TraceLogging; about 8.8k lines) and links advapi32 and tdh. It has a PUBLIC dependency on pmon::common_utilities. That library finds Boost.Asio, cereal, CLI11, concurrentqueue and WinReg through vcpkg. The root CMake requires CMake 4.2.2, vcpkg and its own toolchain/VS-instance configuration.",
+     "source": "PresentData/CMakeLists.txt:1-60; IntelPresentMon/CommonUtilities/CMakeLists.txt:64-90; vcpkg.json; CMakeLists.txt:1-60",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(2) Upstream compiler policy conflicts with ours: static CRT (CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded[Debug]), /std:c++latest, /sdl, and /W4 /WX for PresentData. VI-NATIVE uses the default dynamic CRT, C++23, and defines _WIN32_WINNT=0x0A00 in vi_build_flags, while PresentData privately defines _WIN32_WINNT=0x0601. add_subdirectory() of the upstream root is therefore unsuitable; a separate target with its own flags is required.",
+     "source": "cmake/PresentMonCompiler.cmake:4-8,20-41,51-53; PresentData/CMakeLists.txt:17-24; VI CMakeLists.txt:19-46",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(2) PresentData uses little of CommonUtilities: about 43 log call sites (pmlog_warn/info/dbg/error with .pmwatch/.note/.hr), Except<> and ReportException, str::ToNarrow, hash, FunctionPtrTraits/DependentFalse (Meta.h), PrecisionWaiter (ETL replay pacing only), SampleStatistics, and the QPC helpers. The heavy dependency is log/Log.h, whose EntryBuilder.h includes cereal. Exception.h includes PresentMonAPI2/PresentMonAPI.h. Hash, Meta, SampleStatistics, Qpc, Math and cnr/FixedVector depend only on the standard library and the Windows API.",
+     "source": "grep over PresentData/*.{cpp,hpp,h}; IntelPresentMon/CommonUtilities/log/Log.h:1-50, log/EntryBuilder.h:9-10, Exception.h:6, Hash.cpp, Qpc.cpp, cnr/FixedVector.h, Math.h",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(2) Shim trap: PresentData includes CommonUtilities with relative quoted paths (for example \"../IntelPresentMon/CommonUtilities/log/Log.h\"). MSVC resolves quoted includes in the including file's own directory before any /I path, so shim headers on an /I path would NOT override them. A working shim has to stage PresentData and the replacement headers into one tree with the same relative layout.",
+     "source": "PresentData/Debug.hpp:5, TraceLogging.h:2-4, PresentMonTraceSession.hpp:4-5; https://learn.microsoft.com/cpp/preprocessor/hash-include-directive-c-cpp",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(2) Our pinned Windows SDK 10.0.28000 defines every ETW constant PresentData uses: EVENT_FILTER_TYPE_EVENT_ID, MAX_EVENT_FILTER_EVENT_ID_COUNT (64), ENABLE_TRACE_PARAMETERS_VERSION_2, EVENT_ENABLE_PROPERTY_IGNORE_KEYWORD_0, PROCESS_TRACE_MODE_RAW_TIMESTAMP and EVENT_TRACE_REAL_TIME_MODE. The only C++20+ library feature found in PresentData is std::format, which C++23 provides.",
+     "source": "third_party/winsdk/c/Include/10.0.28000.0/shared/evntprov.h:111,128; shared/evntrace.h:567,1988; um/evntcons.h:208,222; PresentData/PresentMonTraceSession.cpp:33,821",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(2) Per-frame metrics (MsCPUBusy, MsGPUBusy, DisplayLatency and the rest) are computed in a separate 12-TU library, CommonUtilities/mc (pmon_metrics, about 2.4k lines). It depends only on PresentData, qpc.h, Math.h and cnr/FixedVector.h; only FrameMetricsMemberMap.h, which is not needed, pulls in PresentMonAPI.h. The console drives it with FrameData::CopyFrameData(presentEvent) followed by UnifiedSwapChain::ProcessPresent(QpcConverter, FrameData), which returns rows of FrameMetrics.",
+     "source": "IntelPresentMon/CommonUtilities/Metrics.cmake:1-30; mc/MetricsCalculator.h:29-51; mc/UnifiedSwapChain.h:16-46; PresentMon/OutputThread.cpp:427,495-535",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(3) Minimal capture API for one target PID: construct PMTraceConsumer(ringSize; default 2048). Set mTrackDisplay/mTrackGPU (plus mTrackFrameType and mTrackAppTiming for FG and instrumentation), mFilteredProcessIds=true and AddTrackedProcessForFiltering(pid), which is guarded by a shared_mutex and so can be called later. Set mDeferralTimeLimit (the console uses 2 s of QPC). Then PMTraceSession s; s.mPMConsumer=&c; s.Start(nullptr /*realtime*/, sessionName), with ERROR_ALREADY_EXISTS handled via StopNamedTraceSession. Run ProcessTrace(&s.mTraceHandle,1,0,0) on its own thread. Poll c.DequeuePresentEvents(vector<shared_ptr<PresentEvent>>) about every 100 ms (the console sleeps 100 ms). Finish with s.Stop().",
+     "source": "PresentData/PresentMonTraceConsumer.hpp:328-394,426-427; PresentData/PresentMonTraceSession.hpp:57-62,76; PresentMon/MainThread.cpp:303-387; PresentMon/ConsumerThread.cpp:8-44; PresentMon/OutputThread.cpp:588,633",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(3) PresentEvent provides QPC-domain fields per frame: PresentStartTime, TimeInPresent, GPUStartTime, ReadyTime, GPUDuration, GPUVideoDuration, InputTime/MouseClickTime, AppPropagated* (XeSS-FG), App*/Pcl* instrumented times, SwapChainAddress, SyncInterval, PresentFlags, Displayed (a vector of FrameType and screen-QPC pairs), FrameId/AppFrameId, Runtime, PresentMode, FinalState (Presented or Discarded), SupportsTearing, IsLost and PSO-compile InterPresentStats. The PresentMode enum is Hardware_Legacy_Flip=1, Hardware_Legacy_Copy_To_Front_Buffer=2, Hardware_Independent_Flip=3, Composed_Flip=4, Composed_Copy_GPU_GDI=5, Composed_Copy_CPU_GDI=6, Hardware_Composed_Independent_Flip=8. Hardware Direct Flip is not separately detectable.",
+     "source": "PresentData/PresentMonTraceConsumer.hpp:36-97,175-326; PresentData/PresentEventEnums.hpp:6-44",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(3) Metric semantics in the 2.x/3.x calculator: CPUStart is the previous app present's PresentStartTime+TimeInPresent. MsCPUBusy = CPUStart to PresentStartTime. MsCPUWait = TimeInPresent. MsGPUBusy = GPUDuration. MsGPULatency = CPUStart to GPUStartTime. DisplayLatency = CPUStart to screen time (displayed frames only). The upstream gold CSV header lists MsBetweenPresents, MsBetweenDisplayChange, MsBetweenAppStart, MsCPUBusy, MsGPUBusy, FrameType, PresentMode and others.",
+     "source": "IntelPresentMon/CommonUtilities/mc/MetricsCalculatorCpuGpu.cpp:14-100; mc/MetricsCalculator.cpp:299-326; mc/MetricsCalculatorDisplay.cpp:64-74; Tests/Gold/test_case_0.csv:1; README-ConsoleApplication.md:93-128",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(3) The ETW providers PresentData enables, in order: Microsoft-Windows-Kernel-Process, Microsoft-Windows-DxgKrnl (PresentHistory, plus Flip/MMIOFlip/VSyncDPC/QueuePacket for display, Context/Device/HwQueue/DmaPacket for GPU, followed by a CAPTURE_STATE rundown), DxgKrnl-Win7, Win32k (TokenCompositionSurfaceObject/TokenStateChanged, and input events), Dwm-Core and Dwm-Core-Win7, DXGI (Present_Start/Stop and MPO variants), D3D9, optionally Direct3D12 (PSO create), Intel-PresentMon (GUID ECAA4712-4644-442F-B94C-A32F6CF8A499) and Nvidia-DisplayDriver. On Windows 8.1 and later each provider gets an EVENT_FILTER_TYPE_EVENT_ID filter, and DxgKrnl's Performance keyword is stripped.",
+     "source": "PresentData/PresentMonTraceSession.cpp:55-107,110-261,292-329,858-1068; PresentData/ETW/Intel_PresentMon.h:10-17",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(3) An ETL file can be analysed offline with PMTraceSession::Start(etlPath, name), and the console notes that no elevated privilege is needed for that. Six real gold ETLs (test_case_0..5, about 48 MB) and their expected CSVs (default, v1 and v2 metric sets) are on disk. These allow deterministic, privilege-free correctness tests of a vendored PresentData plus metrics build.",
+     "source": "PresentData/PresentMonTraceSession.cpp:545-595; PresentMon/MainThread.cpp:257-258; Tests/Gold/ (ls; ETL header bytes are binary, not LFS pointers); Tests/GoldEtlCsvTests.cpp:98-106",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(4) Frame generation: the Intel-PresentMon provider defines a FrameType enum (Unspecified 0, Original 1, Repeated 2, Intel_XEFG 50, AMD_AFMF 100, AMD_FSR_FG 101). It is reported in two ways. PresentFrameType_Info events (emitted before each Present on the presenting thread) make a runtime-generated frame its own PresentEvent, with Displayed[0].first = Intel_XEFG. FlipFrameType_Info events (proprietary or driver flip paths) append a generated display entry to the application's present. Without --track_frame_type (mTrackFrameType) these events are not enabled.",
+     "source": "PresentData/ETW/Intel_PresentMon.h:43-59,115-138; PresentData/PresentMonTraceConsumer.cpp:34-47,70-84; Provider/PresentMonProvider.h:44-66; README-ConsoleApplication.md:56",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(4) How FG frames are metered: a frame counts as an app frame only if its displayed type is Application or NotSet. For generated frames, MsCPUBusy and MsCPUWait are NaN ('NA') and GPU metrics are 0. The generated frame's CPU/GPU timings are moved to the next application present through the AppPropagated* fields, so app-frame CPU/GPU costs stay correct while display metrics include the generated frames.",
+     "source": "IntelPresentMon/CommonUtilities/mc/MetricsCalculator.cpp:104-113,150-153; mc/MetricsCalculatorCpuGpu.cpp:14-35,84-98; PresentData/PresentMonTraceConsumer.cpp:2420-2480; mc/MetricsTypes.h:59-65",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(4) PresentMon's own XeSS-FG test workload, PresentBench2, emits only FrameType_Original through the provider. It relies on the XeFG proxy swap chain and driver for everything else ('the XeFG present component emits XeLL markers'). On Intel GPUs, XeSS-FG pacing is done by the graphics driver. Whether driver 32.0.101.8860 with XeSS-FG 3.0.2 emits Intel-PresentMon PresentFrameType or FlipFrameType events for generated frames on this machine is UNVERIFIED.",
+     "source": "Tools/PresentBench2/markers/ProviderSink.cpp:57-61; Tools/PresentBench2/README.md:73; third_party/xess/doc/xess_fg_developer_guide_english.md:149-153",
+     "confidence": "unverified"
+    },
+    {
+     "claim": "(4) Small upstream inconsistency: Provider/PresentMonProvider.h defines PresentMonProvider_FrameType_NVIDIA_DLSS = 150, but PresentData's Intel_PresentMon::FrameType has no value 150. ConvertPMPFrameTypeToFrameType hits DebugAssert(false) and returns Unspecified for it. This does not matter on Intel hardware but should be noted.",
+     "source": "Provider/PresentMonProvider.h:75; PresentData/ETW/Intel_PresentMon.h:52-59; PresentData/PresentMonTraceConsumer.cpp:34-47",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The Intel-PresentMon provider (Provider/PresentMonProvider.{h,cpp}, MIT, about 570 lines) loads only advapi32 EventRegister/EventWrite dynamically and needs no manifest installation. An app can emit Application_Sleep/Simulation/RenderSubmit/Present start and end markers, InputSample and PresentFrameType. Our stand-in renderer can therefore put its own ground-truth markers into the same ETW stream that vi_capture consumes.",
+     "source": "Provider/README.md:1-25; Provider/PresentMonProvider.cpp:8-16,91-93,215-227; Provider/PresentMonProvider.h:12-66,106-140",
+     "confidence": "verified"
+    },
+    {
+     "claim": "PresentMonAPI2 (the service API: pmOpenSession, pmStartTrackingProcess, pmRegisterFrameQuery, pmConsumeFrames, pmRegisterDynamicQuery, pmStartEtlLogging and others) needs the MSI-installed Windows service 'PresentMonSharedService' (Start=auto) and the PresentMonAPI2.dll that ships with it; Intel does not guarantee binary compatibility for a client-shipped DLL. Measured: that service is not installed here (sc query returned 1060). Installing it would change the system, which the project rules forbid.",
+     "source": "IntelPresentMon/PresentMonAPI2/PresentMonAPI.h:421-471; README-Service.md:13-17; IntelPresentMon/PMInstallerLib/Library.wxs:23-30; sc.exe query PresentMonSharedService (this session)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "GPU-busy accuracy caveat: with Hardware-Accelerated GPU Scheduling enabled, GPU execution metrics can come out later or larger than reality, for example about +0.5 ms on GPU-active in GPU-bound scenarios. Whether HAGS is enabled on this 258V is UNVERIFIED.",
+     "source": "README.md:75-82",
+     "confidence": "verified"
+    },
+    {
+     "claim": "ETW resource limits: at most 8 sessions can enable the same manifest-based provider. A classic provider can be enabled by only one session, and the last one to enable it wins. About 64 loggers can run system-wide (configurable through EtwMaxLoggers). Providers stay enabled if the controlling app exits without stopping its session.",
+     "source": "https://learn.microsoft.com/windows/win32/etw/configuring-and-starting-an-event-tracing-session ; https://learn.microsoft.com/windows/win32/api/evntrace/nf-evntrace-starttracew#return-value",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The console runs its ETW consumer thread at THREAD_PRIORITY_TIME_CRITICAL with no CPU-set placement. On this hybrid SoC that could preempt game threads on the P-cores and take power from the shared CPU+GPU budget. PresentData exposes QueryEtwStatus (EventsLost, BuffersLost, buffer fill %) and GetNumOverflowedPresents, so a run can be marked invalid when events are lost.",
+     "source": "PresentMon/ConsumerThread.cpp:10-11; PresentData/PresentMonTraceSession.hpp:10-17,71; PresentData/PresentMonTraceSession.cpp:745-782",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(5) DXGI in-process alternative: IDXGISwapChain::GetFrameStatistics works only for flip-model or full-screen swap chains. DXGI_FRAME_STATISTICS returns PresentCount, PresentRefreshCount, SyncRefreshCount and SyncQPCTime; SyncGPUTime is reserved and always 0. In windowed mode the counts start when the swap chain is created. Statistics are unreliable with multiple monitors, and with Hardware Flip Queue a DwmFlush may be needed before they update.",
+     "source": "https://learn.microsoft.com/windows/win32/api/dxgi/nf-dxgi-idxgiswapchain-getframestatistics ; https://learn.microsoft.com/windows/win32/api/dxgi/ns-dxgi-dxgi_frame_statistics",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(5) Under XeSS-FG, GetFrameStatistics and GetLastPresentCount are forwarded to the native swap chain and include generated frames. LastPresentCount can advance by 2 to 4 per application Present. The per-present ground truth is xefgSwapChainGetLastPresentStatus().framesPresented. XeSS-FG also exposes its own ETW provider, GUID 87F2230C-53B5-43B5-8EE0-106D7A6A62DD.",
+     "source": "third_party/xess/doc/xess_fg_developer_guide_english.md:1032-1050,1160-1179,1232-1240",
+     "confidence": "verified"
+    },
+    {
+     "claim": "(5) The tree already has the in-process building blocks. src/gpu_ext/frame_pacing.cpp uses a flip-discard swap chain with a frame-latency waitable and records GetFrameStatistics and GetLastPresentCount (reporting DXGI_ERROR_FRAME_STATISTICS_DISJOINT failures). src/gpu_ext/frame_stats.h defines nearest-rank percentiles and 1%/0.1% lows (mean of the slowest 1% or 0.1%) plus p99/p99.9 FPS. The Agility d3d12.h provides ID3D12CommandQueue::GetTimestampFrequency and GetClockCalibration for mapping GPU timestamps to QPC. No config/hardware_profile.json exists yet, so there is no measured evidence that GetFrameStatistics succeeds on this panel.",
+     "source": "src/gpu_ext/frame_pacing.cpp:262-300; src/gpu_ext/include/vi/gpu_ext/frame_stats.h:1-36; third_party/agility_sdk/build/native/include/d3d12.h:9390-9393; config/ listing",
+     "confidence": "verified"
+    }
+   ],
+   "recommendation": "Build vi_capture from a vendored PresentData plus the PresentMon metrics library. Run it without elevation (Performance Log Users), never inject into the game, and test correctness offline against PresentMon's gold ETLs. Do not use PresentMonAPI2: it needs an installed service. Do not add_subdirectory() the PresentMon root: it needs vcpkg, the static CRT and its own toolchain setup.\n\n1. Vendoring\n- Run security/audit_repo.py on GameTechDev__PresentMon, then promote it.\n- Pin commit 02aa0982, or re-clone the v2.6.1 tag if the owner wants a released baseline.\n- Add cmake/ViPresentData.cmake. At configure time it copies the following into ${CMAKE_BINARY_DIR}/pm_subset/ with the same relative layout, and checks the copies against a SHA-256 manifest (config/pm_subset.lock.json):\n  - PresentData/*.{cpp,hpp,h} and PresentData/ETW/*\n  - IntelPresentMon/CommonUtilities/mc/* (minus FrameMetricsMemberMap.h)\n  - verbatim small headers: Hash.{h,cpp}, Meta.h, SampleStatistics.h, Qpc.{h,cpp}, Math.h, cnr/FixedVector.h, win/WinAPI.h\n  - LICENSE.txt\n- In the same copy step, overlay shims from src/capture/pm_shim/IntelPresentMon/CommonUtilities/:\n  - log/Log.h: pmlog_* macros as a fluent no-op, or forwarding to vi::log, with templated watch/note/hr and no cereal\n  - Exception.h: a minimal Except<T> and ReportException without the PresentMonAPI.h include\n  - str/String.h: ToNarrow\n  - PrecisionWaiter.h/.cpp: trivial; it is only used for ETL pacing\n- The overlay must happen inside the staged tree because PresentData uses relative quoted includes, which an /I path cannot override.\n- Create STATIC targets vi_pm_presentdata (8 TUs) and vi_pm_metrics (12 TUs):\n  - Do not link vi_build_flags, to avoid redefining _WIN32_WINNT. Use private defines _WIN32_WINNT=0x0601, NTDDI_VERSION=0x06010000, WIN32_LEAN_AND_MEAN, UNICODE, _UNICODE.\n  - Use /W4 /permissive- /EHsc, the dynamic CRT, and C++23.\n  - Expose the include directories as SYSTEM and link advapi32 and tdh.\n- Guard the whole thing behind -DVI_BUILD_CAPTURE=ON.\n\n2. Library layout\nsrc/capture with public header vi/capture/capture.h:\n- `enum class CapturePrivilege { Elevated, PerfLogUsers, None }` and `probe_capture_privilege()`. It uses CheckTokenMembership against S-1-5-32-559 and TokenElevation, and reports exactly what the owner must do.\n- `struct CaptureConfig`:\n  - target_pid, session_name: default L\"VI-Capture-<ownpid>\"\n  - etl_in: if set, run offline replay\n  - track_display=true, track_gpu=true, track_frame_type=true, track_app_timing=true, track_pso=true\n  - ring_size=4096, deferral_s=2\n- `struct FrameRecord`: a flattened pmon::util::metrics::FrameMetrics plus QPC stamps, frame_type, present_mode, swapchain and is_dropped.\n- `class EtwPresentCapture` with start(), add_target_pid(), poll(std::vector<FrameRecord>&), stop(), and health() (QueryEtwStatus plus overflowed presents).\n\n3. Threading\n- Thread 1: ProcessTrace.\n- Thread 2: every 50 to 100 ms, call DequeuePresentEvents, then FrameData::CopyFrameData, then a UnifiedSwapChain::ProcessPresent instance per (pid, swapchain).\n- Pin both threads to the LP-E CPU set (logical 4-7) through the existing vi_runtime thread_policy, at normal priority, not TIME_CRITICAL and not EcoQoS.\n- Reasoning: LP-E has no L3, so capture work does not evict the game's 12 MB P-core L3, and it stays off the P-cores that the shared 17-37 W budget favours. EcoQoS risks buffer loss.\n- Treat any EventsLost, BuffersLost or overflowed present as an invalid run.\n\n4. Target handling and session hygiene\n- vi_tune launches the target with CreateProcess and filters by its PID.\n- For games started through a launcher, discover the child by exe name (Toolhelp32 polling) and call AddTrackedProcessForFiltering at runtime.\n- Detect exit through our own process handle, because Kernel-Process events are unavailable without admin.\n- Before start, sweep and stop stale VI-Capture-* sessions (QueryAllTracesW, then StopNamedTraceSession).\n- Stop the session from the console-control and atexit handlers.\n\n5. Scoring\n- Move compute_frame_time_stats from vi_gpu_ext into vi_core, or re-export it from vi_capture.\n- Score per run:\n  - app cadence: MsBetweenAppStart over app frames; drives 1% low, 0.1% low and p99\n  - display cadence: MsBetweenDisplayChange over displayed frames, which includes FG frames\n  - dropped-frame percentage\n  - DisplayLatency p50 and p99\n  - MsCPUBusy and MsGPUBusy medians, to classify a run as CPU- or GPU-bound\n  - PSO-compile count\n- Require frame-type tracking, and flag any run where FG is active but no Intel_XEFG frames were seen.\n\n6. Stand-in renderer (Track B3) as ground truth\n- Compile Provider/PresentMonProvider.{h,cpp} into the stand-in. Emit Application_* markers and PresentFrameType(Original) for every app frame.\n- Also log in-process truth:\n  - QPC at simulation start, render-submit and Present\n  - D3D12 timestamp queries mapped to QPC with GetClockCalibration\n  - DXGI GetFrameStatistics in flip model\n  - XeSS-FG xefgSwapChainGetLastPresentStatus().framesPresented\n- This lets the ETW capture be cross-checked against in-process data, and lets us observe empirically whether the Intel driver reports XeSS-FG frames.\n\n7. Tests (correctness only)\n- tests/unit/capture: replay Tests/Gold/test_case_0..5.etl through vi_capture in offline mode, which needs no privilege. Assert row-for-row equality with the gold CSV columns (MsBetweenPresents, MsCPUBusy, MsGPUBusy, MsBetweenDisplayChange, PresentMode, FrameType, and so on) within 1e-4 ms.\n- Unit-test the privilege probe and the shims.\n- Real-time capture is an opt-in hw_probe benchmark, not a ctest.\n\n8. Owner action\nChoose one, documented in RUNBOOK:\n- Least privilege: add the account to Performance Log Users once (compmgmt.msc or net localgroup, as admin), then sign out and back in. Microsoft's security caveat applies.\n- Or run vi_tune elevated.\nvi_capture never self-elevates.",
+   "risks": [
+    "Privilege: the current token is not in Performance Log Users and is a UAC-filtered admin, so real-time capture fails until the owner acts. Adding the account to Performance Log Users is a system configuration change that the owner has to decide; Microsoft notes it exposes sensitive tracing data.",
+    "PresentData's C++ structs are internal, not a stable API. The quarantined HEAD (2.7.0-dev, 02aa0982) is unreleased and changes often (for example FrameType deferral and the 2026 MetricsCalculator rewrite). Pin by hash and re-run the gold tests after every bump.",
+    "Shim correctness: PresentData's relative quoted includes defeat /I-path overrides. If the staging step is skipped, the build silently uses upstream log/Log.h and fails on missing cereal; if a stale copy is staged, the build uses unverified sources. The manifest hash check is required.",
+    "If frame-type tracking is off, or the Intel driver/XeSS-FG does not emit Intel-PresentMon frame-type events (UNVERIFIED on driver 32.0.101.8860), generated frames are counted as app frames. That inflates FPS, corrupts the 1% and 0.1% lows, and makes FG settings look better than they are.",
+    "With Hardware-Accelerated GPU Scheduling, GPU-busy and GPU-latency can be overstated (around 0.5 ms in upstream's example), so sweeps that compare close GPU-bound configurations need repeated runs and should be compared on app cadence, not on GPUBusy alone.",
+    "Measurement perturbation: an ETW consumer with DxgKrnl DMA-packet tracking costs CPU time and power from the shared 17-37 W budget. Overhead on this laptop is unmeasured and should be A/B tested on the stand-in with capture on and off, using in-process truth.",
+    "Session leaks: a crash leaves the real-time session and providers enabled (Microsoft docs). Name collisions return ERROR_ALREADY_EXISTS, and about 64 loggers / 8 sessions per manifest provider can run at once. Concurrent tools such as Intel Graphics Software overlays or Game Bar could compete; whether the Win7 DxgKrnl/Dwm providers PresentData enables are classic providers, where the last session to enable wins, is UNVERIFIED.",
+    "Launcher-started games: without admin there are no Kernel-Process start/stop events, so the PID must be found by polling. Whether OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION) succeeds against anti-cheat-protected game processes is UNVERIFIED, as is whether any anti-cheat reacts to an external ETW consumer (it is non-injecting, but there is no evidence either way).",
+    "DXGI GetFrameStatistics is unreliable with multiple monitors, may lag under Hardware Flip Queue, counts XeSS-FG generated frames, and has never been measured on this panel (no hardware_profile.json yet). Use it only as a cross-check, never as the primary scoring source.",
+    "The gold ETLs are recorded on other hardware and test consumer logic, not 258V behaviour. Matching gold CSVs proves the vendoring is correct, not that capture on Lunar Lake is accurate.",
+    "Upstream inconsistency: frame type 150 (NVIDIA_DLSS) is unmapped in PresentData and hits DebugAssert(false); irrelevant on Intel but present in Debug builds."
+   ],
+   "open_questions": [
+    "Will the owner add the account to Performance Log Users (least privilege) or run vi_tune elevated? Either one is needed before any real-time capture.",
+    "Does driver 32.0.101.8860 with XeSS-FG 3.0.2 emit Intel-PresentMon PresentFrameType or FlipFrameType events (Intel_XEFG = 50) for generated frames on the Arc 140V? This needs an empirical capture of the stand-in with FG on.",
+    "Is Hardware-Accelerated GPU Scheduling enabled on this machine, and is Hardware Flip Queue active for the 1920x1200@60 internal panel? These affect GPUBusy accuracy and GetFrameStatistics latency.",
+    "Pin vendoring to the unreleased HEAD (2.7.0-dev, 02aa0982) or re-clone the v2.6.1 release tag? The quarantine is a shallow HEAD clone.",
+    "What does capture cost on the 258V (CPU time on LP-E cores, package power, and effect on the stand-in's frame-time distribution)? It must be measured before sweep results are trusted.",
+    "Can the gold ETL tests use upstream's exact column parameters (derived from the gold CSV header in GoldEtlCsvTests.cpp) with vi_capture's UnifiedSwapChain path, or does the console's V1/V2 branching (OutputThread.cpp:495-535) also need replicating?",
+    "For the GTA V Enhanced rehearsal: does its launcher or anti-cheat tolerate a concurrent external ETW consumer and Toolhelp32 polling? Unknown; check against the publisher's documentation before running."
+   ]
+  },
+  {
+   "topic": "Controlling another process from outside on Windows 11 for game tuning without touching anti-cheat: vi_procctl design (CPU sets, priority, QoS/power throttling, memory priority, Game Mode, GPU scheduling priority, power mode, launch strategy, how BattlEye and EAC treat handles)",
+   "findings": [
+    {
+     "claim": "SetProcessDefaultCpuSets(HANDLE Process, const ULONG* CpuSetIds, ULONG CpuSetIdCount) only needs a handle with PROCESS_SET_LIMITED_INFORMATION (0x2000). Passing NULL clears the assignment. Microsoft says it 'cannot fail when passed valid parameters'. Threads with no explicit thread-selected CPU sets inherit the process default.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setprocessdefaultcpusets ; declaration third_party/winsdk/c/Include/10.0.28000.0/um/processthreadsapi.h:1296 ; PROCESS_SET_LIMITED_INFORMATION=0x2000 at um/winnt.h:13887",
+     "confidence": "verified"
+    },
+    {
+     "claim": "GetProcessDefaultCpuSets and GetSystemCpuSetInformation(..., Process, 0) each need only PROCESS_QUERY_LIMITED_INFORMATION on the target. GetSystemCpuSetInformation fills SYSTEM_CPU_SET_INFORMATION.Allocated and AllocatedToTargetProcess, which show whether cores are reserved, for example by Game Mode's core reservation.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocessdefaultcpusets ; https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemcpusetinformation ; https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-system_cpu_set_information",
+     "confidence": "verified"
+    },
+    {
+     "claim": "CPU sets are soft affinity. If a process asks for CPU sets that are allocated exclusively to another process, the request is ignored. A restrictive affinity mask always wins over conflicting CPU set assignments. The process default applies to every thread that has no thread-selected CPU sets.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/procthread/cpu-sets",
+     "confidence": "verified"
+    },
+    {
+     "claim": "SetPriorityClass, SetProcessAffinityMask and SetProcessInformation (ProcessPowerThrottling, ProcessMemoryPriority) all need PROCESS_SET_INFORMATION (0x0200). GetProcessInformation, used to read QoS or memory priority back, needs only PROCESS_QUERY_LIMITED_INFORMATION. GetPriorityClass also needs only QUERY_LIMITED.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setpriorityclass ; https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setprocessinformation ; https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocessinformation ; https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setprocessaffinitymask ; https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights",
+     "confidence": "verified"
+    },
+    {
+     "claim": "A kernel ObRegisterCallbacks pre-operation callback may strip only listed process rights from new handles: PROCESS_CREATE_PROCESS, CREATE_THREAD, DUP_HANDLE, SET_QUOTA, SET_INFORMATION, SUSPEND_RESUME, TERMINATE, VM_OPERATION and VM_WRITE. PROCESS_SET_LIMITED_INFORMATION and PROCESS_QUERY_LIMITED_INFORMATION are not on that list. For thread handles, THREAD_SET_INFORMATION and THREAD_SET_LIMITED_INFORMATION can be stripped. On paper, then, an anti-cheat driver can block SetPriorityClass, SetProcessInformation and SetThreadSelectedCpuSets from outside but not SetProcessDefaultCpuSets. Whether BattlEye or EAC actually behave this way has not been tested.",
+     "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/ns-wdm-_ob_pre_create_handle_information ; https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-obregistercallbacks",
+     "confidence": "likely"
+    },
+    {
+     "claim": "REALTIME_PRIORITY_CLASS needs SeIncreaseBasePriorityPrivilege. Without it, the highest settable class is HIGH. Microsoft warns that HIGH can take nearly all CPU time and that REALTIME interrupts the system threads that handle mouse, keyboard and disk flushing. Priority class is not inherited by child processes. Processor affinity and job membership are inherited.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setpriority-method-in-class-win32-process ; https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities ; https://learn.microsoft.com/en-us/windows/win32/procthread/inheritance",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Microsoft's Inheritance page does not list process-default CPU sets among the attributes a child inherits; it lists only the affinity mask and the job. So launching a game from a launcher that carries CPU sets cannot be relied on to give the game those CPU sets.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/procthread/inheritance",
+     "confidence": "unverified"
+    },
+    {
+     "claim": "ProcessPowerThrottling uses PROCESS_POWER_THROTTLING_STATE {Version=PROCESS_POWER_THROTTLING_CURRENT_VERSION(1), ControlMask, StateMask}. The flags are EXECUTION_SPEED=0x1 and IGNORE_TIMER_RESOLUTION=0x4. HighQoS means ControlMask=EXECUTION_SPEED with StateMask=0, EcoQoS means both masks set, and system-managed means both zero. Setting IGNORE_TIMER_RESOLUTION in ControlMask with StateMask=0 forces the process's timer-resolution requests to be honored. Without that, Windows 11 may ignore them when the window is occluded, minimized, or inaudible.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setprocessinformation ; third_party/winsdk/c/Include/10.0.28000.0/um/processthreadsapi.h:1154-1167,1219-1231 ; https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Automatic QoS for windowed apps: High when in focus, Medium when visible but unfocused, Low when minimized or fully occluded. Since Germanium 2025.05, the foreground app also drops to Medium after user inactivity, on battery only. Microsoft says to turn this off for automated battery benchmarks with HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling\\DisableUserPresenceQos=1. An automated sweep that steals focus therefore changes the game's QoS unless HighQoS is pinned.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/procthread/quality-of-service",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Task Manager's Efficiency mode is the same mechanism applied to a foreign process from outside: it lowers the process's base priority and sets EcoQoS. It is greyed out for core Windows processes.",
+     "source": "https://devblogs.microsoft.com/performance-diagnostics/reduce-process-interference-with-task-manager-efficiency-mode/",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Memory priority runs from MEMORY_PRIORITY_LOWEST=0 to MEMORY_PRIORITY_NORMAL=5, and NORMAL is the default for every process. A game cannot be raised above its default, so the only useful lever is lowering background processes so their pages are trimmed first. With 32 GB of RAM this lever is probably worth little.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-memory_priority_information ; third_party/winsdk/c/Include/10.0.28000.0/um/winnt.h:14054-14059",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Power mode, formerly called 'overlay' schemes, has documented Windows 11 APIs in powrprof.h/powrprof.lib: PowerGetUserConfiguredACPowerMode, PowerGetUserConfiguredDCPowerMode, PowerSetUserConfiguredACPowerMode and PowerSetUserConfiguredDCPowerMode. The only valid GUIDs are GUID_POWER_MODE_BEST_EFFICIENCY {961cc777-2547-4f9d-8174-7d86181b8a7a}, GUID_POWER_MODE_NONE (Balanced, all zeros) and GUID_POWER_MODE_BEST_PERFORMANCE {ded574b5-45a0-4f42-8737-46345c09c238}. The user-configured mode is only a vote, and other system signals can override it.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powersetuserconfiguredacpowermode ; third_party/winsdk/c/Include/10.0.28000.0/um/powrprof.h:441-462 (NTDDI_WIN11_GA) ; GUIDs um/winnt.h:17828-17862 ; exports present in third_party/winsdk_x64/c/um/x64/powrprof.lib",
+     "confidence": "verified"
+    },
+    {
+     "claim": "PowerGetEffectiveOverlayScheme, PowerSetActiveOverlayScheme, PowerGetActualOverlayScheme and PowerGetOverlaySchemes are undocumented. They appear in neither the Windows SDK 10.0.28000 headers nor powrprof.lib, although the name strings are present in this machine's C:\\Windows\\System32\\powrprof.dll on build 26340. Use the documented PowerSetUserConfigured*PowerMode functions instead.",
+     "source": "grep of third_party/winsdk/c/Include/10.0.28000.0 (no match) and of powrprof.lib (only PowerGet/SetUserConfigured{AC,DC}PowerMode + effective-mode functions) ; grep -a of C:/Windows/System32/powrprof.dll (1 match each)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "PowerRegisterForEffectivePowerModeNotifications(EFFECTIVE_POWER_MODE_V2, cb, ctx, &h) calls back once immediately with the current mode. V2 reports the power slider, battery saver, EffectivePowerModeGameMode and MixedReality. The repo already uses this in src/runtime/probe.cpp:124.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/api/powersetting/nf-powersetting-powerregisterforeffectivepowermodenotifications ; https://learn.microsoft.com/en-us/windows/win32/api/powersetting/ne-powersetting-effective_power_mode ; um/powersetting.h:141-176 ; src/runtime/probe.cpp:124",
+     "confidence": "verified"
+    },
+    {
+     "claim": "powercfg can read and write PPM (SUB_PROCESSOR) and SUB_GRAPHICS settings inside overlay schemes (/q, /setacvalueindex <overlay_alias>, /qp, /setacprofileindex). Microsoft documents no powercfg command that switches the active power mode, and the Microsoft Learn page has no '/powerthrottling' option. Power throttling can be turned off machine-wide only through the PowerThrottlingOff policy under HKLM\\System\\CurrentControlSet\\Control\\Power\\PowerThrottling.",
+     "source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options ; https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-power#powerthrottlingturnoff",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Game Mode cannot be forced on for another process. It 'works by default for most Windows games' and gives the foreground, focused game exclusive or priority access, including core reservation and higher GPU priority. Its APIs (HasExpandedResources, GetExpandedResourceExclusiveCpuCount, ReleaseExclusiveCpuSets) run in-process only and are deprecated since 1809. Microsoft Support adds that during play Game Mode blocks Windows Update driver installs and restart notifications. From outside, Game Mode is visible only as EffectivePowerModeGameMode and the AllocatedToTargetProcess flags.",
+     "source": "https://learn.microsoft.com/en-us/previous-versions/windows/desktop/gamemode/game-mode-portal ; https://learn.microsoft.com/en-us/windows/win32/api/expandedresources/nf-expandedresources-hasexpandedresources ; https://support.microsoft.com/en-us/help/4028293/windows-using-game-mode-on-your-pc",
+     "confidence": "verified"
+    },
+    {
+     "claim": "D3DKMTSetProcessSchedulingPriorityClass(HANDLE, D3DKMT_SCHEDULINGPRIORITYCLASS) and the matching Get function are documented only in the WDK display DDI. They are exported by gdi32.dll and declared in shared/d3dkmthk.h:6314-6315, with the enum IDLE..REALTIME at shared/d3dkmthk.h:4854-4862. Microsoft documents neither the required handle access right nor any privilege requirement. Third-party reports conflict on whether REALTIME needs admin, and some report problems under HAGS.",
+     "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/nf-d3dkmthk-d3dkmtsetprocessschedulingpriorityclass ; third_party/winsdk/c/Include/10.0.28000.0/shared/d3dkmthk.h:4854-4862,6314-6315 ; string present in C:/Windows/System32/gdi32.dll ; third-party PRs found via web search (low credibility)",
+     "confidence": "unverified"
+    },
+    {
+     "claim": "In-process GPU priority (IDXGIDevice::SetGPUThreadPriority, -7..7 relative or absolute 0-31) only affects the caller's own device. It can be used by the in-tree stand-in but cannot be applied to a foreign game.",
+     "source": "https://learn.microsoft.com/windows/win32/api/dxgi/nf-dxgi-idxgidevice-setgputhreadpriority",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Job objects offer only hard affinity (JOB_OBJECT_LIMIT_AFFINITY, JobObjectGroupInformationEx) and a priority-class limit. Processes in the job cannot set their own affinity. JOB_OBJECT_LIMIT_PRIORITY_CLASS requires SE_INC_BASE_PRIORITY_NAME. Calls that try to raise priority or working set past the job limit succeed but are silently ignored. Job membership is inherited by children. There is no documented CPU-set limit for jobs; SDK 10.0.28000 adds an undocumented JobObjectCpuPartition class. PROC_THREAD_ATTRIBUTE_JOB_LIST (Windows 10+) creates a process directly inside a job.",
+     "source": "https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information ; https://learn.microsoft.com/windows/win32/procthread/job-objects ; https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute ; um/winnt.h:14991-15049 (JobObjectCpuPartition at 15047) ; um/winbase.h:4012",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The handle CreateProcess returns has PROCESS_ALL_ACCESS. Opening full access to another process requires SeDebugPrivilege. A handle with PROCESS_DUP_HANDLE can be escalated to maximum access.",
+     "source": "https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Epic's official EAC rule for external crash dumpers: do not open a process or thread handle to the game with memory access rights until a crash condition is detected. Tools that open a full-access handle to the game every time it starts will make the game hang and then terminate. EAC requires games to be started through its Anti-Cheat Bootstrapper so protection loads as the game process is created. That means a third-party tool is never the game's direct parent.",
+     "source": "https://dev.epicgames.com/docs/epic-online-services/trust-and-safety/anti-cheat-interfaces/using-anti-cheat (sections 'External Crash Dumpers', 'Launch Configuration')",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Epic's EAC documentation also says that a 'Game Security Violation' can be triggered by software bundling drivers with well-known security vulnerabilities, giving RGB/hardware-control utilities as the example. Any kernel-driver-based telemetry path, such as WinRing0-style MSR/RAPL readers, is therefore off limits for vi_tune.",
+     "source": "https://dev.epicgames.com/docs/epic-online-services/trust-and-safety/anti-cheat-interfaces/using-anti-cheat (section 'Game Security Violation')",
+     "confidence": "verified"
+    },
+    {
+     "claim": "BattlEye's official FAQ says it generally bans only for actual cheats or hacks. It may kick, but not ban, for a specific program. It blocks software that uses kernel drivers with known security issues. It warns against d3d9.dll, dxgi.dll or dsound.dll in the game directory, which are injection vectors. The FAQ says nothing about priority, affinity or process handles.",
+     "source": "https://www.battleye.com/support/faq/",
+     "confidence": "verified"
+    },
+    {
+     "claim": "GTA V PC Title Update 1.69 (2024-09-17) integrated BattlEye for GTA Online, added a Rockstar Games Launcher option to disable it for Story Mode, and added the -nobattleye launch argument for third-party launchers and Story Mode. Rockstar's BattlEye troubleshooting article (updated 2026-02-24) says to launch through the platform (Rockstar Games Launcher, Steam or Epic), not from a desktop shortcut, .bat file or Command Prompt, and to leave launch arguments blank for GTA Online.",
+     "source": "https://support.rockstargames.com/articles/eUgRHVRSN2V9gimBT32YX/gtav-title-update-1-69-notes-ps5-ps4-xbox-series-x-s-xbox-one-pc ; https://support.rockstargames.com/articles/ocorZr1KpQE8WvoHE3gBG/battleye-troubleshooting-for-grand-theft-auto-v",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Bitsum, which makes Process Lasso, says Easy Anti-Cheat 'blocks direct access to game processes'. Its workarounds are setting affinity on the launcher so the game inherits it, and setting priority through 'Enforce by Windows Registry', a creation-time mechanism. It reports no ban has ever resulted because the tool never touches process memory. The registry mechanism is probably the IFEO PerfOptions CpuPriorityClass value, which Microsoft Learn does not document.",
+     "source": "https://bitsum.com/process-lasso-faq/ ; Microsoft Learn search for 'Image File Execution Options PerfOptions CpuPriorityClass' returned no documentation",
+     "confidence": "likely"
+    },
+    {
+     "claim": "A peer-reviewed-style survey (arXiv 2408.00500) reports that EAC lists every open handle on the system to find processes accessing the game without authorisation, and that BattlEye reports processes holding active handles to the game. Even a handle with limited rights may therefore be observed, so vi_procctl should hold such handles only briefly.",
+     "source": "https://arxiv.org/html/2408.00500v1 (sections 4.1.1, 4.2.1)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "PresentMon, the intended frame-time capture tool, opens target processes only with PROCESS_QUERY_LIMITED_INFORMATION or SYNCHRONIZE and reads frame data through ETW. Starting the ETW session requires membership in Performance Log Users or admin. That is the anti-cheat-safe telemetry pattern vi_tune should copy. Real-time ETW sessions, such as Microsoft-Windows-Kernel-Process for process-start detection, have the same permission requirement, and only admin or LocalSystem can run the NT Kernel Logger.",
+     "source": "third_party/_quarantine/GameTechDev__PresentMon/PresentMon/OutputThread.cpp:305 ; IntelPresentMon/CommonUtilities/win/Utilities.h:17 ; IntelPresentMon/Core/source/kernel/Overlay.cpp:131 ; README.md:51-64 ; https://learn.microsoft.com/windows/win32/etw/controlling-event-tracing-sessions ; https://learn.microsoft.com/windows/win32/api/evntrace/nf-evntrace-starttracew",
+     "confidence": "verified"
+    },
+    {
+     "claim": "'Optimizations for windowed games' applies only to DirectX 10 and 11 games in windowed or borderless mode, so it does nothing for D3D12 titles such as GTA V Enhanced or the in-tree stand-in.",
+     "source": "https://support.microsoft.com/en-us/windows/optimizations-for-windowed-games-in-windows-11-3f006843-2c7e-4ed0-9a5e-f9389e535952",
+     "confidence": "likely"
+    },
+    {
+     "claim": "The repo's existing process-level policy code, set_process_power_policy and get_process_power_throttling in src/runtime/thread_policy.cpp:189-229, works only on GetCurrentProcess(). vi_procctl needs HANDLE-taking versions of these functions plus SetProcessDefaultCpuSets. No config/hardware_profile.json exists in the tree right now, so no measured power-mode or CPU-set allocation state is available yet.",
+     "source": "src/runtime/thread_policy.cpp:189-229 ; src/runtime/include/vi/runtime/thread_policy.h ; ls config/ (only deps.manifest.json, deps.lock.json)",
+     "confidence": "verified"
+    }
+   ],
+   "recommendation": "Build vi_procctl as a new standalone component: src/tune/ with VI_BUILD_TUNE=ON and library vi_tune, containing procctl.{h,cpp}, power_mode.{h,cpp} and proc_watch.{h,cpp}. It reuses vi::runtime topology for CPU set IDs: EfficiencyClass 1 = P = logical 0-3, 0 = LP-E = logical 4-7.\n\nOrganizing principle: change everything except the game. Touch the game only with rights an anti-cheat driver cannot strip, according to Microsoft's documentation, and always read back what was actually applied.\n\nTIER 0 – no handle to the game; always safe:\n(a) Power mode. Save the current mode with PowerGetUserConfiguredACPowerMode/PowerGetUserConfiguredDCPowerMode, set GUID_POWER_MODE_BEST_PERFORMANCE with PowerSetUserConfiguredACPowerMode for the sweep, and restore it in an RAII destructor and on crash or exit through a persisted journal. Watch overrides such as battery saver or Game Mode with PowerRegisterForEffectivePowerModeNotifications(EFFECTIVE_POWER_MODE_V2), generalising src/runtime/probe.cpp:124. Never call the undocumented PowerSetActiveOverlayScheme. Do not edit PPM overlays with powercfg by default (CLAUDE.md: no OS modification); allow it only as an opt-in experiment with powercfg /export and restore.\n(b) Game Mode is detection only. Record EffectivePowerModeGameMode and the GetSystemCpuSetInformation Allocated/AllocatedToTargetProcess flags for the game PID in every run report. Never write undocumented GameBar registry keys.\n(c) Background shaping. Apply this to processes owned by the same user that are not the game, not the anti-cheat, not system, and not on an exclusion list. The exclusion list covers BEService*, EasyAntiCheat*, start_protected_game.exe, audiodg, dwm, csrss, PresentMon, the game's own children, and anything that returns ACCESS_DENIED. Examples of targets are browsers, Discord, OneDrive, updaters, and the store launcher once the game is running.\n- Apply EcoQoS with SetProcessInformation(ProcessPowerThrottling, ControlMask=StateMask=EXECUTION_SPEED).\n- Apply SetProcessDefaultCpuSets to the LP-E IDs.\n- Optionally apply BELOW_NORMAL_PRIORITY_CLASS and MEMORY_PRIORITY_LOW.\n- Snapshot the original state first (GetPriorityClass, GetProcessDefaultCpuSets, GetProcessInformation) and restore it afterwards.\nHardware reason, to be written as a code comment: this frees the shared 17-37 W SoC budget and the 12 MB L3, which only the P-cores can use, for the game.\n(d) Telemetry. Use PresentMon or ETW only, under Performance Log Users. Never use kernel drivers (WinRing0-style MSR/RAPL readers), overlays that hook D3D, or DLLs in the game folder.\n\nTIER 1 – game handle with PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE only, opened, queried and closed straight away (PresentMon pattern): GetPriorityClass, GetProcessDefaultCpuSets, GetProcessInformation(ProcessPowerThrottling / ProcessMemoryPriority), GetSystemCpuSetInformation(hGame), GetProcessTimes/QueryProcessCycleTime, and a wait for process exit.\n\nTIER 2 – a separate short-lived handle with PROCESS_SET_LIMITED_INFORMATION|PROCESS_QUERY_LIMITED_INFORMATION: SetProcessDefaultCpuSets on the game.\n- Make it a sweep dimension {unset (default), P-only {0-3}, all}. Never make P-only the default: Decision D says to let critical threads float across 3-4 cores, and an engine with 8+ workers would oversubscribe 4 cores.\n- Verify by reading back with GetProcessDefaultCpuSets.\n- On ERROR_ACCESS_DENIED make exactly one attempt, log it, and never retry or escalate.\n\nTIER 3 – PROCESS_SET_INFORMATION. Expect anti-cheat drivers to strip it; use it on the stand-in and non-anti-cheat titles only:\n- SetPriorityClass, capped at ABOVE_NORMAL_PRIORITY_CLASS. HIGH only as an explicit sweep value; REALTIME never.\n- Pin HighQoS and honor timer resolution with SetProcessInformation(ProcessPowerThrottling, ControlMask=EXECUTION_SPEED|IGNORE_TIMER_RESOLUTION, StateMask=0). This matters because the harness's own window changes focus, which drops the game to Medium or Low QoS. The harness should also keep the game in focus and run on AC power, where the user-presence QoS drop does not apply.\n- D3DKMTSetProcessSchedulingPriorityClass is experimental and for the stand-in only, gated on a measured benefit, because its access-right and privilege requirements are undocumented.\n\nNEVER do any of the following:\n- request PROCESS_VM_READ, PROCESS_VM_WRITE, PROCESS_VM_OPERATION, PROCESS_CREATE_THREAD, PROCESS_DUP_HANDLE or PROCESS_SUSPEND_RESUME, or enable SeDebugPrivilege, against the game;\n- open per-thread handles to game threads (SetThreadSelectedCpuSets / SetThreadInformation);\n- inject code, proxy DLLs or attach a debugger;\n- use job objects or hard affinity on protected titles;\n- use IFEO PerfOptions;\n- write registry keys that are not documented.\n\nLAUNCH STRATEGY:\n(1) In-tree D3D12 stand-in, the Track B3 renderer:\n- CreateProcessW with CREATE_SUSPENDED|EXTENDED_STARTUPINFO_PRESENT and PROC_THREAD_ATTRIBUTE_JOB_LIST. The job sets only JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, for clean teardown, with no affinity or priority limits.\n- Apply CPU sets, priority and QoS on the creation handle, then ResumeThread.\n- Immediately DuplicateHandle down to QUERY_LIMITED|SYNCHRONIZE and close the PROCESS_ALL_ACCESS handles.\n- Also give the stand-in CLI flags (--cpu-sets, --qos, --priority) so it applies the same policy to itself through vi::runtime thread_policy. Differential-test the external path against the self-applied path; this validates vi_procctl before any commercial title.\n(2) Anti-cheat titles (GTA V Enhanced with BattlEye, later GTA VI):\n- Launch through the platform: ShellExecute the store URI, or let the user press Play. Rockstar forbids shortcut, .bat or command-line launches for GTA Online, and EAC requires its bootstrapper to be the game's parent.\n- Detect the game process by image name with a Microsoft-Windows-Kernel-Process ETW real-time session (same Performance Log Users right as PresentMon), falling back to Toolhelp32 polling every 100-250 ms.\n- Then apply Tier 1 and Tier 2, and attempt Tier 3 with graceful denial. Do not use CREATE_SUSPENDED: vi_tune is not the parent, and holding a full-access creation handle while the anti-cheat initializes is the pattern EAC documents as leading to hang and termination.\n- Test GTA V in Story Mode with BattlEye still enabled before any online session, because BattlEye's FAQ says programs lead to kicks, not bans.\n(3) Job-object hard affinity and launcher-affinity inheritance stay documented as rejected alternatives. Hard affinity overrides Thread Director and CPU sets, games cannot change it, the priority limit needs SeIncreaseBasePriorityPrivilege, and membership propagates down the anti-cheat bootstrapper chain.\n\nEvery sweep run records:\n- the requested and the achieved knob state, including Win32 error codes;\n- the effective power mode, the AC or battery state, and the Game Mode allocation flags;\n- which process was in focus.\nThis lets the optimizer score only knob states that were really applied (1% and 0.1% lows and p99 from PresentMon).",
+   "risks": [
+    "It is untested whether BattlEye (GTA V) or a future GTA VI anti-cheat strips PROCESS_SET_LIMITED_INFORMATION in practice; Microsoft's documentation only says the callback list does not include it. If they do strip it, Tier 2 fails on protected titles and only Tier 0 (background shaping and power mode) remains.",
+    "Even a handle to a protected game with limited rights can be observed: EAC lists open handles (third-party survey) and BattlEye reports processes holding handles. Keep handles short-lived and minimal, never hold one during anti-cheat startup, and accept that kicks can happen while no ban has been documented.",
+    "Forcing the game onto P-cores only (logical 0-3) can hurt engines with 8 or more worker threads. Restricting to LP-E cores hurts badly, because LP-E has no L3. It must stay a measured sweep dimension, never a default.",
+    "Game Mode core reservation, a CPU set allocated exclusively to the game, can make the game's own CPU-set requests ignored or conflict with them. Always log the Allocated and AllocatedToTargetProcess flags so results are interpretable.",
+    "PowerSetUserConfiguredACPowerMode changes a system-wide user setting. If vi_tune crashes it must be restored from the persisted journal. Lenovo Vantage or Intel DTT may override it or map firmware modes differently; this is not verified.",
+    "HIGH priority on the game can starve input, audio and DWM threads, and REALTIME is worse; both are documented by Microsoft. Background EcoQoS or BELOW_NORMAL priority on the store launcher or the anti-cheat service could break online play, hence the explicit exclusion list.",
+    "Process-start detection through ETW needs Performance Log Users membership, which Microsoft warns exposes sensitive trace data. The Toolhelp polling fallback can miss the first 100-250 ms of the game's thread creation; process-default CPU sets should still apply to threads created before that, but this is not verified.",
+    "D3DKMT GPU priority is an undocumented-privilege thunk meant for driver stacks. Under HAGS it may destabilize the Arc driver; keep it off for commercial titles.",
+    "Writing a game's settings file between sweep runs, for example GTA V's settings.xml, may or may not fall under anti-cheat or integrity checks; this is not verified. Write only the documented user-settings file, never files in the game folder.",
+    "GTA VI on PC is unreleased and its anti-cheat vendor and policies are unknown; every claim about it is unverified."
+   ],
+   "open_questions": [
+    "Does BattlEye on GTA V Enhanced (Story Mode with BattlEye enabled) allow OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|PROCESS_SET_LIMITED_INFORMATION), and does SetProcessDefaultCpuSets then read back via GetProcessDefaultCpuSets? Same question for PROCESS_SET_INFORMATION and SetPriorityClass.",
+    "Are process-default CPU sets inherited by child processes? Microsoft does not document it either way. Test with the stand-in spawning a child.",
+    "Does SetProcessDefaultCpuSets retarget threads that are already running, or only new ones? The CPU Sets overview implies all threads without a thread-selected set. Verify with ETW CSwitch placement.",
+    "Does PowerSetUserConfiguredACPowerMode need elevation on this Insider 26340 build, and does Lenovo Vantage or Intel Dynamic Tuning override the effective mode on the Yoga Slim 7i?",
+    "What access right and privilege does D3DKMTSetProcessSchedulingPriorityClass need on a foreign process, and does it have any measurable effect with HAGS on Arc 140V driver 32.0.101.8860?",
+    "On this 4P+4LP-E machine, does Game Mode actually reserve CPU sets for a foreground D3D12 game (AllocatedToTargetProcess), and which ones?",
+    "Which process names make up the GTA V Enhanced and Rockstar Games Launcher chain? These are needed for the watcher's target name and the exclusion list, and are not verified here.",
+    "Should the owner add their account to Performance Log Users (ETW capture without admin), or should vi_tune run elevated for sweeps only?"
+   ]
+  },
+  {
+   "topic": "Track B2 RDNA2->DXIL toolchain inputs: AMD machine-readable ISA XML, isa_spec_manager, official LLVM 23.1.7 for gfx1030, HSA code-object ABI, and what Wave32 vs Xe2 SIMD16/32 means for translation",
+   "findings": [
+    {
+     "claim": "GPUOpen page https://gpuopen.com/machine-readable-isa/ ('Updated August 2026') offers one download, 'Get the XML specification files (.zip)', at /download/machine-readable-isa/latest/. That path returns HTTP 302 to /download/AMD_GPU_MR_ISA_XML_2026_08_06.zip (Content-Length 2,294,639 bytes, application/zip, Last-Modified Fri 07 Aug 2026 16:14:36 GMT, ETag 0x8DEF49EF9C061A6). The page offers no separate RDNA2 file and no published hash. Only HEAD requests were made; nothing was downloaded.",
+     "source": "https://gpuopen.com/machine-readable-isa/ (WebFetch); curl -I -L https://gpuopen.com/download/machine-readable-isa/latest/",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The GPUOpen page states no license for the XML files. The MIT claim in docs/KNOWLEDGE_INDEX.md:112 comes only from third-party repos (Takashiidobe/llvm-amdgpu-types, booomxd/rdna2-dis), which say the zip contains a LICENSE.txt. The isa_spec_manager XML reader parses a <License> element (source/common/amdisa_xml_element_consts.h:16), so the license is probably inside each XML. It must be confirmed after download.",
+     "source": "https://gpuopen.com/machine-readable-isa/ ; https://github.com/Takashiidobe/llvm-amdgpu-types ; https://github.com/booomxd/rdna2-dis ; third_party/_quarantine/GPUOpen-Tools__isa_spec_manager/source/common/amdisa_xml_element_consts.h:16",
+     "confidence": "unverified"
+    },
+    {
+     "claim": "The RDNA2 XML file name inside the zip is amdgpu_isa_rdna2.xml according to third-party repos. AMD's own pages only name amdgpu_isa_mi300.xml (on the isadecoder blog) and amdgpu_isa_cdna5.xml (on the download page).",
+     "source": "https://github.com/Takashiidobe/llvm-amdgpu-types ; https://gpuopen.com/learn/using-isadecoder-api/ ; https://gpuopen.com/machine-readable-isa/",
+     "confidence": "likely"
+    },
+    {
+     "claim": "XML schema: <Spec> contains <Document> (Copyright, Sensitivity, ReleaseDate, SchemaVersion) and <ISA>. <ISA> contains <Architecture>, <Instructions>, <Encodings>, <DataFormats>, <OperandTypes> and <FunctionalGroups>. Each Instruction has InstructionFlags (IsBranch, IsProgramTerminator, IsImmediatelyExecuted), InstructionName, Description, and InstructionEncodings. Each of those has an EncodingName, ConditionName, Opcode, and Operands (FieldName, DataFormatName, OperandType, OperandSize, with attributes Input, Output, IsImplicit, IsBinaryMicrocodeRequired). Each Encoding has a BitCount, EncodingIdentifierMask, EncodingIdentifiers, EncodingConditions and a MicrocodeFormat/BitMap/Field/BitLayout, plus an Order attribute that sets match priority. Schema v1.1.0 added Subtypes. v1.2.0 added ConditionId and applies to CDNA5 only.",
+     "source": "third_party/_quarantine/GPUOpen-Tools__isa_spec_manager/documentation/spec_documentation.md:12-23,96-203,396-407; RELEASE_NOTES.md",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The XML has no machine-executable instruction semantics. The reader parses expression trees only for encoding conditions (CondtionExpression), at isa_xml_reader.cpp:819 and :1616. Per-instruction semantics are just a Description string. RDNA2 operation semantics must therefore be hand-written from the RDNA2 ISA PDF (docs/vendor/amd_rdna2_isa.pdf) plus the ACO README-ISA errata.",
+     "source": "third_party/_quarantine/GPUOpen-Tools__isa_spec_manager/source/common/isa_xml_reader.cpp:411-419,819,1616-1626; documentation/spec_documentation.md:101",
+     "confidence": "verified"
+    },
+    {
+     "claim": "isa_spec_manager is MIT licensed ('Copyright (c) 2026 Advanced Micro Devices'). HEAD is 720736542c7177de7e7970dec53d6a4a72cfef52 (2026-11-20). IsaDecoder API version is 1.3.0 and IsaExplorer is 1.0.0. It bundles tinyxml2 8.0.0 (zlib), nlohmann/json 3.9.1 and cxxopts 3.0.0, and the unit tests use Catch2 v2.13.10.",
+     "source": "third_party/_quarantine/GPUOpen-Tools__isa_spec_manager/LICENSE; include/amdisa/api_version.h:12-18; source/third_party/tinyxml2/tinyxml2.h:106-108; source/third_party/json/json.hpp:33-35; source/third_party/cxxopts/cxxopts.hpp:59-61; documentation/unit_tests_documentation.md:4; git log -1",
+     "confidence": "verified"
+    },
+    {
+     "claim": "isa_spec_manager does not bundle any XML spec files. A find for *.xml returns nothing, and the README sends users to GPUOpen to download them. The tests need the XML path at runtime (-I/--spec).",
+     "source": "find in third_party/_quarantine/GPUOpen-Tools__isa_spec_manager; README.md 'Getting the ISA specification files'; documentation/unit_tests_documentation.md",
+     "confidence": "verified"
+    },
+    {
+     "claim": "IsaDecoder public API (amdisa namespace): Initialize(path, err) and Initialize(const char* data, size_t len, err); GetVersion(); GetArchitecture() returning GpuArchitecture::kRdna2 among others; DecodeInstruction(uint64_t machine_code, InstructionInfoBundle&, err), limited to 64 bits; DecodeInstruction(name, InstructionInfo&, err); DecodeInstructionStream(const std::vector<uint32_t>&, std::vector<InstructionInfoBundle>&, err); DecodeShaderDisassemblyText/File(..., bool resolve_direct_branch_targets); GetDebugLog(). There is also a DecodeManager for multiple architectures.",
+     "source": "third_party/_quarantine/GPUOpen-Tools__isa_spec_manager/include/amdisa/isa_decoder.h:15-28,258-439",
+     "confidence": "verified"
+    },
+    {
+     "claim": "InstructionInfo fields: instruction_name, aliased_names, instruction_description, encoding_name, encoding_description, encoding_layout, encoding_fields (EncodingField: field_name, field_value, bit_count, bit_offset), instruction_operands (InstructionOperand: operand_name as a STRING, operand_size, data_format, encoding_field_name, is_input, is_output), operand_modifiers (the struct is spelled OperandModifer), instruction_semantic_info (BranchInfo is_branch, is_conditional, is_indirect, branch_offset, branch_target_pc, branch_target_label, branch_target_index; plus is_program_terminator and is_immediately_executed), and functional_group_subgroup_info. There is no instruction byte size or PC field. Binary stream decoding does no branch resolution.",
+     "source": "third_party/_quarantine/GPUOpen-Tools__isa_spec_manager/include/amdisa/isa_decoder.h:101-256,299-340",
+     "confidence": "verified"
+    },
+    {
+     "claim": "In the legacy decoder, operand values come back as formatted strings, for example 'lit(0x...)', '0x..', register names and 'exec'. It reads literals by pulling extra dwords from the stream. It has assert(false) paths that disappear in release builds. DecodeInstructionStream returns false for the whole stream if any single dword fails. Schemas older than 1.2.0 are routed to this v1_1_1 strategy, which covers all current RDNA2 XML. The strategy maps ArchitectureId 6 to kRdna2.",
+     "source": "third_party/_quarantine/GPUOpen-Tools__isa_spec_manager/source/isa_decoder/v1_1_1/isa_decoder_v1_1_1.cpp:91-100,2224-2251,2392-2427; source/isa_decoder/isa_decoder.cpp:1527-1536,2049-2055; include/amdisa/isa_decoder.h:327-333",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Build system: CMake 3.10+, CMAKE_CXX_STANDARD 17. The isa_decoder target is a STATIC and SHARED library marked EXCLUDE_FROM_ALL; it compiles tinyxml2.cpp in and exposes include/ as PUBLIC. TINYXML_SRC_PATH can override the bundled tinyxml2, and EXCLUDE_ISA_* switches drop subprojects. prebuild_windows.bat accepts only --vs 2015/2017/2019/2022, so it cannot target this machine's VS 2026 toolset. Ninja with the project's own CMake would be needed. I found no GCC-only constructs (__builtin, __attribute__, unistd) in the decoder sources. isa_decoder.h uses uint32_t/UINT64_MAX without including <cstdint>. Actual MSVC 14.51 /W4 /permissive- buildability is unverified because nothing in quarantine may be built.",
+     "source": "third_party/_quarantine/GPUOpen-Tools__isa_spec_manager/CMakeLists.txt:1-61; source/isa_decoder/CMakeLists.txt:62-153; build/prebuild_windows.bat; include/amdisa/isa_decoder.h:7-33",
+     "confidence": "likely"
+    },
+    {
+     "claim": "The bundled tinyxml2 8.0.0 falls inside the affected range of CVE-2024-50614 and CVE-2024-50615 ('through 10.0.0'). These are reachable assertions in XMLUtil::GetCharacterRef, a denial-of-service risk only. Exposure is low for hash-pinned AMD XML, but it is a reason to keep tinyxml2 out of the runtime path.",
+     "source": "https://security-tracker.debian.org/tracker/CVE-2024-50614 ; https://osv.dev/vulnerability/UBUNTU-CVE-2024-50615 ; source/third_party/tinyxml2/tinyxml2.h:106",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The latest official LLVM release is 23.1.7, published 2026-12-02T02:35:09Z. The tag was signed by Douglas Yung; assets were uploaded by github-actions[bot] (archives) and dyung (.sig files). The portable Windows archive is clang+llvm-23.1.7-x86_64-pc-windows-msvc.tar.xz (901,266,728 B, sha256 3e54d03209f260e806a303304766ce1c8451b931f846fbfb94938416c632eac0). A .tar.zst variant also exists (275,136,225 B, sha256 525654af41500b4ead89a02f1657d23fc1351ffb3950a936155fd19bf77c5322, built with zstd --ultra -21 --long=30). The MSI is LLVM-23.1.7-win64.msi (639,592,177 B).",
+     "source": "https://api.github.com/repos/llvm/llvm-project/releases/tags/llvmorg-23.1.7 ; https://github.com/llvm/llvm-project/releases ; .github/workflows/release-binaries.yml@llvmorg-23.1.7:370-381",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Verification artifacts: every package has a 119-byte GPG detached .sig, checked against https://releases.llvm.org/release-keys.asc (HTTP 200, 13,300 B). Every package also has a .jsonl GitHub attestation bundle; the release notes say to check it with 'gh attestation verify --repo llvm/llvm-project <file>' (with an optional '--bundle <file>.jsonl'). The x86_64 .tar.xz, .tar.zst and .msi share one attestation bundle, sha256 9b67be00…8376, because the workflow attests all three together. The GitHub API also publishes a per-asset sha256 digest.",
+     "source": "https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.7 ; https://api.github.com/repos/llvm/llvm-project/releases/tags/llvmorg-23.1.7 ; .github/workflows/release-binaries.yml@llvmorg-23.1.7:398,439-450 ; curl -I https://releases.llvm.org/release-keys.asc",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The official Windows LLVM builds (MSI and clang+llvm-*-x86_64-pc-windows-msvc archives) do NOT include the AMDGPU target. build_llvm_release.bat sets -DLLVM_TARGETS_TO_BUILD=\"AArch64;ARM;X86;BPF;WebAssembly;RISCV;NVPTX\" (line 176) for the final x64 build. The release workflow builds Windows with that script (release-binaries.yml:341-350). The official Windows clang/llvm-mc/llvm-objdump therefore cannot compile, assemble or disassemble gfx1030.",
+     "source": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-23.1.7/llvm/utils/release/build_llvm_release.bat (lines 175-189, 327, 380-390); .github/workflows/release-binaries.yml@llvmorg-23.1.7:341-350",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The official Linux X64 release uses clang/cmake/caches/Release.cmake, which sets LLVM_TARGETS_TO_BUILD=Native only for stage 1 (line 73). The final stage keeps LLVM's default of 'all' (llvm/CMakeLists.txt:640), and LLVM_ALL_TARGETS includes AMDGPU (line 608). LLVM-23.1.7-Linux-X64.tar.xz (2,014,889,512 B, sha256 18d3b71c…8d78) very likely contains AMDGPU, but it is a Linux binary.",
+     "source": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-23.1.7/clang/cmake/caches/Release.cmake:73 ; llvm/CMakeLists.txt@llvmorg-23.1.7:606-640 ; GitHub releases API",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Official source tarball: llvm-project-23.1.7.src.tar.xz (179,158,188 B, sha256 dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c), with .sig and .jsonl, uploaded by release manager dyung. libclc's README gives the upstream AMDGPU recipe: -DLLVM_ENABLE_PROJECTS=clang -DRUNTIMES_amdgcn-amd-amdhsa-llvm_LLVM_ENABLE_RUNTIMES=libclc -DLLVM_RUNTIME_TARGETS=amdgcn-amd-amdhsa-llvm.",
+     "source": "GitHub releases API llvmorg-23.1.7 ; https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-23.1.7/libclc/README.md:30-44",
+     "confidence": "verified"
+    },
+    {
+     "claim": "In LLVM 23 'amdgpu' is the architecture name and 'amdgcn' is a 'Legacy alias for amdgpu' that is still accepted, so --target=amdgcn-amd-amdhsa works. gfx1030 = amdgpu10.30: a dGPU with target features cumode and wavefrontsize64, the Absolute flat scratch property, OS rocm-amdhsa/pal-amdhsa/pal-amdpal, and products RX 6800/6800 XT/6900 XT/PRO W6800/PRO V620. It has no 'Packed work-item IDs' property, so v0/v1/v2 hold X/Y/Z separately. Its ELF machine flag is EF_AMDGPU_MACH_AMDGCN_GFX1030 = 0x036.",
+     "source": "llvm/docs/AMDGPUUsage.rst@llvmorg-23.1.7:52-70,122-127,536-545,3237,7040-7050",
+     "confidence": "verified"
+    },
+    {
+     "claim": "On gfx10, -m[no-]wavefrontsize64 controls the wave size: 'When disabled native wavefront size 32 is used, when enabled wavefront size 64 is used.' The kernel descriptor bit ENABLE_WAVEFRONT_SIZE32 (bit 458) records the choice. I did not run a compile to confirm that a plain gfx1030 OpenCL kernel defaults to wave32.",
+     "source": "llvm/docs/AMDGPUUsage.rst@llvmorg-23.1.7:939-942,6162-6170",
+     "confidence": "likely"
+    },
+    {
+     "claim": "The default code object version in clang 23.1.7 is 6, not 5. CommonArgs.cpp:2983 has 'unsigned CodeObjVer = 6; // default', Options.td:5911-5917 says 'Defaults to 6' with Values none,4,5,6, and AMDGPUBaseInfo.cpp:38 has init(AMDHSA_COV6). AMDGPUUsage.rst:3024 still says V5 is the default, which is stale. Code object V2/V3 'Can no longer be emitted', so amd_kernel_code_t applies only to legacy V2 and the .amd_kernel_code_t assembler directive. Pin -mcode-object-version explicitly.",
+     "source": "clang/lib/Driver/ToolChains/CommonArgs.cpp@llvmorg-23.1.7:2981-2987; clang/include/clang/Options/Options.td@llvmorg-23.1.7:5911-5917; llvm/lib/Target/AMDGPU/Utils/AMDGPUBaseInfo.cpp@llvmorg-23.1.7:36-38; llvm/docs/AMDGPUUsage.rst@llvmorg-23.1.7:3012-3029,21531-21564",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Code object layout: ELF64 with e_machine EM_AMDGPU = 224, OSABI ELFOSABI_AMDGPU_HSA, and ET_DYN required by the HSA loader. Sections: .text holds kernel code (STT_FUNC, entry point 256-byte aligned); .rodata holds '<name>.kd' STT_OBJECT kernel descriptors; .note holds NT_AMDGPU_METADATA (type 32, MessagePack); .dynsym/.dynamic/.hash are also present. The metadata carries .kernarg_segment_size, .kernarg_segment_align, .wavefront_size, .sgpr_count, .vgpr_count, .max_flat_workgroup_size, .group_segment_fixed_size and per-argument .offset/.size/.value_kind.",
+     "source": "llvm/docs/AMDGPUUsage.rst@llvmorg-23.1.7:2953-2971,3045-3051,3286-3311,3616-3636,3645-3662,5294-5361,5427-5428",
+     "confidence": "verified"
+    },
+    {
+     "claim": "kernel_descriptor_t (code object V3+) is 64 bytes with 64-byte alignment. Byte offsets: 0 GROUP_SEGMENT_FIXED_SIZE (u32), 4 PRIVATE_SEGMENT_FIXED_SIZE (u32), 8 KERNARG_SIZE (u32), 12 reserved, 16 KERNEL_CODE_ENTRY_BYTE_OFFSET (i64, relative to the KD), 24-43 reserved, 44 COMPUTE_PGM_RSRC3, 48 COMPUTE_PGM_RSRC1, 52 COMPUTE_PGM_RSRC2, then bits 448-454 enable_sgpr_* (private_segment_buffer, dispatch_ptr, queue_ptr, kernarg_segment_ptr, dispatch_id, flat_scratch_init, private_segment_size), bit 458 ENABLE_WAVEFRONT_SIZE32, bit 459 USES_DYNAMIC_STACK, and bits 464-479 KERNARG_PRELOAD (reserved on gfx10). RSRC1 bits 17:16 FLOAT_DENORM_MODE_32 take values 0 = flush src+dst, 1 = flush dst, 2 = flush src, 3 = none.",
+     "source": "llvm/docs/AMDGPUUsage.rst@llvmorg-23.1.7:6010-6206,6337-6349,6874-6884",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Kernel argument passing: CP packs user SGPRs densely from s0, in fixed order and only for enabled fields: private segment buffer (4), dispatch ptr (2), queue ptr (2), kernarg segment ptr (2), dispatch id (2), flat scratch init (2), private segment size (1), preloaded kernargs. System SGPRs follow: workgroup id X/Y/Z, workgroup info, scratch wave offset. VGPRs hold v0 = work-item X, then Y/Z if enabled. The kernarg ptr is in s[0:1] only when nothing before it is enabled, so read the KD enable bits instead of hardcoding. Explicit arguments sit at metadata .offset in the kernarg segment. Code object V5+ adds hidden arguments (hidden_block_count_x/y/z, hidden_group_size_x/y/z, hidden_remainder_x/y/z, hidden_grid_dims, hidden_heap_v1, …) that the dispatcher must fill.",
+     "source": "llvm/docs/AMDGPUUsage.rst@llvmorg-23.1.7:6909-7050,7101-7113,5708-5800",
+     "confidence": "verified"
+    },
+    {
+     "claim": "clang 23 documents OpenCL for AMD as '$ clang --target=amdgcn-amd-amdhsa -mcpu=gfx900 test.cl'. It supports OpenCL C up to 2.0, with 3.0 complete but experimental, and standard headers are included by default. Without the ROCm device libraries the driver fails with err_drv_no_rocm_device_lib ('…or pass -nogpulib…'). -nogpulib is an alias of --no-offloadlib. -save-temps is an alias for --save-temps=cwd. The amdgpu::Linker runs ld.lld with '--no-undefined -shared', so library calls such as get_global_id with no device lib become link errors.",
+     "source": "clang/docs/UsersManual.md@llvmorg-23.1.7:4540-4590,4722-4740; clang/include/clang/Basic/DiagnosticDriverKinds.td@llvmorg-23.1.7:71-75; clang/include/clang/Options/Options.td@llvmorg-23.1.7:6458-6469,6650-6653; clang/lib/Driver/ToolChains/AMDGPU.cpp@llvmorg-23.1.7:602-611; clang/lib/Driver/ToolChains/AMDGPU.h:31,115",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Upstream alternative to ROCm device libs: with the 'llvm' environment (--target=amdgcn-amd-amdhsa-llvm), the driver links libclc.bc from <ResourceDir>/lib/<triple>/<cpu>/libclc.bc (addOpenCLBuiltinsLib) and skips ROCm device libs, so OpenCL built-ins work with a pure upstream toolchain. Without libclc, kernels can use header-only clang builtins (__builtin_amdgcn_workitem_id_x, __builtin_amdgcn_workgroup_id_x, __builtin_amdgcn_workgroup_size_x), which gpuintrin.h/amdgpuintrin.h wraps as __gpu_thread_id_x() etc.",
+     "source": "clang/lib/Driver/ToolChains/CommonArgs.cpp@llvmorg-23.1.7:3125-3170; clang/lib/Driver/ToolChains/AMDGPU.cpp@llvmorg-23.1.7:922-946; clang/lib/Headers/amdgpuintrin.h@llvmorg-23.1.7:31-86",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Arc 140V / Xe2-LPG (Intel table): 8 Xe-cores, 64 vector engines, 8 hardware threads per VE (512 total), 512-bit registers, 128 GRF per thread (256 in large-register mode), 128 KB SLM per Xe-core and per work-group max, max work-group 1024, sub-group sizes 16 and 32 only. Inference from these numbers: at SIMD32 one 32-bit per-lane value takes 2 GRFs, so about 64 live values fit (about 128 in large-GRF mode). RDNA2 wave32 allows up to 256 VGPRs, so VGPR-heavy kernels will spill on Xe2.",
+     "source": "https://www.intel.com/content/www/us/en/docs/oneapi/optimization-guide-gpu/2025-2/intel-xe-gpu-architecture.html ; llvm/docs/AMDGPUUsage.rst@llvmorg-23.1.7:6205-6225 (GFX10 wave32 max_vgpr 1..256)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "D3D12 WaveLaneCountMin/Max on this GPU is recorded as 16-32 only in prose (docs/OPTIMIZATION_PLAYBOOK_258V.md:35). The measured config/hardware_profile.json is absent from config/. src/gpu/caps.cpp:441-442,640-641 already queries the caps, so the values must be re-measured with hw_probe.",
+     "source": "docs/OPTIMIZATION_PLAYBOOK_258V.md:35; src/gpu/caps.cpp:440-442,640-642; ls config/",
+     "confidence": "likely"
+    },
+    {
+     "claim": "HLSL [WaveSize(N)] (SM 6.6) pins a compute shader to one wave size from {4,8,16,32,64,128}. D3D12 runtime validation fails PSO creation if N is outside the driver's range. SM 6.8 adds [WaveSize(min,max[,preferred])]. The D3D model does not guarantee 'SVGroupIndex / WaveGetLaneCount()' as a wave index; SM 6.10 proposal 0048 (Accepted) adds GetGroupWaveIndex()/GetGroupWaveCount().",
+     "source": "third_party/_quarantine/microsoft__DirectX-Specs/d3d/HLSL_SM_6_6_WaveSize.md (Allowed Wave Sizes, HLSL Attribute, intro); d3d/HLSL_ShaderModel6_8.md:45; third_party/_quarantine/microsoft__hlsl-specs/proposals/0048-group-wave-index.md:9-35",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Groupshared memory: DXIL validation caps groupshared at 32 KB per group today. SM 6.10 proposal 0049 (Accepted) adds [GroupSharedLimit(bytes)] with capacities up to 128 KB. Agility 1.621 headers expose D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS = 72 and D3D12_FEATURE_DATA_VARIABLE_GROUPSHARED_LIMITS.MaxGroupSharedMemoryPerGroupCS. The project's caps.cpp does not query them yet. This decides whether RDNA2 LDS above 32 KB can map directly.",
+     "source": "third_party/_quarantine/microsoft__hlsl-specs/proposals/0049-variable-groupshared-memory.md:8-18,53,222; third_party/agility_sdk/build/native/include/d3d12.h:2780,42923-42928; grep src/gpu/caps.cpp",
+     "confidence": "verified"
+    },
+    {
+     "claim": "In-tree DXC 1.10.2611.19 has SM 6.10 / DXIL 1.10 in retail. Its dxcompiler.dll contains the option text 'select denormal value options (any, preserve, ftz). any is the default.', which matches DXC's -denorm option. That option can mirror the guest KD FLOAT_DENORM_MODE_32.",
+     "source": "third_party/dxc/ReleaseNotes.md:20-30; strings third_party/dxc/build/native/bin/x64/dxcompiler.dll; config/deps.manifest.json:7",
+     "confidence": "verified"
+    },
+    {
+     "claim": "In RDNA, control flow is wave-uniform. Branches are scalar (SCC/VCC/EXEC-based) and per-lane divergence is expressed through the EXEC mask. So a guest PC kept as a wave-uniform variable in an HLSL 'uint pc; while(true) switch(pc)' dispatcher, which XenosRecomp (MIT) uses, is semantically faithful as long as host waves stay converged and VALU writes are predicated on (exec >> lane) & 1.",
+     "source": "third_party/_quarantine/hedge-dev__XenosRecomp/XenosRecomp/shader_recompiler.cpp:1569-1572; docs/vendor/amd_rdna2_isa.pdf (program flow/EXEC chapters, not re-read this session)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "shadPS4's shader_recompiler (GPL-2.0-or-later, partly derived from yuzu) has a full GCN-to-IR pipeline usable as a design reference: frontend decode/CFG/structured_control_flow and IR passes ssa_rewrite, lower_wave64_pass, readlane_elimination, inverse_ballot_elimination, shared_memory_to_storage. CLAUDE.md still says 'no GPL/unlicensed code copied into this tree', so treat it as read-only.",
+     "source": "third_party/_quarantine/shadPS4-emu__shadPS4/src/shader_recompiler/{frontend,ir,ir/passes}; src/shader_recompiler/frontend/structured_control_flow.cpp:1-2; CLAUDE.md 'Non-negotiable scope rules'",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Existing project pieces B2 can reuse or must extend: src/recompiler/elf.cpp:104-105 rejects any e_machine other than EM_X86_64, so AMDGPU (224) needs a separate reader or an extension. tools/fetch_deps.py verifies GitHub asset sha256 plus Authenticode and Defender, but only extracts zip (safe_extract) and has no GPG/.jsonl check. The venv is Python 3.14.3, which should have stdlib lzma for .tar.xz and compression.zstd for .tar.zst; compression.zstd is not verified.",
+     "source": "src/recompiler/elf.cpp:104-110; tools/fetch_deps.py:6-8,65-75,165-188; .venv/pyvenv.cfg",
+     "confidence": "likely"
+    },
+    {
+     "claim": "D3D12_REQ_BUFFER_RESOURCE_TEXEL_COUNT_2_TO_EXP = 27, which probably limits a raw buffer view to 2^27 dwords (512 MiB). A root UAV (GPU VA) avoids the view limit, so it fits a flat guest global-memory arena that translated 64-bit global/flat addresses index as (va - arena_base).",
+     "source": "third_party/agility_sdk/build/native/include/d3d12.h:1417",
+     "confidence": "likely"
+    }
+   ],
+   "recommendation": "Recommended Track B2 pipeline, concretely:\n\n0) Toolchain inputs, all project-local and verified.\n- The official Windows LLVM binaries lack AMDGPU, so build LLVM 23.1.7 from the signed source tarball.\n  - Add a source-tarball kind to config/deps.manifest.json and tools/fetch_deps.py: tarfile + lzma extraction, check the GitHub digest sha256:dad1251b…923c, GPG-verify the .sig against https://releases.llvm.org/release-keys.asc, and optionally run 'gh attestation verify --bundle'.\n  - Add tools/llvm_amdgpu/build.py, run through tools/devenv.py: cmake -G Ninja -S llvm -DCMAKE_BUILD_TYPE=Release -DLLVM_TARGETS_TO_BUILD=\"AMDGPU;X86\" -DLLVM_ENABLE_PROJECTS=\"clang;lld\" -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_PARALLEL_LINK_JOBS=2 -DLLVM_RUNTIME_TARGETS=amdgcn-amd-amdhsa-llvm -DRUNTIMES_amdgcn-amd-amdhsa-llvm_LLVM_ENABLE_RUNTIMES=libclc.\n  - Build only clang, lld, llvm-objdump, llvm-readobj, llvm-mc and libclc, and install into git-ignored third_party/llvm_amdgpu.\n  - Fallback if the runtimes/libclc build fails on Windows: skip libclc and use -nogpulib.\n- Fetch AMD_GPU_MR_ISA_XML_2026_08_06.zip (2,294,639 B) through a new gpuopen kind. Pin a trust-on-first-use sha256 in config/deps.lock.json, since AMD publishes no hash. Read the license inside before using it, and correct KNOWLEDGE_INDEX.md:112 accordingly.\n\n1) Corpus.\n- Write in-tree OpenCL C kernels under tests/gpu_corpus/kernels/*.cl: integer ALU, float ALU, LDS/barrier, atomics, divergent control flow, readlane/ballot via builtins.\n- tools/gpu_corpus/build_corpus.py compiles them:\n  - clang -x cl -cl-std=CL2.0 --target=amdgcn-amd-amdhsa-llvm (libclc path) or --target=amdgcn-amd-amdhsa -nogpulib (with a vi_amdgcn.h shim built on __builtin_amdgcn_workitem_id_x/workgroup_id_x/s_barrier)\n  - -mcpu=gfx1030 -mcode-object-version=5 (pin it: the real default is 6), -mno-wavefrontsize64 (wave32 corpus first; wave64 variants later), -O3, --save-temps=obj\n  - output: k.hsaco (ET_DYN via ld.lld)\n- It also emits llvm-objdump -d --mcpu=gfx1030 text, llvm-readobj --notes metadata and a sha256 manifest.\n\n2) Decoder: write our own, generated from the XML. Keep isa_spec_manager only as a test oracle.\n- tools/gen_rdna2_tables.py (python -I, xml.etree, reject DOCTYPE/entities) emits src/gpu_xlat/generated/rdna2_isa_tables.inc containing:\n  - encodings: identifier mask/values, Order, bitfields\n  - instructions: (encoding, opcode) → name, operand fields/types/sizes/in-out flags, functional group\n  - operand-type predefined values: inline constants, special registers\n- src/gpu_xlat/rdna2_decoder.cpp returns numeric operands (reg class/index/count, inline constant, literal), instruction size and PC. IsaDecoder can't serve this role: it returns operands only as strings, has no size/PC fields, parses XML at runtime with tinyxml2 8.0.0, is C++17-only and rejects a whole stream on one bad dword.\n- After audit_repo.py promote, build isa_spec_manager's isa_decoder as a test-only static library in a vi_add_test target with its own /W3 flags. Cross-check three ways over the corpus: own decoder, IsaDecoder::DecodeInstructionStream, and llvm-objdump text.\n\n3) Loader.\n- src/gpu_xlat/amdgpu_code_object.cpp reads EM_AMDGPU (224) ELF64: .text, '<k>.kd' in .rodata (parse the 64-byte KD: entry offset, RSRC1/2/3, enable_sgpr bits, WAVE32 bit, FLOAT_DENORM_MODE_32) and NT_AMDGPU_METADATA via a minimal MessagePack reader.\n\n4) IR.\n- CFG from scalar branches; s_setpc/s_swappc are rejected at first.\n- Small typed SSA IR (register → SSA by Braun-style rewrite) with an explicit per-instruction EXEC predicate and a uniform/divergent lattice.\n- Hand-written semantics per opcode from docs/vendor/amd_rdna2_isa.pdf plus the ACO README-ISA errata, because the XML has no semantics.\n- Later passes: exec-mask idiom structurization (s_and_saveexec … s_or exec into if/else), readlane/ballot simplification, DCE. Use shadPS4's passes only as a read-only design reference.\n\n5) HLSL emitter (src/gpu_xlat/hlsl_emitter.cpp).\n- Shader shape: one cs entry with [numthreads(round_up(wg,32),1,1)] and [WaveSize(32)] (SM 6.6), so one guest wave32 is one host wave.\n- Values: SGPR/SCC/VCC/EXEC/M0 as wave-uniform locals; VGPRs as individual uint locals, never dynamically indexed arrays.\n- Control flow: wave-uniform 'uint pc; while(true) switch(WaveReadLaneFirst(pc))' block dispatcher, with VALU writes predicated on (exec >> WaveGetLaneIndex()) & 1.\n- Wave identity: derive guest lane/wave IDs from WaveGetLaneIndex() plus GetGroupWaveIndex() (SM 6.10, if the driver supports it) or a groupshared atomic, not SV_GroupIndex.\n- Cross-lane ops: ballot → WaveActiveBallot().x; readlane/DPP/swizzle → WaveReadLaneAt/QuadReadAcross*.\n- Memory: LDS → groupshared, with [GroupSharedLimit] when the measured D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS allows more than 32 KB; global/flat 64-bit addresses → root RWByteAddressBuffer arena offset (va - base); kernarg → ByteAddressBuffer containing explicit plus COV5 hidden args.\n- Compile with in-tree DXC 1.10.2611.19 through the existing src/gpu/shaders path: -T cs_6_6 (cs_6_10 when the SM 6.10 features are present) -HV 2021 -O3 -denorm ftz|preserve (taken from the KD) -Qembed_debug.\n\n6) Dispatch harness (src/gpu_xlat/dispatch.cpp on vi_gpu).\n- GPU-upload heap for kernarg and inputs, default heap for the arena, READBACK heap for results (no CPU reads of write-combined memory, because CacheCoherentUMA=FALSE).\n- Optional trace UAV recording per-wave PC and register dumps.\n\n7) Differential testing under tests/unit/gpu_xlat, via vi_add_test, correctness only:\n- (a) A CPU RDNA2 wave32 interpreter (src/gpu_xlat/rdna2_interp.cpp, running the same IR/decoded instructions on the job system) against a C++ reference compiled from the same .cl source through a shim header.\n- (b) GPU-translated output against the interpreter: bit-exact for integers, a per-op ULP budget for floats and transcendentals.\n- (c) Decoder against llvm-objdump and IsaDecoder.\n\n8) Measurements via hw_probe, before any decision depends on them: WaveLaneCountMin/Max, WaveSize(32) PSO acceptance, the VARIABLE_GROUPSHARED limit, Int64ShaderOps, SM 6.10 GetGroupWaveIndex support, and spill/occupancy behaviour of high-VGPR translated kernels. Defer wave64, which needs splitting into two host waves with LDS exchange, until the wave32 path is green.\n\nWire it all as a new VI_BUILD_GPU_XLAT CMake switch.",
+   "risks": [
+    "The official Windows LLVM 23.1.7 binaries contain no AMDGPU target, so a multi-hour local source build of clang+lld is needed. The build time on the 258V is not measured, and a Windows host build of libclc for amdgcn-amd-amdhsa-llvm is unverified.",
+    "No published hash exists for the GPUOpen XML zip, so pinning is trust-on-first-use only. Its license is not stated on AMD's page, and MIT is asserted only by third parties until the zip's LICENSE is read.",
+    "The clang default code object version (6) disagrees with AMDGPUUsage.rst (V5). Unpinned builds can silently change ELF e_flags and hidden-kernarg layout.",
+    "Without ROCm device libs or libclc, OpenCL library calls (get_global_id, math) fail at ld.lld --no-undefined. The corpus must use the libclc path or __builtin_amdgcn_* shims, which skews the corpus away from 'typical' AMD-compiled code.",
+    "Forcing [WaveSize(32)] on Xe2 may raise register pressure. About 64 live 32-bit values per lane fit in 128-GRF mode, against 256 VGPRs on RDNA2, so spills or PSO failures are possible. WaveLaneCountMin/Max (16-32) is not backed by a measured profile file in config/.",
+    "EXEC-predicated, PC-dispatcher emulation is semantically safe but slow, and it relies on host-wave convergence that HLSL does not formally guarantee. Uniformity hints (WaveReadLaneFirst) and later structurization are needed.",
+    "D3D does not guarantee a mapping from SV_GroupIndex to waves (hlsl-specs 0048). Guest code that assumes tid/32 = wave id needs virtualized work-item IDs. GetGroupWaveIndex needs SM 6.10 driver support, which is unmeasured on driver 32.0.101.8860.",
+    "RDNA2 LDS up to 64 KB exceeds the default 32 KB groupshared limit unless the Intel driver reports a larger variable-groupshared limit.",
+    "The FP semantics differ. Denorm modes come from the KD RSRC1, v_rcp/v_exp/v_log approximations differ from DXIL intrinsics, and DX10 clamp and IEEE mode bits apply. Differential tests need per-op ULP budgets, and exact equality only for integer code.",
+    "isa_spec_manager bundles tinyxml2 8.0.0, which is within CVE-2024-50614/50615. Its Windows script only supports VS 2015-2022, and MSVC 14.51 /W4 /permissive- buildability is unverified because quarantine code may not be built. Keep it test-only, after audit and promote.",
+    "Wave64 guest code (from -mwavefrontsize64, or console graphics shaders) cannot map 1:1 onto Xe2 (maximum 32 lanes). Cross-half lane ops need groupshared exchange plus barriers and are deferred.",
+    "There is a policy conflict over GPL reuse. CLAUDE.md says no GPL code may be copied into the tree, while SCOPE_AND_LEGAL's 2026-12-09 revision allows private reuse. Treat shadPS4 as read-only until CLAUDE.md is reconciled."
+   ],
+   "open_questions": [
+    "Does the RDNA2 XML in AMD_GPU_MR_ISA_XML_2026_08_06.zip use schema v1.0.0 or v1.1.0? Do its Description strings contain parseable pseudocode such as 'D.u = S0.u + S1.u' that could partly auto-generate semantics? This needs a verified download.",
+    "Is WSL2 available on this machine? It would make the official Linux LLVM-23.1.7-Linux-X64 release (likely AMDGPU-enabled) a quicker alternative to a source build, though it is not Windows-native.",
+    "What do the Arc 140V driver and Agility 1.621 actually report for WaveLaneCountMin/Max, MaxGroupSharedMemoryPerGroupCS, and SM 6.10 (GetGroupWaveIndex, GroupSharedLimit)? config/hardware_profile.json is missing and needs regenerating with hw_probe.",
+    "Does clang 23 OpenCL on gfx1030 enable the private segment buffer or dispatch ptr user SGPRs by default for simple kernels? This decides whether the kernarg ptr is s[0:1] and needs one real compile to confirm.",
+    "Does DXC/DXIL accept WaveReadLaneAt with a non-uniform lane index, which ds_bpermute_b32 needs, or does it require a groupshared fallback?",
+    "Should CLAUDE.md's 'no GPL code copied' rule be updated to match SCOPE_AND_LEGAL's 2026-12-09 revision before shadPS4 IR passes are used beyond reading?"
+   ]
+  },
+  {
+   "topic": "Architecture digest of the GPL/LGPL console HLE and translation projects on disk (KytyPS5, AnyPS5, shadPS4, SharpEmu, Prosperity, WinDurango, XValkyrie, Cxbx-Reloaded-legacy), with lessons for Track B1 (ISA bridge) and B2 (RDNA2 to DXIL shader translator)",
+   "findings": [
+    {
+     "claim": "Provenance: every repo was read at its local HEAD. KytyPS5 d3e32515 (2026-12-04), AnyPS5 1fb8da20 (2026-12-09), shadPS4 6e1902d9 (2026-12-08), SharpEmu 6c34111b (2026-12-08), Prosperity 2ef9b3b8 (2026-10-04), WinDurango ab7717f0 (2026-11-26), XValkyrie ca028920 (2026-12-04), Cxbx-Reloaded-legacy 96aabe72 (2026-04-17). Three of the repos contain agent-instruction files: AnyPS5/AGENTS.md, shadPS4/AGENTS.md and sharpemu/AGENTS.md. I did not open or follow them. Sizes below are git ls-files byte totals measured with a scratch script. Paths are relative to third_party/_quarantine/<repo>/.",
+     "source": "git -C <repo> log -1 on each repo; find for AGENTS.md/CLAUDE.md/.cursorrules/copilot-instructions",
+     "confidence": "verified"
+    },
+    {
+     "claim": "KytyPS5: C++ under GPL-2.0, built with Clang or GCC only (CMake stops with a fatal error on any other compiler). 758 tracked files: src is about 7.1 MB, tests about 5.7 MB, and .cpp totals 11.3 MB across 318 files. Module map: src/loader (ELF, runtimeLinker, guestInstructionPatcher, x64InstructionEmulator), src/kernel (memory, pthread, eventQueue, fileSystem), src/libs (about 100 files of HLE system libraries), src/graphics/{guest_gpu (PM4 and command processor), host_gpu (Vulkan, VMA, page and memory trackers), shader/recompiler, presentation}, src/launcher, and tests (about 80 gtest files).",
+     "source": "KytyPS5__KytyPS5/CMakeLists.txt:106-125; src/loader, src/kernel, src/graphics listings; README.md",
+     "confidence": "verified"
+    },
+    {
+     "claim": "KytyPS5 loading: PS5 ELF images are position-independent and mapped at increasing bases from 0x9_0000_0000 (SYSTEM_RESERVED 0x8_0000_0000 + CODE_BASE_OFFSET 0x1_0000_0000). Relocations are applied and PT_TLS is recorded. An 8 MiB instruction-trampoline region is mapped directly after each image, within rel32 reach, whenever AMD emulation, red-zone protection or guest-TSC scaling is enabled.",
+     "source": "KytyPS5__KytyPS5/src/loader/runtimeLinker.cpp:189-196, 1589-1700",
+     "confidence": "verified"
+    },
+    {
+     "claim": "KytyPS5 TLS: guest code reads its TCB through fs:[0]. The loader rewrites `mov r64, fs:[0]` to `gs:[0x1480 + 8*slot]`, where slot is a TlsAlloc slot that must be below 64 (that offset is the TEB TlsSlots array on Windows). It also replaces fs:[0x28] canary/errno stores with NOPs. Each guest thread gets its own TCB and DTV blocks in guest memory. The 0x1480 offset matches TEB.TlsSlots as computed from the SDK's winternl.h layout.",
+     "source": "KytyPS5__KytyPS5/src/loader/runtimeLinker.cpp:903-1041; third_party/winsdk/c/Include/10.0.28000.0/um/winternl.h:200-205",
+     "confidence": "verified"
+    },
+    {
+     "claim": "KytyPS5 CPU execution and AMD-only handling. Guest code runs natively. guestInstructionPatcher.cpp carries a shadPS4 copyright header, i.e. it shares lineage with shadPS4. It decodes each function, taking function starts from .eh_frame_hdr, and collects rewrite sites for VEX.128 VRSQRTPS, EXTRQ/INSERTQ (only when the host lacks SSE4a), RDPID, CLWB, CLZERO, MONITORX/MWAITX and RDTSC/RDTSCP. It moves forward or backward spans of at least 5 bytes that never contain a branch target (bounded jump tables are resolved) into the trampoline, re-encoding relative and RIP-relative operands with ZydisEncoderDecodedInstructionToEncoderRequest and ZydisEncoderEncodeInstructionAbsolute. When no span fits it falls back to a #UD trap emulated by x64InstructionEmulator (SSE4a and SHA-NI). On Windows it refuses (EXIT) to trap while the SysV red zone is live.",
+     "source": "KytyPS5__KytyPS5/src/loader/guestInstructionPatcher.cpp:1-2, 122-160, 680-726, 945-980, 1060-1180, 1592-1670, 1789; src/loader/x64InstructionEmulator.cpp",
+     "confidence": "verified"
+    },
+    {
+     "claim": "KytyPS5 replacement semantics: VRSQRTPS is computed exactly (double-precision sqrt then divide, with DAZ MXCSR), not with AMD's approximation. MWAITX becomes PAUSE and MONITORX a 3-byte NOP. CLZERO becomes 8 MOVNTI stores. RDTSC becomes EDX:EAX = (TSC*mult)>>32 using BMI2 (RORX/MULX), which leaves RFLAGS untouched. All spills go below the 128-byte guest red zone.",
+     "source": "KytyPS5__KytyPS5/src/loader/guestInstructionPatcher.cpp:818-856, 886-943, 982-998, 1052-1058",
+     "confidence": "verified"
+    },
+    {
+     "claim": "KytyPS5 HLE dispatch: imports are encoded as NID#library#module and resolved against an HLE SymbolDatabase. HLE functions use the KYTY_SYSV_ABI attribute. libSceLibcInternal falls back to libc. Each unresolved import gets a per-record thunk on dedicated pages that calls UnresolvedImportStub(record_id), so the failure is logged with its name.",
+     "source": "KytyPS5__KytyPS5/src/loader/runtimeLinker.cpp:87-186, 1355-1403; src/loader/symbolDatabase.h",
+     "confidence": "verified"
+    },
+    {
+     "claim": "KytyPS5 memory and threads. Guest direct memory is one pagefile-backed section (CreateFileMapping with SEC_COMMIT) plus a writable host alias view. Guest views are mapped into VirtualAlloc2 placeholders (MEM_RESERVE_PLACEHOLDER, MEM_REPLACE_PLACEHOLDER, MEM_COALESCE_PLACEHOLDERS). The guest user range is 0x10_0000_0000 to 0xFB_FFFF_FFFF and the guest page size is 16 KiB. Each guest pthread is one host thread running on a guest-allocated stack (RunOnGuestStack), with TLS created when the thread starts.",
+     "source": "KytyPS5__KytyPS5/src/kernel/memoryAddressSpace.inc:4-60; src/kernel/memory.cpp:30-40, 2642, 2831; src/kernel/pthread.cpp:645-698, 793, 3167, 3202",
+     "confidence": "verified"
+    },
+    {
+     "claim": "KytyPS5 GPU. The PM4 command processor dispatches opcodes through constexpr 256-entry tables. Its Pm4Execution state holds a buffer stack and can block or suspend. Output goes to Vulkan. The shader recompiler is layered: frontend/decode (scalar, vector, memory, image and export ops), frontend/cfg, frontend/translate, then an SSA IR (ir/Value, Block, ValueOpcodes.inc) with explicit Get/Set pseudo-ops for SCC, EXEC, VCC and scalar/vector registers. Passes are SsaRewrite, ConstantPropagation, DCE, MovRelPruning, ReadLaneElimination, ResourceTracking, SrtWalker, ResourceMaterialization and RayQueryTraversal, followed by backend/spirv. The default wave_size is 64.",
+     "source": "KytyPS5__KytyPS5/src/graphics/guest_gpu/command_processor/commandProcessor.h; pm4Dispatch.cpp:7-123; src/graphics/shader/recompiler/ShaderRecompiler.h:19-30; ir/opcodes/ValueOpcodes.inc:1-40; ir/passes/*",
+     "confidence": "verified"
+    },
+    {
+     "claim": "KytyPS5 tests: gtest per subsystem. tests/macosSse4aTests.cpp executes hand-written SSE4a byte blobs (the instruction, a store, then ret) and checks the results. tests/ShaderRecompilerComputeTests.cpp validates SPIR-V with SPIRV-Tools and builds real Vulkan pipelines. CI runs a curated ctest regex.",
+     "source": "KytyPS5__KytyPS5/tests/macosSse4aTests.cpp:1-30; tests/ShaderRecompilerComputeTests.cpp:1646-1660; .github/workflows/build.yml:133",
+     "confidence": "verified"
+    },
+    {
+     "claim": "shadPS4: C++ under GPL-2.0, PS4/GCN only. On Windows it needs the Clang toolchain because PS4_SYSV_ABI is __attribute__((sysv_abi)). 1,222 files: .cpp about 9.6 MB across 488 files, .h about 2.9 MB; aerolib.inl is an 18.6 MB NID name table. Module map: src/core/{kernel (FreeBSD-style vm_map, dynlib, self, exec, address_space), libraries (501 files of HLE), loader, cpu_patches, tls, thread, signals}, src/shader_recompiler/{frontend, ir, backend/spirv}, src/video_core/{amdgpu (Liverpool PM4), renderer_vulkan, buffer_cache, texture_cache}.",
+     "source": "shadps4-emu__shadPS4/documents/building-windows.md:22; src/common/types.h:28; src/ tree; docs/KNOWLEDGE_INDEX.md:242",
+     "confidence": "verified"
+    },
+    {
+     "claim": "shadPS4 loading. Images are placed through the guest vm_map: the main executable at hint 0x400000, shared libraries at 0x8_0000_0000 (system budget) or 0x8000_0000, then relocated. A TrampolineSize = 8 MiB area is mapped right after each image and registered as a patch module. HLE libraries are synthesized as fake dynlib objects with their own symbol tables, so imports bind to HLE and to real modules through the same linker path.",
+     "source": "shadps4-emu__shadPS4/src/core/kernel/self.cpp:437-441, 649, 196-199; src/core/kernel/self_patches.h:28; src/core/kernel/dynlib_hle.cpp:38-80",
+     "confidence": "verified"
+    },
+    {
+     "claim": "shadPS4 instruction patching. The Patches table is keyed by mnemonic: RDTSC/RDTSCP are scaled to the guest rate; EXTRQ/INSERTQ and MOVNTSS/MOVNTSD are replaced when the host lacks SSE4a; on Intel hosts RCPPS/RSQRTPS/VRCPPS/VRSQRTPS are replaced by an AMD-bit-exact lookup using two 2 MiB tables (src/resources/amd_rcp_index_table.bin.zstd and amd_rsqrt_index_table.bin.zstd); fs: TCB MOV/CMP/XOR accesses are rewritten through trampolines on Windows. Sites shorter than 5 bytes that need a trampoline are left to run time, and 4-byte EXTRQ/INSERTQ are interpreted inside the #UD handler. On Windows patching is lazy, on SIGILL or access violation; the ahead-of-time linear sweep runs only on Linux and FreeBSD.",
+     "source": "shadps4-emu__shadPS4/src/core/cpu_patches.cpp:53-93, 264-278, 1022-1047, 1118-1227, 1385-1400, 1513-1547, 3189-3279",
+     "confidence": "verified"
+    },
+    {
+     "claim": "shadPS4 threads, TLS and memory. The guest TCB lives in a TlsAlloc slot on Windows. Guest threads are host threads switched onto guest stacks by the asm routine _runOnAnotherStack, and guest MXCSR starts at 0x9fc0 (FTZ and DAZ set, all exceptions masked). On Windows it reserves every free VA region larger than 16 MiB up to USER_MAX with VirtualAlloc2, and lowers USER_MAX on Windows builds up to 22621 because VirtualAlloc2 is slow there.",
+     "source": "shadps4-emu__shadPS4/src/core/tls.cpp:39-48; src/core/thread.cpp:24-65; src/core/libraries/kernel/threads/stack_asm.cpp:11; src/core/kernel/address_space.cpp:37-55, 107-175",
+     "confidence": "verified"
+    },
+    {
+     "claim": "shadPS4 GPU. The Liverpool PM4 processor runs on a dedicated jthread and uses C++20 coroutine Tasks for the DCB, CCB and ACB queues. The GCN shader recompiler is a yuzu-style microinstruction IR with an opcodes.inc table. Pipeline: decode, CFG, then LowerFp64ToFp32, MovRel bounds analysis, SSA rewrite, constant propagation, ReadLaneElimination, tessellation transforms, RingAccessElimination, ResourceDiscover/Patching, LowerBufferFormatToRaw, the SharedMemory passes and LowerPhisToRegs; then structurization into an abstract syntax list, SsaRepair, LowerWave64Pass, LowerHardwareIntrinsics, DCE and finally SPIR-V.",
+     "source": "shadps4-emu__shadPS4/src/video_core/amdgpu/liverpool.h:156-232; src/shader_recompiler/recompiler.cpp:140-236; src/shader_recompiler/ir/passes/lower_wave64_pass.cpp",
+     "confidence": "verified"
+    },
+    {
+     "claim": "shadPS4 tests: three gtest targets (settings, ngs2, gcn). tests/gcn builds raw GCN instruction encodings with VOP2 builders, translates them to SPIR-V, and runs them as compute on a real Vulkan device through Runner::run<T>. Results are compared to expected values, for example v_add_f32 1.5 + 6.0 = 7.5, NaN propagation, and V_ADD_I32 carry feeding V_ADDC_U32.",
+     "source": "shadps4-emu__shadPS4/tests/CMakeLists.txt; tests/gcn/gcn_test_runner.hpp; tests/gcn/test_gcn_instructions.cpp:196-245",
+     "confidence": "verified"
+    },
+    {
+     "claim": "AnyPS5: C++ under GPL-2.0-only, built with MinGW-w64 GCC on Windows (not MSVC). Very large: 13,650 files, about 101 MB of .cpp in 6,517 files plus 13.5 MB of .hpp. Module map: core/relinker (codegen, elfpatcher, relinker pipeline, wasm), core/libs/prx (PS5 system libraries built as native shared libraries), core/shader/recompiler, core/Decoder, tools/ and docs/dev.",
+     "source": "boykopovar__AnyPS5/README.md; docs/dev/BUILD.md:81; core/ tree",
+     "confidence": "verified"
+    },
+    {
+     "claim": "AnyPS5 execution model: a static relinker with no runtime emulator. It converts a PS5 ELF into a native PE, ELF or Mach-O. The host OS loader then binds its imports to the reimplemented prx libraries, whose exports nid_patcher has renamed to NIDs. The optional --to-intel step lowers AMD-only instructions at conversion time. SyscallScanner recognises SDK-generated inline syscall stubs (mov rax,imm; mov r10,rcx; syscall) and records trap ranges for them. A Windows entry stub builds the argc/argv block and an exit trampoline. WindowsTlsBuilder rewrites guest fs: TLS accesses into trampolines that use PE TLS.",
+     "source": "boykopovar__AnyPS5/docs/dev/ARCHITECTURE.md:14-72; core/relinker/relinker/src/analysis/SyscallScanner.cpp:1-60; core/relinker/elfpatcher/src/windows/WindowsTlsBuilder.cpp; WindowsPePatcher.cpp:35",
+     "confidence": "verified"
+    },
+    {
+     "claim": "AnyPS5 has the broadest AMD-only lowering table of the eight. It covers MONITORX/MWAITX, CLZERO, CPUID host features, RDPRU, MCOMMIT, RDSEED, RDPID, RDTSCP, CLWB/CLFLUSH/CLFLUSHOPT, XSAVEOPT, EXTRQ/INSERTQ (immediate and register forms), MOVNTSS/SD, the (V)RCP/RSQRT PS/SS family, SHA1/SHA256, wide stores and scalar compares. It also has FMA, BMI, MOVBE and MULX lowerings and a red-zone framer. Code is placed in forward or backward instruction windows, or in nearby islands within ±0x100 bytes using padding and return padding.",
+     "source": "boykopovar__AnyPS5/core/relinker/codegen/include/codegen/x86/Amd64OnlySubstitutionTable.hpp; core/relinker/codegen/src/Amd64OnlyConverter.cpp (WindowPlacer, Island); core/relinker/codegen/src/x86/*Lowering.cpp",
+     "confidence": "verified"
+    },
+    {
+     "claim": "AnyPS5 shaders. Pipeline: RdnaDecoder (gfx1013 target plus GCN tables), ControlFlow (graph plus Structurizer), Translation (RDNA to IR), Optimization (SSA, resource tracking and materialization, DenormalFlushEliminator, binding allocation), then SpirvBackend. Results go to a disk shader cache and a Vulkan pipeline journal. RDNA2 MODE rounding bits are tracked strictly. When a device is created, probes compare emulated and native results bit for bit (f32 denormal flush and preserve, f16 NaN conversions) and the native path is enabled only if every result matches.",
+     "source": "boykopovar__AnyPS5/docs/dev/ARCHITECTURE.md:135-180 and the sections 'Shader MODE register access', 'Hardware f32 denormal flush', 'Native f16 conversion NaN results'; core/shader/recompiler/{RdnaDecoder,ControlFlow,IntermediateRepresentation,Translation,Optimization,SpirvBackend}",
+     "confidence": "verified"
+    },
+    {
+     "claim": "AnyPS5 test oracle. tools/hw-oracle runs RDNA assembly on a real AMD GPU (HIP and comgr on Windows, HSA on Linux) and pins the measured per-lane rows as expected values in core/libs/prx/libSceAgcDriver/tests/execution, which has 874 files. Decode coverage is counted against inventories generated from AMD's machine-readable ISA XML (tools/rdna2_isa_forms.txt and tools/gfx1013_isa_forms.txt). The relinker also has a libFuzzer target.",
+     "source": "boykopovar__AnyPS5/docs/dev/HW_ORACLE.md:1-40; docs/dev/PROGRESS.md:23-52; docs/dev/BUILD.md:23",
+     "confidence": "verified"
+    },
+    {
+     "claim": "SharpEmu: C#/.NET under GPL-2.0-or-later, 2,229 .cs files (about 26.9 MB). Projects: SharpEmu.Core (Cpu, Loader, Memory, Runtime), HLE, Libs (614 files), ShaderCompiler, ShaderCompiler.Vulkan, GnmMode, Debugger and GUI.",
+     "source": "sharpemu__sharpemu/src/ (per-project .cs counts from git ls-files)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "SharpEmu execution. DirectExecutionBackend runs guest code natively on dedicated raw OS threads whose run loop is emitted native code, so no CLR frame ever sits under a guest frame; this was done to fix CLR fail-fast crashes. Imports go through per-NID stubs that call back into managed DispatchImport(importIndex, argPack) by reverse P/Invoke, with leaf and trivial-leaf fast paths. #UD (0xC000001D) goes to a VEH. The loader rewrites SSE4a, SHA, RDTSC and cache-line instructions. GuestRedZonePatcher recovers jump tables soundly with a fixed-point data-flow analysis before choosing patch spans. The PS5 main image is loaded at 0x8_0000_0000 and import stubs live at 0x7000_0000_0000.",
+     "source": "sharpemu__sharpemu/src/SharpEmu.Core/Cpu/Native/DirectExecutionBackend.NativeWorker.cs:9-23; DirectExecutionBackend.cs:21-60; DirectExecutionBackend.Imports.cs:318; DirectExecutionBackend.IllegalInstruction.cs:27-28; Loader/GuestRedZonePatcher.cs:12, 360-447, 583-644; Loader/SelfLoader.cs:31, 110-115",
+     "confidence": "verified"
+    },
+    {
+     "claim": "SharpEmu shaders: a Gen5 (RDNA2) IR translated to SPIR-V with separate wave-lowering variants: NativeWave32, NativeWave64, HalfWave64, and EmulatedWave64, in which the two halves of a guest wave meet at a per-wave arrival counter in LDS instead of a workgroup barrier. There is also a CPU wave interpreter (Gen5WaveInterpreter). The xUnit shader tests (93 files) decode raw words and assert on opcode decode and compile success.",
+     "source": "sharpemu__sharpemu/src/SharpEmu.ShaderCompiler/{Gen5ShaderIr.cs, Evaluation/Gen5WaveInterpreter*.cs}; src/SharpEmu.ShaderCompiler.Vulkan/Gen5SpirvTranslator.{EmulatedWave64Lowering,HalfWave64Lowering,NativeWave32Lowering,NativeWave64Lowering}.cs; tests/SharpEmu.ShaderCompiler.Tests/Gen5Float16ArithmeticTests.cs",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Prosperity: C++20 (.cc) under GPL-2.0. First-party code in delta/ is about 6.5 MB (318 .cc plus 233 .h); vendor/ adds about 70 MB. It runs only on Linux x86-64/ARM64 and Android. It is an LLE sandbox: games run with the user's own dumped and decrypted system modules (the quick start passes --configure-ps4-fw with a path to decrypted modules).",
+     "source": "Force67__prosperity/README.md (intro and Quick start); delta/ tree",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Prosperity CPU path. On x86-64 guest code is entered with a plain call; on ARM64 it runs under the FEXCore JIT. code_lift searches the bytes with memmem instead of a full disassembly and rewrites two shapes in place. First, libkernel syscall stubs (`mov rax,imm32; mov r10,rcx; syscall`) become `mov rax, trampoline; call rax`. It must be CALL, not JMP, to keep libkernel's `jb cerror; ret` errno tail. Second, absolute fs:[disp] MOVs. Syscalls go to an lv2 table using FreeBSD/SCE numbers. Host calls use xbyak HostThunks with pause gates.",
+     "source": "Force67__prosperity/delta/cpu/README.md; delta/runtime/code_lift.cc:110-221; delta/cpu/native_host_thunk.cc; delta/kern/README.md",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Prosperity memory: only the guest's hard-coded fixed ranges are reserved up front as PROT_NONE: the libkernel arena (0x2_0000_0000, 64 MiB) and the GNM areas (0xF_C000_0000, 1 GiB). The 64 GiB pool slots are deliberately left unreserved because reserving them regressed every title.",
+     "source": "Force67__prosperity/delta/kern/guest_va_space.cc:1-60",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Prosperity GPU: SPIR-V is the only IR. The GCN/RDNA register file is modelled as Private uint arrays (sgpr[128], vgpr[256]) that spirv-opt's mem2reg promotes, and branchy CFGs become a while/switch state machine, which also handles irreducible graphs. gcn_audit records each instruction's fate (translated, unsupported, dropped or dead). Backends are Vulkan, OpenGL and D3D12. On D3D12, SPIR-V is lowered to HLSL with SPIRV-Cross CompilerHLSL (shader-model selection, push constants turned into a cbuffer, storage buffers as UAV or SRV) and compiled with DXC through IDxcCompiler3 from dxcompiler.dll. tests/check_layering.py enforces the layering.",
+     "source": "Force67__prosperity/delta/gpu/README.md; delta/gpu/gcn/README.md; delta/gpu/d3d12/d3d12_shader.cc:305-420; delta/gpu/d3d12/d3d12_dxc.cc:32-55; delta/gpu/tests/{rhi_conformance_test.cc, rhi_hlsl_corpus.cc, check_layering.py}",
+     "confidence": "verified"
+    },
+    {
+     "claim": "WinDurango: C++ under LGPL-3.0, built with VS2026 and vcpkg. 406 files (.cpp about 1.07 MB in 135 files, .h about 3.3 MB in 178). It has no loader of its own: the ERA title is registered as a UWP package (Add-AppXPackage) and the Windows loader binds its imports to drop-in replacement DLLs, each with an Exports.def. More hooks use Microsoft Detours plus an IAT-slot finder. The README tells users to copy console DLLs (xg_x.dll, AcpHal.dll, ...) out of the title's EmbeddedXvd. There are title-specific hooks for Halo 5, Forza and Peggle 2.",
+     "source": "WinDurango__WinDurango/README.md (Installation); projects/WinDurango.KernelX/src/dllmain.cpp:29-66; src/Hooks.cpp:30-70, 393-436; include/WinDurango.KernelX/{ForzaThreadHook.h, D3D11Peggle2Hook.h}",
+     "confidence": "verified"
+    },
+    {
+     "claim": "WinDurango graphics. D3D11.X is a set of COM wrappers over desktop ID3D11Device2. Interface layouts are generated templates keyed by an XDK ABI version, e.g. abi_t{6,2,13004,0}; where those layouts came from is not stated. D3D12X entry points are MessageBox stubs, one commented as made 'based on how the function looks like in IDA'. There is no GPU command processing, no shader translator and no test suite.",
+     "source": "WinDurango__WinDurango/projects/WinDurango.D3D11X/include/WinDurango.D3D11X/{ID3D11Device.h:51-57, d3d11_x.g.h:950}; projects/WinDurango.D3D12X/WinDurango.D3D12X.cpp",
+     "confidence": "verified"
+    },
+    {
+     "claim": "XValkyrie: C++ under GPL-3.0 that builds with MSVC. 343 files (.cpp about 3.9 MB in 146 files). One static library per directory, with strict layering: core, host, formats/{pe,gdk,appx,pri,xvd}, analysis (detects the console target from imports using xbdepends tables), loader, shader, backends/{graphics: d3d11, dxvk, vulkan; audio; input; surface}, runtime/{common, libs/<dllname>, durango, scarlett}, launcher, and app/{cli, bootstrap (xvboot), gui}.",
+     "source": "sammwyy__xvalkyrie/ARCHITECTURE.md:1-130",
+     "confidence": "verified"
+    },
+    {
+     "claim": "XValkyrie loading and execution. loader::MappedImage reserves SizeOfImage, copies the sections and applies DIR64 relocations. By default it rebases; a fixed base is used only for inspection. It enforces W^X. The guest runs natively on its own thread inside xvboot. Every import goes through one resolver in this order: our registry, then overrides, then an allow-listed real Windows export (System32 only), then a generated stub that prints the import name and exits with 0xE0585301. Manual mapping needs several fixes: RtlAddFunctionTable for the image's unwind data; a reimplemented _CxxThrowException, because the CRT cannot find a manually mapped module; faked GetModuleHandle/GetModuleFileName; and static TLS through a generated tiny DLL that carries the image's TLS template plus one import, so the OS loader sets up its TLS.",
+     "source": "sammwyy__xvalkyrie/ARCHITECTURE.md ('Loading', 'Resolving imports', 'Running'); src/loader/image.cpp:38-102; src/runtime/common/execute.cpp:213, 358, 536, 1437; src/runtime/common/static_tls.cpp:27-31, 151-168",
+     "confidence": "verified"
+    },
+    {
+     "claim": "XValkyrie AMD-only handling and memory. No SSE4a handling exists: a grep of src/ for sse4a, extrq and insertq found nothing. The only #UD vectored handler rewrites CLWB (66 0F AE /6) in place to a flush form. XV_PATCH env-var byte patches are also supported. In xmem, VirtualAlloc with large or 4 MiB pages reserves placeholders, and title physical pages are 64 KiB views of one 16 GiB section committed on use.",
+     "source": "sammwyy__xvalkyrie/src/runtime/common/execute.cpp:1052-1100; ARCHITECTURE.md (runtime/libs xmem)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "XValkyrie GPU and shaders. Translation happens at the API level. d3d11_x wraps desktop D3D11 (or DXVK) using generic per-vtable-slot thunks plus layout tables. d3d12_x/d3d12_xs implement console D3D12.X on host D3D12 or vkd3d. Console GCN/RDNA bytecode is translated straight to HLSL text with no IR, then compiled by DXC or D3DCompiler. Wave operations use a single-lane model: bcnt1(exec) becomes 0 or 1, DPP and readlane read 0. Tests are doctest-style TEST_CASEs that string-match the generated HLSL, plus a synthetic PE corpus. The ARCHITECTURE 'Tests' section is out of date: tests/ also covers d3d12x, console_shader, placement and more.",
+     "source": "sammwyy__xvalkyrie/src/shader/{console_shader_rdna.cpp, console_shader_rdna.hpp:54-59, compiler.cpp:147-170}; src/runtime/libs/d3d12_x/d3d12_x_device.cpp:2649, 3116; tests/console_shader.cpp:120-213; tests/corpus/generate.py; ARCHITECTURE.md 'Tests'",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Cxbx-Reloaded-legacy: C++ under GPL-2.0, built with MSVC as 32-bit, for an x86-32 guest. About 3.3 MB of .cpp in 183 files plus 1.5 MB of headers; import/ holds 18.6 MB of vendored code. Modules: src/loader (cxbxr-ldr), src/core/kernel (EmuKrnl* exports, memory-manager, support/EmuFS, PatchRdtsc), src/core/hle (D3D8, DSOUND, XAPI, Intercept, Patches), src/devices (NV2A LLE) and src/common. No unit tests are tracked.",
+     "source": "Cxbx-Reloaded__Cxbx-Reloaded-legacy/src/ tree; git ls-files (no test files)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Cxbx loading and dispatch. A tiny loader executable at a fixed base reserves the Xbox address ranges before anything else can claim them (a 128 MiB BSS placeholder plus a table of AddressRanges), so the XBE maps at its fixed base 0x0001_0000. Kernel imports come through the XBE kernel thunk table, whose address is XOR-keyed (retail, debug or Chihiro) and which is rewritten in place to host function pointers. Statically linked XDK functions are found by XbSymbolDatabase OOVPA signatures and detoured with subhook. guest fs: accesses are rewritten from a byte-pattern table to EmuFS handlers. RDTSC patching is also byte-pattern based, and the code itself notes false positives in specific titles. There are title-ID hacks, for example for fibers.",
+     "source": "Cxbx-Reloaded__Cxbx-Reloaded-legacy/src/loader/cxbxr-ldr.cpp:36-47; src/common/AddressRanges.h:132; src/common/AddressRanges.cpp:42+; src/core/kernel/init/CxbxKrnl.cpp:144, 329-341; src/core/hle/Intercept.cpp:44, 274; src/core/hle/Patches.cpp:442-516; src/core/kernel/support/EmuFS.cpp:563-575; src/core/kernel/support/PatchRdtsc.cpp:50-65",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Cxbx GPU: D3D8 calls are HLE'd onto D3D9Ex. NV2A vertex and pixel programs are translated into HLSL using templates (CxbxVertexShaderTemplate.hlsl and others). An optional LLE NV2A path (PGRAPH, PFIFO and related units) also exists. Each guest thread is a host thread with a per-thread emulated FS.",
+     "source": "Cxbx-Reloaded__Cxbx-Reloaded-legacy/src/core/hle/D3D8/Direct3D9/{Direct3D9.cpp:100, CxbxVertexShaderTemplate.hlsl}; src/core/hle/D3D8/XbVertexShader.cpp; src/devices/video/EmuNV2A_*.cpp; src/core/kernel/exports/EmuKrnlPs.cpp:111-113",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Cross-project comparison table, one row per project; fields are Language/size | Guest | Load/map | CPU execution | Import/syscall dispatch | Threads/TLS | Memory | GPU/shader IR | AMD-only handling | Tests.\nKytyPS5: C++ Clang/GCC, about 13 MB | PS5 ELF (SysV) | position-independent images at 0x9_0000_0000 and up, relocated, 8 MiB trampoline after each image | native; per-function span relocation (Zydis + Xbyak), #UD fallback | NID#lib#mod to HLE sysv functions; logged stub thunks | 1:1 host threads on guest stacks; fs:[0] rewritten to the TEB TlsSlots gs offset | section + alias + VirtualAlloc2 placeholders, 16 KiB pages | PM4 tables to SSA IR (explicit SCC/EXEC/VCC) to SPIR-V/Vulkan | VRSQRTPS (exact), SSE4a, RDPID, CLWB, CLZERO, MONITORX, RDTSC scaling | about 80 gtest files, CPU byte-blob tests, SPIR-V validation + Vulkan.\nshadPS4: C++ Clang, about 12.5 MB | PS4 ELF (GCN) | vm_map hints, relocated, 8 MiB trampoline | native; lazy patch on SIGILL/AV (ahead-of-time only on Linux) | synthesized HLE dynlibs keyed by NID | host threads on guest stacks; TCB in a TlsAlloc slot; MXCSR 0x9fc0 | reserves all free VA (VirtualAlloc2) | coroutine PM4 to yuzu-style IR (about 30 passes, wave64 lowering) to SPIR-V | SSE4a, AMD-exact RCP/RSQRT tables, RDTSC | per-instruction GPU execution tests.\nAnyPS5: C++ MinGW, about 115 MB | PS5 ELF | static relink to native PE/ELF; OS loader | native; ahead-of-time --to-intel lowering | NID-named exports bound by the OS loader; syscall-stub scanner | libkernel prx threads | guest arena | RDNA decoder to CFG/structurizer to IR to SPIR-V, disk cache + pipeline journal | broadest set (SSE4a, RCP/RSQRT, SHA, CLZERO, RDPRU, MCOMMIT, ...) | 874 execution tests pinned by an AMD hardware oracle; fuzzer.\nSharpEmu: C#, about 27 MB | PS5/PS4 ELF | main image at 0x8_0000_0000 | native on raw OS threads; loader rewrites + VEH | per-NID stubs into reverse P/Invoke | raw OS worker threads | managed VirtualMemory | Gen5 IR to SPIR-V with wave32/64 variants; CPU wave interpreter | SSE4a, SHA, RDTSC, cache-line ops, red zone | 93 xUnit shader test files.\nProsperity: C++20, about 6.5 MB | PS4/PS5 + real firmware (LLE) | bump-allocated modules; fixed ranges reserved | native, or FEX on ARM64; in-place lift of syscall stubs and fs: | lv2 syscall table; per-library HLE/LLE policy | host threads + pause gates | placeholders for hard-coded ranges | SPIR-V only (register arrays + mem2reg); D3D12 via SPIRV-Cross HLSL + DXC | fs:/syscall only | RHI conformance, HLSL corpus, layering check.\nWinDurango: C++ MSVC, about 4.4 MB | Xbox One ERA PE (UWP) | Windows loader | native, unmodified | replacement DLLs by name + Detours/IAT | OS | OS | D3D11.X wrappers; D3D12X stubs; no shader translation | none | none.\nXValkyrie: C++ MSVC, about 4.2 MB | Xbox One + Series PE | manual map, rebase, W^X, RtlAddFunctionTable, TLS-DLL trick | native on a guest thread | one resolver with precedence + fatal stub | dedicated guest thread | xmem placeholders + 16 GiB section | API-level D3D11.X/D3D12.X; RDNA to HLSL text to DXC; single-lane waves | CLWB only | HLSL string-match tests, synthetic PE corpus.\nCxbx-R: C++ MSVC x86-32, about 4.8 MB | Xbox XBE (x86-32) | fixed 0x10000 via loader exe + range reservation | native | thunk-table rewrite + OOVPA-signature detours | host threads + FS emulation | fixed Xbox ranges | D3D8 to D3D9; NV2A to HLSL templates; NV2A LLE | RDTSC byte patterns | none.",
+     "source": "Synthesis of the per-project findings above (same repo paths)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Gap in our tree: src/recompiler/compat.cpp already classifies CPUID, RDTSC, RDTSCP, RDPID and XGETBV as Virtualize hazards and MOVNTSS/MOVNTSD as InlineRewrite, and it maps CLZERO, MONITORX and CLWB ISA sets to required features. It does not flag the RCPPS/RSQRTPS/RCPSS/RSQRTSS (and VEX) family. That family does not fault on Intel, yet both shadPS4 (AMD-exact tables) and KytyPS5 (exact recomputation) patch it. compat.cpp also has no handling for fs:/gs: segment-relative guest TLS accesses or SysV red-zone liveness.",
+     "source": "src/recompiler/compat.cpp:45-151, 220-286; shadps4-emu__shadPS4/src/core/cpu_patches.cpp:269-278, 1032-1035; KytyPS5__KytyPS5/src/loader/guestInstructionPatcher.cpp:949-953",
+     "confidence": "verified"
+    },
+    {
+     "claim": "These APIs exist in our pinned headers: ZydisEncoderEncodeInstructionAbsolute and ZydisEncoderDecodedInstructionToEncoderRequest (Encoder.h:429 and :449), RtlAddFunctionTable and RtlAddGrowableFunctionTable (winnt.h:23831 and :23867), and MapViewOfFile3 (memoryapi.h:1010). config/hardware_profile.json is not on disk, so the Arc 140V WaveLaneCountMin/Max is not yet measured in-tree, although src/gpu/caps.cpp:441-442 records it.",
+     "source": "third_party/zydis/include/Zydis/Encoder.h:429,449; third_party/winsdk/c/Include/10.0.28000.0/um/winnt.h:23831,23867; um/memoryapi.h:1010; ls config/; src/gpu/caps.cpp:441-442",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Lesson 1 (B1 patch engine): use function-scoped, CFG-safe relocation spans placed in a trampoline region next to the image. This beats both linear byte scanning (Cxbx's RDTSC patterns admit false positives; Prosperity's memmem only handles two shapes) and pure trap-and-emulate (unsafe on Windows when a SysV red zone is live; slow on hot paths). The recipe used by KytyPS5, shadPS4 and SharpEmu: get function starts from unwind tables (.eh_frame_hdr for ELF; .pdata RUNTIME_FUNCTION for PE). Decode each function. Pick forward or backward spans of at least 5 bytes that contain no branch target, with jump tables resolved first. Re-encode relative and RIP-relative operands at the trampoline address. Jump back with rel32. Trap only when no span fits. Count every class (found, relocated, trapped, refused).",
+     "source": "KytyPS5__KytyPS5/src/loader/guestInstructionPatcher.cpp:1091-1180, 1592-1670; shadps4-emu__shadPS4/src/core/kernel/self_patches.h:28; sharpemu__sharpemu/src/SharpEmu.Core/Loader/GuestRedZonePatcher.cs:360-447, 583-644; Cxbx PatchRdtsc.cpp:63-65; Prosperity code_lift.cc:113-117",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Lesson 2 (B1 hazard taxonomy): 'the host lacks the instruction' is only half the problem. Some vendor-semantic hazards run silently on Intel and still diverge: RCP/RSQRT approximations (AMD versus Intel), the TSC rate, guest MXCSR defaults (0x9fc0 on PS4/5), MONITORX/MWAITX and CLZERO. Each needs an explicit, tested replacement policy, either AMD-faithful (shadPS4 tables) or IEEE-exact (KytyPS5). Flags, MXCSR and upper YMM state must be preserved, and spills kept below any red zone.",
+     "source": "shadps4-emu__shadPS4/src/core/cpu_patches.cpp:53-93, 1022-1047; src/core/thread.cpp:65; KytyPS5__KytyPS5/src/loader/guestInstructionPatcher.cpp:818-998",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Lesson 3 (B1 host integration): manually mapped guest code has to be made legible to the host OS. Register its unwind data with RtlAddFunctionTable/RtlAddGrowableFunctionTable so VEH and C++ exceptions can unwind through guest frames. Fix up C++ exception module lookup (_CxxThrowException). Provide static TLS, either with XValkyrie's generated TLS DLL or KytyPS5's TEB TlsSlots rewrite. Rewrite segment-relative accesses. Run guest threads on guest-owned stacks. Patch syscall-like sites with CALL so post-call tails still run. MSVC cannot emit sysv_abi, which is why KytyPS5 and shadPS4 require Clang and AnyPS5 requires GCC. HLE for an ELF/SysV guest in our MSVC tree therefore needs generated ABI thunks (Prosperity HostThunk style, or the Zydis encoder plus our exec_buffer) or MASM stubs.",
+     "source": "sammwyy__xvalkyrie/ARCHITECTURE.md 'Running'; src/runtime/common/static_tls.cpp:27-31; KytyPS5__KytyPS5/src/loader/runtimeLinker.cpp:903-1041; Force67__prosperity/delta/runtime/code_lift.cc:203-221; delta/cpu/native_host_thunk.cc; KytyPS5 CMakeLists.txt:106-125; shadPS4 documents/building-windows.md:22; AnyPS5 docs/dev/BUILD.md:81",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Lesson 4 (dispatch): use one resolver with an explicit precedence order, treat HLE libraries as first-class modules, and give every unresolved import a fail-loud stub that carries its name. Examples: shadPS4's synthesized dynlibs, XValkyrie's registry, override, allow-listed export, fatal-stub order, and KytyPS5's UnresolvedImportStub records. Keep title-specific hacks out (WinDurango's Halo 5/Forza/Peggle 2 hooks and Cxbx's title-ID fiber hack are the anti-pattern), which also matches our title-agnostic scope.",
+     "source": "shadps4-emu__shadPS4/src/core/kernel/dynlib_hle.cpp:38-80; sammwyy__xvalkyrie/ARCHITECTURE.md 'Resolving imports'; KytyPS5 runtimeLinker.cpp:87-186; WinDurango KernelX/include/{ForzaThreadHook.h, D3D11Peggle2Hook.h}; Cxbx src/core/hle/Patches.cpp:444-472",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Lesson 5 (B2): the projects that execute RDNA/GCN most faithfully (shadPS4, KytyPS5, AnyPS5, SharpEmu) all use the same layered pipeline: decode, CFG, SSA IR with explicit SCC/VCC/EXEC/M0, passes (resource tracking/SRT walker, readlane elimination, wave64 lowering), structurize, backend. HLSL to DXC is a proven last stage (XValkyrie; Prosperity's D3D12 path), but single-lane wave shortcuts (XValkyrie) are wrong for cross-lane code. The strongest test strategies execute single instructions on the real host GPU against pinned expected values (shadPS4 tests/gcn; AnyPS5's hardware oracle) and are backed by a CPU wave interpreter (SharpEmu), a per-instruction translation audit (Prosperity gcn_audit) and device float probes (AnyPS5 denormal/NaN probes).",
+     "source": "shadps4-emu__shadPS4/src/shader_recompiler/recompiler.cpp:140-236; tests/gcn/test_gcn_instructions.cpp:213-245; boykopovar__AnyPS5/docs/dev/HW_ORACLE.md; sharpemu__sharpemu/src/SharpEmu.ShaderCompiler/Evaluation/Gen5WaveInterpreter.cs; Force67__prosperity/delta/gpu/gcn/README.md; sammwyy__xvalkyrie/tests/console_shader.cpp:181-213",
+     "confidence": "likely"
+    }
+   ],
+   "recommendation": "B1 (ISA bridge, src/recompiler + src/runtime):\n(1) Extend compat classify() in src/recompiler/compat.cpp.\n- Add SemanticHazard \"vendor-approx-reciprocal\" for RCPPS, RCPSS, RSQRTPS and RSQRTSS and their VEX forms, as Strategy::TrampolinePatch with a policy enum {ieee_exact, amd_table}. Default to ieee_exact, because we have no AMD hardware to generate tables.\n- Mark MONITORX as InlineRewrite to NOP3, MWAITX to PAUSE, and CLZERO as TrampolinePatch to 8×MOVNTI.\n- Add a \"guest-TLS segment access\" hazard for fs:/gs: memory operands, and \"guest syscall\" (SYSCALL and INT 0x80) as HleDispatch.\n(2) Add src/recompiler/patcher.{h,cpp} (vi_recomp) that executes a PatchPlan:\n- Take function starts from PE .pdata RUNTIME_FUNCTION entries, or ELF .eh_frame_hdr.\n- Reuse the existing cfg.cpp jump-table recovery to build a per-function branch-target set.\n- Collect forward or backward RelocationSpans of at least 5 bytes that never contain a branch target.\n- Re-encode moved instructions with ZydisEncoderDecodedInstructionToEncoderRequest plus ZydisEncoderEncodeInstructionAbsolute (third_party/zydis/include/Zydis/Encoder.h:449/429) into a vi::runtime::CodeCave from allocate_code_cave(), reserved directly after the image in the same GuestAddressSpace placeholder (KytyPS5/shadPS4 use 8 MiB).\n- Write jmp rel32 plus NOP fill, and fall back to the existing sse4a_veh #UD path only where no span fits.\n- Emit a JSON patch report with found/relocated/trapped/refused counts per class (KytyPS5 GuestInstructionPatchResult style).\n(3) Loader integration:\n- Map at the preferred base through GuestAddressSpace placeholders and MapViewOfFile3.\n- Register .pdata with RtlAddGrowableFunctionTable (winnt.h:23867).\n- Give static TLS a TEB.TlsSlots slot (offset 0x1480, derived from winternl.h); for MSVC-built PE guests, set _tls_index the way XValkyrie's static_tls does.\n- Use a single import resolver: HLE registry, then allow-listed host export, then a generated fail-loud stub carrying (dll, symbol).\n- For ELF/SysV inputs, generate Win64-to-SysV thunks with the Zydis encoder into exec_buffer, and refuse VEH traps while a red zone is live.\n(4) Tests, through vi_add_test:\n- For every rewrite class, a byte-blob differential test like KytyPS5's tests/macosSse4aTests.cpp: run the original semantics through our sse4a.h reference emulator and compare against the trampoline output.\n- Cover the edge cases: EXTRQ/INSERTQ length 0/64, index 64 and above, and register versus immediate forms.\n- Assert that RFLAGS, MXCSR and the upper YMM halves are preserved.\n\nB2 (RDNA2 to DXIL), as a new component src/shader_xlate built with -DVI_BUILD_SHADER_XLATE=ON:\n- Decoder generated from AMD's machine-readable RDNA2 ISA XML (GPUOpen isa_spec_manager is already in quarantine; follow AnyPS5's rdna2/gfx1013 form inventories).\n- CFG and structurizer, then an SSA IR with explicit SCC/VCC/EXEC/M0 get/set pseudo-ops (shadPS4 opcodes.inc / KytyPS5 ValueOpcodes.inc design).\n- Passes: SsaRewrite, ConstProp, ReadLaneElim, ResourceTracking/SrtWalker, Wave64Lowering chosen from the measured WaveLaneCountMin/Max (run hw_probe first; src/gpu/caps.cpp:441), and DCE.\n- An HLSL emitter (ARCHITECTURE Decision B), compiled with the pinned DXC and validated.\n- No single-lane wave approximations.\nTests:\n- (a) Per-instruction D3D12 compute execution tests on the Arc 140V, mirroring shadPS4 tests/gcn.\n- (b) Expected values from a C++ CPU wave interpreter of our IR (SharpEmu Gen5WaveInterpreter pattern) cross-checked against an LLVM-assembled gfx1030 corpus.\n- (c) A per-instruction translation-audit report (Prosperity gcn_audit).\n- (d) Device float probes for denormals and f16 NaNs before enabling native fast paths (AnyPS5).\n\nProcess: read these GPL sources for design only, re-implement in our own code, and record provenance in docs/KNOWLEDGE_INDEX.md. CLAUDE.md and ARCHITECTURE.md Decision H still forbid copying GPL code into the tree, so resolve that conflict with SCOPE_AND_LEGAL's revision before copying anything.",
+   "risks": [
+    "Policy conflict: CLAUDE.md ('no GPL/unlicensed code copied into this tree') and docs/ARCHITECTURE.md Decision H ('GPL code is never copied') contradict docs/SCOPE_AND_LEGAL.md's 2026-12-09 revision, which allows GPL reuse. Copying any code before reconciling them breaks the checked-in constitution. Also, AnyPS5 (GPL-2.0-only) and XValkyrie (GPL-3.0) are license-incompatible with each other if the result is ever distributed.",
+    "WinDurango requires copying console DLLs out of a title's EmbeddedXvd (xg_x.dll, AcpHal.dll, ...). Its D3D11.X layouts (d3d11_x.g.h, keyed by XDK ABI versions) and its D3D12X stubs ('based on how the function looks like in IDA') have unclear provenance and may derive from XDK/NDA material. Treat them as reference-only and do not port their layouts, given the hard line against leaked NDA SDK material.",
+    "Prosperity's LLE model depends on decrypted console firmware modules. That cannot be replicated under our no-decryption and no-console-dump rules, so only its in-place lifting and SPIR-V-to-HLSL/DXC ideas transfer.",
+    "AnyPS5's SyscallScanner embeds byte signatures of SDK-generated stubs (SDK_MPROTECT_INLINE, SDK_MMAP_INLINE). These are knowledge derived from Sony's toolchain output: fine to read, but not to copy into a title-agnostic tool.",
+    "Every PS-side project except SharpEmu (C#) needs Clang or GCC for sysv_abi (KytyPS5 and shadPS4 Clang, AnyPS5 MinGW GCC). Our MSVC-only build cannot lift their HLE calling pattern directly and must generate ABI thunks or MASM stubs.",
+    "Windows VEH dispatch writes below RSP. For SysV (ELF) guests that clobbers the 128-byte red zone, so trap-and-emulate is unsafe unless red-zone liveness is analysed. KytyPS5 hard-exits in that case; shadPS4 and SharpEmu built dedicated static protection.",
+    "Vendor-approximation divergence: RCPPS/RSQRTPS results differ between AMD and Intel. An IEEE-exact replacement (KytyPS5) is deterministic but still not bit-identical to console results. An AMD-exact replacement needs measured AMD tables; shadPS4 ships 2 MiB tables whose generation procedure I could not see (UNVERIFIED), and we have no AMD hardware to regenerate them.",
+    "Arc 140V wave size and float behaviour (denormal flush, f16 NaN handling under DXIL) are unmeasured in-tree: config/hardware_profile.json is absent. Wave64 lowering and float fast paths must wait for hw_probe data.",
+    "XValkyrie's ARCHITECTURE.md 'Tests' section is out of date relative to tests/. AnyPS5 is enormous (about 101 MB of C++) and driven by many env-var switches. Claims from these docs should be spot-checked against code before we rely on them.",
+    "AGENTS.md files in AnyPS5, shadPS4 and SharpEmu are prompt-injection surfaces. They were not read, and audit_repo.py promote must neutralize them."
+   ],
+   "open_questions": [
+    "Which guest binary formats will B1 accept first: PE only (Win64 ABI, no red zone, .pdata available) or also ELF/SysV (red zone, fs:-based TCB, needs ABI thunks)? This changes the TLS, unwind and red-zone work substantially.",
+    "For the RCP/RSQRT family, should the policy be IEEE-exact (KytyPS5-style; testable without AMD hardware) or AMD-faithful? An AMD-faithful policy would need tables we cannot measure ourselves.",
+    "What do WaveLaneCountMin/Max, SM 6.6 [WaveSize] support, and the denormal/f16-NaN behaviour look like on Arc 140V driver 32.0.101.8860? Run hw_probe and the float probes before choosing native wave32 versus emulated wave64 lowering.",
+    "Does the 258V implement CLWB, RDPID, SHA-NI, MOVBE and RDSEED? The host-features JSON from vi::runtime::HostIsa should confirm this before any rewrite is marked mandatory (UNVERIFIED here).",
+    "Should B2 emit HLSL text (debuggable, matching Decision B) or go through SPIR-V plus SPIRV-Cross as Prosperity does? That choice affects whether we take SPIRV-Tools/SPIRV-Cross as new pinned dependencies.",
+    "Can a legitimate gfx1030 test corpus with expected outputs be produced purely from official LLVM (llvm-mc / clang -target amdgcn) plus a CPU interpreter, given that we have no AMD GPU to act as a hardware oracle?"
+   ]
+  },
+  {
+   "topic": "GPU/CPU/power telemetry without admin on Lunar Lake (Core Ultra 7 258V) and Arc 140V: IGCL, PDH, EMI/RAPL, thermal zones, battery. Design for vi_telemetry (Track A, vi_tune).",
+   "findings": [
+    {
+     "claim": "IGCL licensing: the repo's License.txt and LICENSE are the proprietary 'Intel Software License Agreement' (dated 10.07.21), not an OSI license. According to a summary of the text (not read verbatim), it allows use and redistribution of the Control API software and IGCL headers only on Intel platforms and forbids reverse engineering of the binaries. The loader wrapper Source/cApiWrapper.cpp is separately 'SPDX-License-Identifier: MIT'. The igcl_api.h copy vendored in PresentMon has an Intel 'copyrighted materials ... express license' header.",
+     "source": "https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/License.txt ; https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/LICENSE ; https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/Source/cApiWrapper.cpp (line 5) ; third_party/_quarantine/GameTechDev__PresentMon/IntelPresentMon/ControlLib/igcl/igcl_api.h:1-9",
+     "confidence": "likely"
+    },
+    {
+     "claim": "IGCL distribution: the GitHub repo ships only the header, the wrapper library and samples ('IGCL version 1.0'). The README says 'IGCL binaries are distributed as part of Intel Graphics driver package'. It also says the Performance and Telemetry APIs (engine, fan, telemetry, frequency, memory, overclock, PCI, power, temperature) work only for 64-bit applications, which it calls 'a Level0 limitation'.",
+     "source": "https://raw.githubusercontent.com/intel/drivers.gpu.control-library/master/README.md",
+     "confidence": "verified"
+    },
+    {
+     "claim": "On this machine the driver installed C:\\Windows\\System32\\ControlLib.dll (the loader; hard link count 2 shared with DriverStore). The runtime is ...\\DriverStore\\FileRepository\\iigd_dch.inf_amd64_6e3b35432d67cb4c\\IntelControlLib.dll, whose path is stored in the registry value ControlApiPath under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000 (DriverDesc 'Intel(R) Arc(TM) 140V GPU (16GB)', DriverVersion 32.0.101.8860). Both DLLs have file version 1.2.291.0. Both pass Get-AuthenticodeSignature as Valid, catalog-signed by 'Microsoft Windows Hardware Compatibility Publisher'.",
+     "source": "local: ls System32/DriverStore; reg query ...\\0000 /v ControlApiPath, DriverVersion, DriverDesc; GetFileVersionInfoW (scratchpad ver.py); Get-AuthenticodeSignature",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The IGCL loader wrapper loads L\"ControlLib.dll\" (ControlLib32 on x86) with LoadLibraryExW(..., LOAD_LIBRARY_SEARCH_SYSTEM32). In _DEBUG builds it also adds LOAD_LIBRARY_SEARCH_APPLICATION_DIR, which is a DLL-planting risk if copied as-is. It then calls GetProcAddress(\"ctlInit\") and the other entry points.",
+     "source": "third_party/_quarantine/GameTechDev__PresentMon/IntelPresentMon/ControlLib/igcl/cApiWrapper.cpp:46-48,126-130,143-147 (identical in intel/drivers.gpu.control-library Source/cApiWrapper.cpp)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The installed ControlLib.dll 1.2.291.0 does NOT export ctlPowerTelemetryGetV2. It does export ctlPowerTelemetryGet, ctlEngineGetActivity and ctlMemoryGetBandwidth. This explains PresentMon's fallback from V2 to V1 when it gets CTL_RESULT_ERROR_NOT_INITIALIZED.",
+     "source": "local ctypes hasattr() check on C:\\Windows\\System32\\ControlLib.dll; IgclTelemetryProvider.cpp:572-600",
+     "confidence": "verified"
+    },
+    {
+     "claim": "ctlInit contract: ctl_init_args_t has the fields {Size, Version, AppVersion, flags, SupportedVersion, ApplicationUID}. The header says CTL_INIT_FLAG_USE_LEVEL_ZERO (bit 0) 'is usually required for telemetry, performance, frequency related APIs'. PresentMon passes AppVersion=CTL_MAKE_VERSION(CTL_IMPL_MAJOR_VERSION, CTL_IMPL_MINOR_VERSION) (=1.1) with flags=CTL_INIT_FLAG_USE_LEVEL_ZERO.",
+     "source": "igcl_api.h:119-127,575-585,643-647 ; IgclTelemetryProvider.cpp:81-87",
+     "confidence": "verified"
+    },
+    {
+     "claim": "ctl_power_telemetry_t is a set of ctl_oc_telemetry_item_t {bSupported, units, type, value}. Fields: timeStamp (seconds); gpuEnergyCounter (monotonic, J; take the delta over Δt to get W); gpuVoltage; gpuCurrentClockFrequency; gpuCurrentTemperature; globalActivityCounter, renderComputeActivityCounter and mediaActivityCounter (monotonic busy seconds; delta/Δt gives utilization). It also has bools gpuPowerLimited, gpuTemperatureLimited, gpuCurrentLimited, gpuVoltageLimited and gpuUtilizationLimited, plus vram*, totalCardEnergyCounter, psu[5], fanSpeed[5], and the Version>0 fields gpuVrTemp/vramVrTemp/saVrTemp/gpuEffectiveClock/gpuOverVoltagePercent/gpuPowerPercent/gpuTemperaturePercent/vramRead/WriteBandwidth. The doc comment says 'Limited rate of 50 ms, any call under 50 ms will return the same information'.",
+     "source": "igcl_api.h:6576-6583,6699-6790,7288-7311 (V2 struct 7314-7433)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "In this header, CTL_RESULT_ERROR_INSUFFICIENT_PERMISSIONS (0x40000006) is documented only for set or raw-IO functions (ctlI2CAccess, ctlAUXAccess, ctlPanelDescriptorAccess, ctlPixelTransformation*, ctlFan*Set*, ctlFrequencySetRange, ctlPowerSetLimits, ctlGetVblankTimestamp) and for one telemetry getter, ctlMemoryGetBandwidth ('User does not have permissions to query this telemetry'). ctlPowerTelemetryGet, ctlFrequencyGetState, ctlEngineGetActivity and ctlTemperatureGetState document no permission error.",
+     "source": "igcl_api.h:362, 2699-2838, 3424-3512, 4255, 4389, 5257-5310, 5798, 6549, 8252",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED, unelevated (medium IL, UAC-filtered token): ctlInit(USE_LEVEL_ZERO) succeeds (SupportedVersion 0x10001) and enumerates 1 device. ctlPowerTelemetryGet (Version=1) succeeds. Supported fields: timeStamp, gpuEnergyCounter (J; about 0.066 W at near-idle), gpuCurrentClockFrequency (400 MHz at idle), globalActivityCounter, renderComputeActivityCounter, mediaActivityCounter, and the 5 gpu*Limited flags. NOT supported (bSupported=false): gpuVoltage, gpuCurrentTemperature, every vram* field, totalCardEnergyCounter, the VR temps, gpuEffectiveClock, gpuOverVoltagePercent, gpuPowerPercent and gpuTemperaturePercent. So IGCL gives NO GPU temperature on the Arc 140V.",
+     "source": "local probe <home>\\AppData\\Local\\Temp\\claude\\f47589521668feac\\bcd753d9-1a3c-4904-8c00-1ca96068026f\\scratchpad\\igcl_probe.py (struct layouts transcribed from igcl_api.h)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED: ctlEnumFrequencyDomains returns 2 domains: GPU (type 0, min 100, max 1950 MHz) and MEDIA (type 2, min 100, max 1200 MHz). ctlFrequencyGetState works (request/actual/tdp/efficient MHz plus throttleReasons bitmask; voltage -1 = unknown). ctlFrequencyGetThrottleTime returns 0x4000000a (CTL_RESULT_ERROR_UNSUPPORTED_FEATURE). ctlEnumTemperatureSensors returns 0 sensors. ctlEnumPowerDomains returns 0 domains, so ctlPowerGetEnergyCounter and ctlPowerGetLimits are unusable and PL1/PL2 are not readable via IGCL. ctlEnumEngineGroups returns 3 groups (GT, RENDER, MEDIA) and ctlEngineGetActivity works.",
+     "source": "local probes igcl_probe.py and igcl_rate2.py (same scratchpad); enum/flag definitions igcl_api.h:4934-4975,5557-5580,5609-5680,8274-8284",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The missing GPU temperature in IGCL on an Intel iGPU is publicly reported for Arc B390 (Panther Lake iGPU) on driver 32.0.101.8626: 'IGCL reports support flag false and temperature 0' (issue #150, opened 2026-04-04, no maintainer reply). Separately, issue #138 reports vramEnergyCounter/totalCardEnergyCounter returning 0 on B580.",
+     "source": "https://github.com/intel/drivers.gpu.control-library/issues/150 ; https://github.com/intel/drivers.gpu.control-library/issues",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED IGCL refresh and cost (idle GPU, one run): back-to-back ctlPowerTelemetryGet returned a new timeStamp on every call, and gpuEnergyCounter changed about every 1 ms (median), so the documented 50 ms caching is NOT enforced by ControlLib 1.2.291.0. Call latency: median ~59 µs when hammered. When spaced 10-60 ms apart: median ~0.53-0.60 ms, p99 up to ~26 ms. That long tail means IGCL must never be called on a frame-critical thread.",
+     "source": "local probes igcl_rate2.py / igcl_rate3.py (scratchpad)",
+     "confidence": "verified"
+    },
+    {
+     "claim": "PresentMon refuses to call ctlInit if display adapters carry mixed IGCL runtimes (some below 1.2.269.269 and some at 1.3+). It checks this by reading ControlApiPath for every present display adapter via SetupDiOpenDevRegKey(DIREG_DRV) and GetFileVersionInfoW. This machine has a single adapter at 1.2.291.0, so the guard passes.",
+     "source": "IgclControlLibCompatibility.cpp:28-60,140-205,213-258 ; IgclControlLibCompatibility.h:22-28",
+     "confidence": "verified"
+    },
+    {
+     "claim": "PDH (verified unelevated via typeperf): these counter sets exist and return data: GPU Engine (Running Time, Utilization Percentage), GPU Adapter Memory, GPU Process Memory, GPU Local/Non Local Adapter Memory, Processor Information (including Actual Frequency, Processor Frequency, % Processor Performance, % Processor Utility, % Performance Limit, Performance Limit Flags, Parking Status, % C1/C2/C3 Time), Thermal Zone Information, Energy Meter, Power Meter. Processor Information instances are '0,0'..'0,7' plus totals.",
+     "source": "local: typeperf -q / -qx / -sc on Windows 11 build 26340",
+     "confidence": "verified"
+    },
+    {
+     "claim": "GPU Engine instance names have the form pid_<PID>_luid_0x<High>_0x<Low>_phys_0_eng_<N>_engtype_<Type> (763 instances at the time). Three LUIDs appear: 0x0000FE9E has the Arc engine set (3D eng_0, Copy, VideoDecode, VideoProcessing, Compute, GSC, Neural ...; 1.68 GB Shared Usage), 0x00010B89 has nine 3D engines, and 0x00010C0D has a Neural engine. Per-process 3D utilization returned non-zero values for several PIDs. Mapping 0xFE9E to the Arc and the other two LUIDs to Basic Render and the NPU is an inference, not confirmed against DXGI, so filter by the DXGI adapter LUID at runtime.",
+     "source": "local typeperf sampling (scratchpad gpu.csv); D3DKMTOpenAdapterFromLuid(0xFE9E) succeeded",
+     "confidence": "likely"
+    },
+    {
+     "claim": "Task Manager defines overall GPU utilization as 'the percentage utilization of the busiest engine', takes its data 'directly from VidSch and VidMm', and requires WDDM 2.0+ drivers. On integrated GPUs, 'dedicated' means system memory reserved for graphics and 'shared' means normal system memory usable by CPU or GPU.",
+     "source": "https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/",
+     "confidence": "verified"
+    },
+    {
+     "claim": "CPU effective frequency without admin: '\\Processor Information(0,N)\\Actual Frequency' equals Processor Frequency × % Processor Performance / 100 on this build (measured LP0 2208.04 vs 2200×1.00368; LP4 2696.3 vs 2200×1.22561). PresentMon computes CPU MHz the same way (Processor Frequency × % Processor Performance) and collects PDH at most once per second. '% Processor Utility' accounts for P-state and turbo, so it can exceed 100%.",
+     "source": "local typeperf sample; WmiTelemetryProvider.cpp:30-35,353,372 ; https://learn.microsoft.com/troubleshoot/windows-client/performance/cpu-usage-exceeds-100",
+     "confidence": "verified"
+    },
+    {
+     "claim": "'% Performance Limit' read 100 and 'Performance Limit Flags' read 0 when sampled. The flag bits probably mirror the PEP limit reasons PERFORMANCE_LIMIT_THERMAL 0x1, PERFORMANCE_LIMIT_POWER 0x2 and PERFORMANCE_LIMIT_DOMAIN_DEPENDENCY 0x4, but no Microsoft doc ties that counter to those bits.",
+     "source": "local typeperf ; https://learn.microsoft.com/windows-hardware/drivers/ddi/pepfx/ns-pepfx-_pep_ppm_query_perf_constraints",
+     "confidence": "unverified"
+    },
+    {
+     "claim": "MEASURED PDH collection cost (PdhCollectQueryData, 20 samples at 50 ms spacing, unelevated): 6 Processor Information counters × 10 instances median 1.28 ms (max 31 ms); all 763 GPU Engine instances median 0.89 ms (max 5.6 ms); Energy Meter median 0.49 ms; GPU Adapter Memory median 0.09 ms; Thermal Zone median 0.19 ms (max 26 ms). All PdhAddEnglishCounterW calls returned 0.",
+     "source": "local probe scratchpad pdh_cost.py",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Thermal zones are useless for temperature on this Yoga. There is one ACPI zone, \\_TZ.TZ00, with Temperature = 0 and High Precision Temperature = 0, % Passive Limit = 100 and Throttle Reasons = 0. Microsoft documents Temperature in Kelvin, % passive limit 100 = not throttled, and throttle reason 0x1 = thermal, 0x2 = current. % Passive Limit and Throttle Reasons are still worth logging as throttle flags.",
+     "source": "local typeperf ; https://learn.microsoft.com/windows-hardware/design/device-experiences/examples--requirements-and-diagnostics#diagnostics",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The WDDM perf-data path is not populated by the Intel driver. D3DKMTQueryAdapterInfo with KMTQAITYPE_NODEPERFDATA (61), KMTQAITYPE_ADAPTERPERFDATA (62) and KMTQAITYPE_ADAPTERPERFDATA_CAPS (63) returns STATUS_SUCCESS for the Arc LUID, but every field is 0 (Frequency, MaxFrequency, Voltage for nodes 0-13; MemoryFrequency, Power, Temperature, TemperatureMax). MaxFrequency = 0 rules out an 'idle GPU' explanation.",
+     "source": "local probe scratchpad kmt_probe.py; struct definitions third_party/winsdk/c/Include/10.0.28000.0/shared/d3dkmthk.h:2471-2510,2636-2680",
+     "confidence": "verified"
+    },
+    {
+     "claim": "No unelevated CPU or GPU temperature source exists on this machine. PresentMon gets CPU package power ('pkg-pwr') and per-core temperature ('core-temp') from Intel UCI (unified-collector-interface.dll), and that provider throws 'disabled because service is not elevated' when not elevated. The usual MSR-driver route, WinRing0, is flagged by Defender as VulnerableDriver:WinNT/Winring0 / HackTool:Win32/Winring0 (CVE-2020-14979) and must not be used.",
+     "source": "IntelPresentMon/ControlLib/uci/UciTelemetryProvider.cpp:32-35,196-198 ; uci/UciWrapper.h (DllModule unified-collector-interface.dll) ; https://support.microsoft.com/en-us/windows/security/threat-malware-protection/microsoft-defender-antivirus-alert-vulnerabledriver-winnt-winring0",
+     "confidence": "verified"
+    },
+    {
+     "claim": "EMI API (Windows SDK 10.0.28000.0 emi.h): GUID_DEVICE_ENERGY_METER = {45BD8344-7ED6-49cf-A440-C276C933B053}. IOCTL_EMI_GET_VERSION, IOCTL_EMI_GET_METADATA_SIZE, IOCTL_EMI_GET_METADATA and IOCTL_EMI_GET_MEASUREMENT are CTL_CODE(FILE_DEVICE_UNKNOWN, 0..3, METHOD_BUFFERED, FILE_READ_ACCESS), so they need only read access. The V2 structs are EMI_METADATA_V2 {HardwareOEM[16], HardwareModel[16], HardwareRevision, ChannelCount, EMI_CHANNEL_V2 Channels[]} and EMI_MEASUREMENT_DATA_V2 {EMI_CHANNEL_MEASUREMENT_DATA ChannelData[]}. Energy is in picowatt-hours; AbsoluteTime is in 100 ns units.",
+     "source": "third_party/winsdk/c/Include/10.0.28000.0/shared/emi.h:33-120 ; https://learn.microsoft.com/windows-hardware/drivers/powermeter/energy-meter-interface ; https://learn.microsoft.com/windows/win32/api/emi/ns-emi-emi_channel_measurement_data",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED: one EMI device exists: \\\\?\\acpi#genuineintel_-_intel64_family_6_model_189_-_intel(r)_core(tm)_ultra_7_258v#0#{45bd8344-...}. CreateFileW(GENERIC_READ, FILE_SHARE_READ|WRITE) succeeds unelevated. It reports EMI_VERSION_V2, HardwareOEM 'Microsoft', HardwareModel 'PPM', rev 1, and 4 channels in pWh: RAPL_Package0_PKG, RAPL_Package0_DRAM, RAPL_Package0_PP0, RAPL_Package0_PP1. A 1 s sample while the machine was busy (agent and typeperf running, so not an idle baseline): PKG 15.6 W, PP0 9.7 W, DRAM 0.44 W, PP1 0.044 W. So package, core and graphics-plane power are readable without admin.",
+     "source": "local probe scratchpad power_probe.py",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED EMI cadence and cost: 6044 IOCTL_EMI_GET_MEASUREMENT calls in 200 ms produced 163 distinct PKG energy values, so the update granularity is about 1.2 ms. Call cost median 10 µs, p99 352 µs. Microsoft notes that EMI V2 samples all channels of a device on each request.",
+     "source": "local probe power_probe.py ; https://learn.microsoft.com/windows/win32/api/emi/ni-emi-ioctl_emi_get_measurement",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The same RAPL data appears unelevated as PDH '\\Energy Meter(RAPL_Package0_{PKG,PP0,PP1,DRAM})\\{Power,Energy,Time}'. Units derived from samples: Power in mW, Energy in pWh, Time in ms (ΔEnergy 6.694e9 pWh over 1.576 s ≈ 15.29 W, matching Power = 15288). The _Total instance's Power reads 0. I found no Microsoft documentation for this counter set.",
+     "source": "local typeperf -sc 3 on \\Energy Meter(*)",
+     "confidence": "likely"
+    },
+    {
+     "claim": "RAPL domain meaning on Intel client parts: PKG = whole package, PP0 = IA cores (the 'core' zone), PP1 = the 'uncore' zone, usually the integrated GPU, DRAM = memory. What these domains cover on Lunar Lake (memory on package, LP-E island) has not been checked against an Intel source. The two GPU readings also disagree at near-idle: IGCL gpuEnergy gave ~0.066 W, RAPL PP1 gave 0.013-0.044 W, so they must be cross-checked under load.",
+     "source": "https://docs.kernel.org/power/powercap/powercap.html ; https://kernel.googlesource.com/pub/scm/linux/kernel/git/krisman/unicode/+/cfeb007a96b15cafe1b8cc7aa8d43da77a97b7ae/drivers/powercap/intel_rapl_common.c ; https://web.eece.maine.edu/~vweaver/projects/rapl/rapl_support.html",
+     "confidence": "likely"
+    },
+    {
+     "claim": "GetSystemPowerStatus has NO discharge-rate field. It returns only ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag (battery/energy saver), BatteryLifeTime and BatteryFullLifeTime (-1 on AC). The rate comes from IOCTL_BATTERY_QUERY_STATUS, whose BATTERY_STATUS.Rate is in mW (positive = charging, negative = discharging, arbitrary units if BATTERY_CAPACITY_RELATIVE is set), or from CallNtPowerInformation(SystemBatteryState), whose SYSTEM_BATTERY_STATE.Rate is in mW and must be treated as a LONG. BATTERY_WAIT_STATUS lets a caller block until the status or capacity changes instead of polling.",
+     "source": "https://learn.microsoft.com/windows/win32/api/winbase/ns-winbase-system_power_status ; https://learn.microsoft.com/windows/win32/power/battery-status-str ; https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-system_battery_state ; https://learn.microsoft.com/windows/win32/power/battery-wait-status-str ; poclass.h:362-470",
+     "confidence": "verified"
+    },
+    {
+     "claim": "MEASURED on AC at 79%, unelevated: the battery interface \\\\?\\acpi#pnp0c0a#0#{72631e54-...} opens with GENERIC_READ. IOCTL_BATTERY_QUERY_TAG returned tag 1. BATTERY_INFORMATION: Capabilities 0x80000000 (system battery, absolute mWh), Designed 70000 mWh, FullCharged 71390 mWh. BATTERY_STATUS: PowerState 0x1 (on line), Capacity 56740 mWh, Voltage ~8320 mV, Rate 0 mW. CallNtPowerInformation(SystemBatteryState=5) agrees (Max 71390, Remaining 56740, Rate 0). Behaviour on battery and the rate refresh cadence were not tested.",
+     "source": "local probe power_probe.py and inline CallNtPowerInformation check; enum order winnt.h:19934-19941",
+     "confidence": "verified"
+    },
+    {
+     "claim": "Privilege state of the owner's session: Medium Mandatory Level, BUILTIN\\Administrators as 'Group used for deny only' (UAC-filtered), and NOT a member of Performance Log Users (S-1-5-32-559). Every source above (EMI, PDH, IGCL telemetry getters, battery IOCTL, D3DKMT) worked under this token. PresentMon ETW frame capture needs Performance Log Users membership or admin; without admin, processes from other accounts or short-lived processes show as <unknown>.",
+     "source": "local whoami /groups ; third_party/_quarantine/GameTechDev__PresentMon/README.md:51-65 ; PresentMon/Privilege.cpp:10",
+     "confidence": "verified"
+    },
+    {
+     "claim": "The repo already captures AC/DC status, the active power scheme and the effective power mode (PowerRegisterForEffectivePowerModeNotifications with EFFECTIVE_POWER_MODE_V2, which reports BatterySaver/BetterBattery/Balanced/MaxPerformance/GameMode ...) in src/runtime/probe.cpp. It also already has CPU-set and EcoQoS thread policies in src/runtime/include/vi/runtime/thread_policy.h, and frame-time statistics in src/gpu_ext/include/vi/gpu_ext/frame_stats.h. vi_telemetry should reuse these.",
+     "source": "src/runtime/probe.cpp:38-130 ; src/runtime/include/vi/runtime/thread_policy.h:1-80 ; src/gpu_ext/include/vi/gpu_ext/frame_stats.h:4-30 ; https://learn.microsoft.com/windows/win32/api/powersetting/nf-powersetting-powerregisterforeffectivepowermodenotifications",
+     "confidence": "verified"
+    },
+    {
+     "claim": "EcoQoS: a thread that sets THREAD_POWER_THROTTLING_EXECUTION_SPEED in both ControlMask and StateMask via SetThreadInformation(ThreadPowerThrottling) is classified as EcoQoS. The system may then lower its CPU frequency or move it to more power-efficient cores, which suits a background telemetry sampler.",
+     "source": "https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreadinformation ; https://learn.microsoft.com/windows/ai/new-windows-ml/efficiency-tips",
+     "confidence": "verified"
+    }
+   ],
+   "recommendation": "Build vi_telemetry as an out-of-process, no-admin sampler: new component src/telemetry (option VI_BUILD_TELEMETRY, library vi_telemetry, CLI tools/vi_telemetry_probe), with tests via vi_add_test that check correctness, never timing. It has six sources. Every sample stores QueryPerformanceCounter at call time, the source's own timestamp, and RAW cumulative counters (not only rates). Post-processing can then integrate energy and busy time exactly over PresentMon frame windows, which share the same QPC timebase.\n\n(1) EmiSource (CPU/package/GPU-plane power, no admin, verified):\n- Open: SetupDiGetClassDevsW(&GUID_DEVICE_ENERGY_METER, nullptr, nullptr, DIGCF_PRESENT|DIGCF_DEVICEINTERFACE), then SetupDiEnumDeviceInterfaces, then SetupDiGetDeviceInterfaceDetailW, then CreateFileW(path, GENERIC_READ, FILE_SHARE_READ|FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr).\n- Discover: IOCTL_EMI_GET_VERSION (require EMI_VERSION_V2), then IOCTL_EMI_GET_METADATA_SIZE, then IOCTL_EMI_GET_METADATA. Walk EMI_METADATA_V2.Channels with EMI_CHANNEL_V2_NEXT_CHANNEL, assert EmiMeasurementUnitPicowattHours, and select channels by NAME (\"RAPL_Package0_PKG/PP0/PP1/DRAM\"), never by index.\n- Sample: IOCTL_EMI_GET_MEASUREMENT into EMI_MEASUREMENT_DATA_V2[ChannelCount]. W = ΔAbsoluteEnergy × 3.6e-9 / (ΔAbsoluteTime × 1e-7).\n- Cadence: 100 Hz in bench mode (measured ~10 µs per call, ~1.2 ms counter granularity), 10 Hz in monitor mode. Keep the PDH '\\Energy Meter(*)' path only as a fallback or cross-check.\n\n(2) IgclSource (GPU clock, GPU energy, busy time, throttle flags, no admin, verified):\n- Write our own ~100-line loader. LoadLibraryExW(L\"ControlLib.dll\", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32) only (never the application directory). GetProcAddress for ctlInit, ctlClose, ctlEnumerateDevices, ctlGetDeviceProperties, ctlPowerTelemetryGet, ctlEnumFrequencyDomains, ctlFrequencyGetProperties, ctlFrequencyGetState, ctlEnumEngineGroups, ctlEngineGetProperties, ctlEngineGetActivity, ctlEnumTemperatureSensors and ctlEnumPowerDomains. Do NOT bind ctlPowerTelemetryGetV2: driver 1.2.291.0 does not export it.\n- Before init, repeat PresentMon's ControlApiPath version-mismatch check: SetupDiOpenDevRegKey(DIREG_DRV) plus GetFileVersionInfoW.\n- Init with ctl_init_args_t{Size=sizeof, AppVersion=CTL_MAKE_VERSION(1,1), flags=CTL_INIT_FLAG_USE_LEVEL_ZERO}.\n- Sample ctl_power_telemetry_t{Size=sizeof, Version=1} and read only items with bSupported && type==CTL_DATA_TYPE_DOUBLE:\n  - GPU W = ΔgpuEnergyCounter / ΔtimeStamp\n  - GPU busy % = ΔglobalActivityCounter / Δt\n  - 3D/compute busy % = ΔrenderComputeActivityCounter / Δt; media % from mediaActivityCounter\n  - gpuCurrentClockFrequency MHz\n  - gpuPowerLimited / gpuTemperatureLimited / gpuCurrentLimited / gpuVoltageLimited / gpuUtilizationLimited\n  - plus ctlFrequencyGetState for the GPU and MEDIA domains (request / actual / tdp / efficient, CTL_FREQ_THROTTLE_REASON_FLAG_*), and ctlEngineGetActivity for GT/RENDER/MEDIA.\n- Treat the frequency domain max (measured 1950 MHz GPU, 1200 MHz media) as the ceiling. Flag the GPU as 'power-bound' when tdp < request or gpuPowerLimited is set.\n- Cadence: 20 Hz (the header's 50 ms contract) on its OWN thread, because the measured p99 call latency is ~26 ms.\n- Header: bring intel/drivers.gpu.control-library in through quarantine/ (pinned commit), run security/audit_repo.py, then promote it. Use igcl_api.h only (Intel Software License Agreement, Intel-platform use). Add MSVC static_asserts on the struct sizes; ctypes computed sizeof(ctl_power_telemetry_t)=1024 on x64, to be confirmed with MSVC.\n\n(3) PdhSource (no admin, verified):\n- One query via PdhOpenQueryW and PdhAddEnglishCounterW (locale-independent):\n  - CPU, per logical processor: '\\Processor Information(*)\\% Processor Performance', '\\Processor Information(*)\\Processor Frequency', '\\Processor Information(*)\\% Processor Utility', '\\Processor Information(*)\\% Performance Limit', '\\Processor Information(*)\\Performance Limit Flags', '\\Processor Information(*)\\Parking Status'. Effective MHz = Processor Frequency × % Processor Performance / 100; 'Actual Frequency' exists on 26340 but may be absent elsewhere.\n  - GPU: '\\GPU Engine(*)\\Utilization Percentage' (all 763 instances cost ~0.9 ms median), read with PdhGetFormattedCounterArrayW(PDH_FMT_DOUBLE). Filter client-side on pid_<targetPID>, luid_0x%08X_0x%08X and engtype_.\n  - Memory: '\\GPU Process Memory(*)\\Shared Usage', '\\GPU Process Memory(*)\\Local Usage', '\\GPU Adapter Memory(*)\\Shared Usage'.\n  - Thermal flags: '\\Thermal Zone Information(*)\\% Passive Limit', '\\Thermal Zone Information(*)\\Throttle Reasons'.\n- Take the luid string from DXGI_ADAPTER_DESC1.AdapterLuid (HighPart, LowPart) at runtime; never hard-code 0xFE9E. GPU utilization follows the Task Manager convention: busiest engine, with 3D per process and globally.\n- Split CPU into P and LP-E classes with vi::runtime topology EfficiencyClass, not hard-coded LP indices.\n- Cadence: 10 Hz, with a priming PdhCollectQueryData at start.\n\n(4) BatterySource (no admin, verified on AC):\n- GetSystemPowerStatus for AC/DC, percent and saver flag.\n- CallNtPowerInformation(SystemBatteryState) for Rate (mW, signed LONG) and RemainingCapacity.\n- Optionally, per battery: IOCTL_BATTERY_QUERY_TAG, then IOCTL_BATTERY_QUERY_INFORMATION(BatteryInformation) to check the BATTERY_CAPACITY_RELATIVE flag and get FullChargedCapacity, then IOCTL_BATTERY_QUERY_STATUS with BATTERY_WAIT_STATUS{Tag, Timeout=0}.\n- 1 Hz. On DC, report whole-system W = -Rate/1000 and cross-check with ΔRemainingCapacity over 60 s or more.\n\n(5) PowerModeSource: reuse src/runtime/probe.cpp (PowerRegisterForEffectivePowerModeNotifications V2 + PowerGetActiveScheme), event-driven. A change in AC/DC or power mode during a run marks that run invalid.\n\n(6) An optional D3D12 self-source applies only to the in-tree stand-in renderer (QueryVideoMemoryInfo, timestamp queries).\n\nTemperature is deliberately left out. This machine has no unelevated source: IGCL reports 0 sensors, the ACPI thermal zone reads 0 K, and D3DKMT perf data is all zeros. The UCI route needs elevation, and WinRing0 is banned. vi_telemetry uses throttle proxies instead: IGCL limited flags and throttleReasons, tdp vs request, PDH % Performance Limit and flags, and thermal-zone % Passive Limit.\n\nThreads:\n- Each sampler thread is placed on the LP-E class via vi::runtime::set_thread_class(efficiency class) and set to QosLevel::Eco.\n- 10 ms cadence uses CreateWaitableTimerExW(..., CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS).\n- All rates are computed from the source timestamps, so jitter does not matter.\n- Measure and publish the telemetry overhead itself: EMI-only baseline vs full sampler, ΔPKG W.\n\nPer-run outputs for the vi_tune score:\n- power: avg/p95 PKG, PP0 and PP1 W, IGCL GPU W, J/frame (ΔPKG energy / presented frames)\n- GPU: busy % (render), clock actual/tdp vs 1950 MHz, power-bound fraction\n- CPU: effective MHz per class, min % Performance Limit\n- platform: battery W (DC only), power mode, AC/DC.\n\nPrivilege matrix: everything above needs no admin. Only PresentMon/ETW frame capture needs the owner to add the account to Performance Log Users once. The tool detects this with CheckTokenMembership on S-1-5-32-559 and prints instructions; it never self-elevates or changes groups.",
+   "risks": [
+    "IGCL telemetry behaviour is driver-version specific. Driver 32.0.101.8860 (ControlLib 1.2.291.0) exposes no GPU temperature, no power domains and no ctlPowerTelemetryGetV2. Future drivers may add or remove fields or change the 50 ms caching behaviour, so always gate each field on bSupported and record the ControlLib version in every capture.",
+    "IGCL call latency has a heavy tail (measured p99 ~26 ms). Putting it on a frame-critical or shared sampler thread would distort the other cadences.",
+    "RAPL PP1 (0.013-0.044 W) and IGCL gpuEnergyCounter (~0.066 W) disagree at near-idle. Which domain covers what on Lunar Lake (memory on package, LP-E island, media/display engines) is unverified, so neither should be treated as 'GPU power' until cross-validated under controlled load.",
+    "The measured near-idle PKG power (~15.6 W) was taken while the agent and typeperf were running. It is not an idle baseline and must not go into hardware_profile.json as one.",
+    "The observer effect: 100 Hz EMI and 10 Hz PDH sampling (PDH max spikes up to 31 ms) add CPU work and package power on a 17-37 W shared budget (project figure from CLAUDE.md). The telemetry overhead must be measured and subtracted, or at least reported, for every run.",
+    "PDH GPU Engine instances are keyed by PID and LUID. LUIDs differ between adapters (Arc, NPU, Basic Render) and may change across reboots, so resolving the LUID via DXGI at runtime is mandatory. Processes that start or exit during a run change the instance set.",
+    "On DC, the battery Rate is refreshed by firmware (ACPI _BST) at an unknown cadence. It is a coarse, laggy whole-system signal and is unusable on AC (Rate = 0 when not charging).",
+    "Performance Limit Flags bit semantics are inferred from PEP LimitReasons, not documented for the counter. Throttle classification that relies on them could be wrong.",
+    "The IGCL headers are under the proprietary Intel Software License Agreement, not MIT. Vendoring them must go through quarantine, audit and promote and be recorded in config/deps.lock.json. Copying the wrapper's _DEBUG LOAD_LIBRARY_SEARCH_APPLICATION_DIR behaviour would create a DLL-planting hole.",
+    "No CPU or GPU temperature means thermal saturation can only be inferred from throttle proxies and frequency droop. Long sustained runs may be misclassified as power-limited when the cause is thermal.",
+    "Probes were run under a UAC-filtered admin token at medium IL. A true standard-user account is expected to behave the same (the Administrators SID is deny-only), but that was not tested."
+   ],
+   "open_questions": [
+    "Under a fixed GPU load from the stand-in renderer, how do IGCL gpuEnergyCounter W, RAPL PP1 W and (on battery) battery-Rate W minus an idle baseline compare? Which one should vi_tune use as 'GPU power'?",
+    "What are the actual PL1/PL2 and the sustained package-power plateau in each Windows power mode on AC and on battery? IGCL exposes no power domains and MSRs need admin, so this must be inferred empirically from EMI PKG plateaus.",
+    "How often does BATTERY_STATUS.Rate refresh on this Yoga when discharging, and with what granularity (BatteryGranularityInformation)?",
+    "Do IGCL gpu*Limited flags, ctlFrequencyGetState.throttleReasons and PDH Performance Limit Flags actually assert during sustained gaming load and thermal saturation on this chassis? Not observed yet; everything was sampled near idle.",
+    "Does a partial-wildcard PDH path such as '\\GPU Engine(pid_<PID>_*)\\Utilization Percentage' work and lower the cost compared with the full wildcard plus client-side filtering (~0.9 ms measured)?",
+    "Is LUID 0x00010B89 (nine 3D engines) the Microsoft Basic Render Driver, and is 0x00010C0D the NPU? Confirm via DXGI/DXCore enumeration in hw_probe and record it in hardware_profile.json.",
+    "Will the owner add the account to Performance Log Users (a one-time admin action), or should PresentMon capture run elevated per session? The rest of vi_telemetry needs neither."
+   ]
+  }
+ ]
+}
