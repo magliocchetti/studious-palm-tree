@@ -55,8 +55,12 @@ Digest: `docs/research/PHASE1_RESEARCH_DIGEST.md` · full sourced findings (169)
   GPU engine utilization and CPU *Actual Frequency* per core.
 - Process control: only limited-rights knobs (CPU sets, priority, QoS) — anti-cheat-safe; GTA V
   Story Mode supports `-nobattleye` (TU 1.69).
-- Track B2: **official Windows LLVM builds lack the AMDGPU target** → compile the gfx1030 corpus
-  with Ubuntu's LLVM in WSL2 (or a source build); AMD ISA XML license is unstated on GPUOpen.
+- Track B2: **official Windows LLVM builds lack the AMDGPU target**, but **WSL2 Ubuntu already has
+  clang-18/llvm-18 with `amdgcn`** (verified 2026-12-09: OpenCL → gfx1030 code object + disassembly,
+  no sudo needed). Use `__builtin_amdgcn_workitem_id_x()` / `__builtin_amdgcn_workgroup_id_x()`
+  instead of `get_global_id()` with `-nogpulib` (otherwise it compiles to an unresolved library
+  call). Command: `clang-18 -x cl -cl-std=CL2.0 -target amdgcn-amd-amdhsa -mcpu=gfx1030 -nogpulib -O3 -c k.cl`
+  then `llvm-objdump-18 -d --mcpu=gfx1030`. AMD ISA XML license is unstated on GPUOpen.
 
 ## Next — what `CONTINUE` does
 
