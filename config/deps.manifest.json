@@ -1,0 +1,17 @@
+{
+  "_comment": "Pinned, official-vendor-only binary/SDK dependencies. Fetched + verified by tools/fetch_deps.py into third_party/ (git-ignored). Every entry must be from an official vendor channel; see security/DEPENDENCY_AUDIT.md.",
+  "nuget": [
+    { "id": "Microsoft.Windows.SDK.CPP",        "version": "10.0.28000.3231", "dest": "third_party/winsdk",        "purpose": "Windows SDK headers + build tools (rc/mt) without an admin install" },
+    { "id": "Microsoft.Windows.SDK.CPP.x64",    "version": "10.0.28000.3231", "dest": "third_party/winsdk_x64",    "purpose": "Windows SDK x64 import libs (kernel32, d3d12, dxgi, ...)" },
+    { "id": "Microsoft.Direct3D.D3D12",         "version": "1.621.0",         "dest": "third_party/agility_sdk",   "purpose": "D3D12 Agility SDK runtime (D3D12Core.dll) + headers" },
+    { "id": "Microsoft.Direct3D.DXC",           "version": "1.10.2611.19",    "dest": "third_party/dxc",           "purpose": "DirectX Shader Compiler (HLSL->DXIL, SM 6.x) for offline shader/PSO pipeline" },
+    { "id": "Microsoft.Direct3D.DirectStorage", "version": "1.4.0",           "dest": "third_party/directstorage", "purpose": "DirectStorage runtime + GPU decompression" },
+    { "id": "WinPixEventRuntime",               "version": "1.0.240308001",   "dest": "third_party/pix",           "purpose": "PIX markers for GPU/CPU capture" }
+  ],
+  "github_release": [
+    { "repo": "intel/xess", "tag": "v3.0.2", "asset": "XeSS_SDK_3.0.2.zip", "dest": "third_party/xess", "purpose": "Intel XeSS SR / FG / XeLL SDK (Intel-signed redistributables)" }
+  ],
+  "git": [
+    { "url": "https://github.com/zyantific/zydis.git", "ref": "v4.1.1", "dest": "third_party/zydis", "submodules": true, "purpose": "x86-64 decoder/encoder (MIT) for guest code analysis + patching" }
+  ]
+}

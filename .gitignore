@@ -1,0 +1,44 @@
+# ---- NEVER COMMIT: game data, proprietary/reference material, third-party trees ----
+/dumps/
+/ref_docs_local/
+/third_party/
+/docs/vendor/*
+!/docs/vendor/README.md
+
+# ---- Build outputs & caches ----
+/build/
+/out/
+/.venv/
+/.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.pdb
+*.ilk
+*.obj
+*.exe
+*.dll
+*.lib
+*.exp
+*.pso
+*.dxil
+*.cso
+/config/*.local.json
+/config/pso_cache/
+
+# ---- Editors / OS ----
+.vs/
+.vscode/
+*.user
+*.suo
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- Secrets (defense in depth) ----
+.env
+*.pem
+*.key
+*.pfx
+.claude/settings.local.json
