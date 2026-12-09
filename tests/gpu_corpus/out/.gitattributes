@@ -1,0 +1,6 @@
+# Corpus outputs are hashed in manifest.json; git must never rewrite their bytes.
+*.o binary
+*.hsaco binary
+*.s text eol=lf
+*.txt text eol=lf
+*.json text eol=lf

@@ -4,19 +4,19 @@
  "tool_version": "1.0.0",
  "name": "GameTechDev__PresentMon",
  "path": "<repo>\\third_party\\_quarantine\\GameTechDev__PresentMon",
- "audited_at": "2026-12-09T04:09:53Z",
- "verdict": "BLOCK",
+ "audited_at": "2026-12-09T16:35:48Z",
+ "verdict": "REVIEW",
  "summary": {
   "counts": {
-   "HIGH": 2,
-   "MEDIUM": 19,
-   "LOW": 0,
+   "HIGH": 0,
+   "MEDIUM": 11,
+   "LOW": 1,
    "INFO": 0
   },
-  "files": 1195,
-  "bytes": 58560431,
-  "text_files_scanned": 1181,
-  "executables": 2,
+  "files": 1014,
+  "bytes": 56915278,
+  "text_files_scanned": 1002,
+  "executables": 0,
   "archives": 1,
   "bytecode": 0,
   "other_binary": 11,
@@ -24,32 +24,19 @@
   "agent_instruction_files": 1,
   "truncated_scans": 0
  },
- "tree_sha256": "dbb98eb53e937ccde2b9bf9f32ccb8beaafe016d18f985a929263ffa54657050",
+ "tree_sha256": "5420bd7833fe73c3cf0977af6398c06745a932cf4c0eab404ec3b3dba090a208",
  "git": {
   "present": true,
   "remotes": {
    "origin": "https://github.com/GameTechDev/PresentMon.git"
   },
   "active_hooks": [],
-  "head_ref": "refs/heads/main",
-  "head_commit": "02aa0982242107ff8241bf05e814ffea397663be",
+  "head_ref": "(detached)",
+  "head_commit": "95d0312ab564d89f4b98278a3501ba347259f6cb",
   "commit_count": 1
  },
  "submodules": [],
- "executables": [
-  {
-   "file": "Tools/PresentBench.exe",
-   "size": 49152,
-   "sha256": "4a083afb6a305ef03e1a66d2b66c588513ca481125ebcd3b04d9321282d9008a",
-   "type": "PE executable/DLL"
-  },
-  {
-   "file": "Tools/awk.exe",
-   "size": 352768,
-   "sha256": "d97fb11ee1d2f13b9661f180a680b3edc43882c9a998222a8e579129d838138d",
-   "type": "PE executable/DLL"
-  }
- ],
+ "executables": [],
  "archives": [
   {
    "file": "IntelPresentMon/docs/IntelPresentMonSequence.vsdx",
@@ -89,61 +76,6 @@
    "kind": "msbuild_build_event",
    "severity": "MEDIUM",
    "command": "build-scripts\\pre-build.bat"
-  },
-  {
-   "file": "Tests/PresentMonTestData.targets",
-   "line": 4,
-   "kind": "msbuild_exec",
-   "severity": "MEDIUM"
-  },
-  {
-   "file": "cmake/PresentBench2Sdks.cmake",
-   "line": 91,
-   "kind": "cmake_file_download",
-   "severity": "MEDIUM",
-   "url": "${PMON_PRESENTBENCH2_XESS_FG_URL}"
-  },
-  {
-   "file": "cmake/PresentMonCTest.cmake",
-   "line": 250,
-   "kind": "cmake_execute_process",
-   "severity": "MEDIUM",
-   "command": "\\n\" \" COMMAND [==[${PMON_PYTHON_EXECUTABLE}]==] [==[${discovery_script}]==] vstest\\n\" \" --vstest-console [==[${vstest_console}]==]\\n\" \" --test-container [==[$<T"
-  },
-  {
-   "file": "cmake/PresentMonCTest.cmake",
-   "line": 378,
-   "kind": "cmake_execute_process",
-   "severity": "MEDIUM",
-   "command": "\\n\" \" COMMAND [==[${PMON_PYTHON_EXECUTABLE}]==] [==[${discovery_script}]==] gtest\\n\" \" --test-executable [==[$<TARGET_FILE:${ARG_TARGET}>]==]\\n\" \" --output-file"
-  },
-  {
-   "file": "cmake/PresentMonGenerateEnumMetric.cmake",
-   "line": 8,
-   "kind": "cmake_execute_process",
-   "severity": "MEDIUM",
-   "command": "COMMAND \"${PMON_AWK_EXECUTABLE}\" -f \"${PMON_AWK_PROGRAM}\" \"${PMON_METRICS_CSV}\" OUTPUT_FILE \"${PMON_ENUM_METRIC_OUTPUT}\" RESULT_VARIABLE awk_result ERRO"
-  },
-  {
-   "file": "cmake/PresentMonPython.cmake",
-   "line": 10,
-   "kind": "cmake_execute_process",
-   "severity": "MEDIUM",
-   "command": "COMMAND \"${pmon_python_launcher}\" -3 -c \"import sys; assert sys.version_info >= (3, 10); print(sys"
-  },
-  {
-   "file": "cmake/PresentMonPython.cmake",
-   "line": 67,
-   "kind": "cmake_execute_process",
-   "severity": "MEDIUM",
-   "command": "COMMAND ${arguments} WORKING_DIRECTORY \"${PROJECT_SOURCE_DIR}\" RESULT_VARIABLE result COMMAND_ECHO STDOUT ) if(result) message(FATAL_ERROR \"Pres"
-  },
-  {
-   "file": "cmake/PresentMonVisualStudio.cmake",
-   "line": 141,
-   "kind": "cmake_execute_process",
-   "severity": "MEDIUM",
-   "command": "COMMAND \"${vswhere}\" -latest -products * -version \"${version_range}\" -requires Microsoft.Component.MS"
   }
  ],
  "defender": {
@@ -159,22 +91,6 @@
  },
  "findings": [
   {
-   "severity": "HIGH",
-   "rule": "prebuilt_executable",
-   "file": "Tools/PresentBench.exe",
-   "line": null,
-   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
-   "sha256": "4a083afb6a305ef03e1a66d2b66c588513ca481125ebcd3b04d9321282d9008a"
-  },
-  {
-   "severity": "HIGH",
-   "rule": "prebuilt_executable",
-   "file": "Tools/awk.exe",
-   "line": null,
-   "message": "PE executable/DLL in the source tree (cannot be reviewed as source)",
-   "sha256": "d97fb11ee1d2f13b9661f180a680b3edc43882c9a998222a8e579129d838138d"
-  },
-  {
    "severity": "MEDIUM",
    "rule": "agent_instruction_file",
    "file": "AGENTS.md",
@@ -185,7 +101,7 @@
    "severity": "MEDIUM",
    "rule": "download_cmdlet",
    "file": "IntelPresentMon/AppCef/Batch/cef-lock.psm1",
-   "line": 244,
+   "line": 178,
    "message": "PowerShell/.NET download primitive",
    "excerpt": "Invoke-WebRequest -Uri $Uri -OutFile $archivePath"
   },
@@ -235,14 +151,6 @@
   },
   {
    "severity": "MEDIUM",
-   "rule": "msbuild_exec",
-   "file": "Tests/PresentMonTestData.targets",
-   "line": 4,
-   "message": "MSBuild Exec task runs a command during build",
-   "excerpt": "<Exec"
-  },
-  {
-   "severity": "MEDIUM",
    "rule": "download_cmdlet",
    "file": "Tests/pull-aux.ps1",
    "line": 102,
@@ -274,68 +182,27 @@
    "excerpt": "Invoke-RestMethod -Uri $uploadUrl -Method Post -Headers $Headers -InFile $file -ContentType \"application/gzip\""
   },
   {
-   "severity": "MEDIUM",
-   "rule": "cmake_file_download",
-   "file": "cmake/PresentBench2Sdks.cmake",
-   "line": 91,
-   "message": "CMake file(DOWNLOAD) fetches at configure time",
-   "excerpt": "file(",
-   "url": "${PMON_PRESENTBENCH2_XESS_FG_URL}"
-  },
-  {
-   "severity": "MEDIUM",
-   "rule": "cmake_execute_process",
-   "file": "cmake/PresentMonCTest.cmake",
-   "line": 250,
-   "message": "CMake execute_process runs a program at configure time",
-   "excerpt": "\"  execute_process(\\n\"",
-   "command": "\\n\" \" COMMAND [==[${PMON_PYTHON_EXECUTABLE}]==] [==[${discovery_script}]==] vstest\\n\" \" --vstest-console [==[${vstest_console}]==]\\n\" \" --test-container [==[$<T"
-  },
-  {
-   "severity": "MEDIUM",
-   "rule": "cmake_execute_process",
-   "file": "cmake/PresentMonCTest.cmake",
-   "line": 378,
-   "message": "CMake execute_process runs a program at configure time",
-   "excerpt": "\"  execute_process(\\n\"",
-   "command": "\\n\" \" COMMAND [==[${PMON_PYTHON_EXECUTABLE}]==] [==[${discovery_script}]==] gtest\\n\" \" --test-executable [==[$<TARGET_FILE:${ARG_TARGET}>]==]\\n\" \" --output-file"
-  },
-  {
-   "severity": "MEDIUM",
-   "rule": "cmake_execute_process",
-   "file": "cmake/PresentMonGenerateEnumMetric.cmake",
-   "line": 8,
-   "message": "CMake execute_process runs a program at configure time",
-   "excerpt": "execute_process(",
-   "command": "COMMAND \"${PMON_AWK_EXECUTABLE}\" -f \"${PMON_AWK_PROGRAM}\" \"${PMON_METRICS_CSV}\" OUTPUT_FILE \"${PMON_ENUM_METRIC_OUTPUT}\" RESULT_VARIABLE awk_result ERRO"
-  },
-  {
-   "severity": "MEDIUM",
-   "rule": "cmake_execute_process",
-   "file": "cmake/PresentMonPython.cmake",
-   "line": 10,
-   "message": "CMake execute_process runs a program at configure time",
-   "excerpt": "execute_process(",
-   "command": "COMMAND \"${pmon_python_launcher}\" -3 -c \"import sys; assert sys.version_info >= (3, 10); print(sys"
-  },
-  {
-   "severity": "MEDIUM",
-   "rule": "cmake_execute_process",
-   "file": "cmake/PresentMonPython.cmake",
-   "line": 67,
-   "message": "CMake execute_process runs a program at configure time",
-   "excerpt": "execute_process(",
-   "command": "COMMAND ${arguments} WORKING_DIRECTORY \"${PROJECT_SOURCE_DIR}\" RESULT_VARIABLE result COMMAND_ECHO STDOUT ) if(result) message(FATAL_ERROR \"Pres"
-  },
-  {
-   "severity": "MEDIUM",
-   "rule": "cmake_execute_process",
-   "file": "cmake/PresentMonVisualStudio.cmake",
-   "line": 141,
-   "message": "CMake execute_process runs a program at configure time",
-   "excerpt": "execute_process(",
-   "command": "COMMAND \"${vswhere}\" -latest -products * -version \"${version_range}\" -requires Microsoft.Component.MS"
+   "severity": "LOW",
+   "rule": "ip_literal_url",
+   "file": "IntelPresentMon/AppCef/CefNano.args.json",
+   "line": 97,
+   "message": "URL with a literal IP address (local/private)",
+   "excerpt": "\"Command\": \"--remote-allow-origins=http://127.0.0.1:9009\""
   }
  ],
- "findings_truncated": false
+ "findings_truncated": false,
+ "promotion": {
+  "promoted_at": "2026-12-09T17:36:42Z",
+  "destination": "<repo>\\third_party\\GameTechDev__PresentMon",
+  "forced": false,
+  "justification": null,
+  "high_findings_at_promotion": 0,
+  "tree_sha256_verified": "5420bd7833fe73c3cf0977af6398c06745a932cf4c0eab404ec3b3dba090a208",
+  "neutralized_agent_files": [
+   {
+    "from": "AGENTS.md",
+    "to": "AGENTS.md.quarantined-agent-instructions"
+   }
+  ]
+ }
 }

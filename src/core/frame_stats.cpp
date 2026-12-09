@@ -1,10 +1,10 @@
-#include "vi/gpu_ext/frame_stats.h"
+#include "vi/core/frame_stats.h"
 
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
-namespace vi::gpu_ext {
+namespace vi::stats {
 
 double percentile_sorted(std::span<const double> sorted, double p) {
   if (sorted.empty()) return 0.0;
@@ -16,10 +16,14 @@ double percentile_sorted(std::span<const double> sorted, double p) {
   return sorted[idx];
 }
 
+// ceil(fraction * n) clamped to [1, n]; the -1e-9 keeps exact products exact (same trick as above).
+static size_t slowest_count(size_t n, double fraction) {
+  return std::clamp<size_t>(static_cast<size_t>(std::ceil(fraction * static_cast<double>(n) - 1e-9)), 1, n);
+}
+
 static double mean_of_slowest(std::span<const double> sorted, double fraction) {
   if (sorted.empty()) return 0.0;
-  const size_t k = std::clamp<size_t>(static_cast<size_t>(std::ceil(fraction * static_cast<double>(sorted.size()) - 1e-9)),
-                                      1, sorted.size());
+  const size_t k = slowest_count(sorted.size(), fraction);
   double sum = 0;
   for (size_t i = sorted.size() - k; i < sorted.size(); ++i) sum += sorted[i];
   return sum / static_cast<double>(k);
@@ -76,4 +80,12 @@ json::Value to_json(const FrameTimeStats& s) {
   return v;
 }
 
-}  // namespace vi::gpu_ext
+size_t tail_count(size_t n, double pct) {
+  if (n == 0) return 0;
+  if (std::isnan(pct)) pct = 0.0;  // std::clamp passes NaN through, and a NaN -> size_t cast is undefined
+  return slowest_count(n, std::clamp(pct, 0.0, 100.0) / 100.0);
+}
+
+bool tail_sufficient(size_t n, double pct, size_t min_tail) { return n > 0 && tail_count(n, pct) >= min_tail; }
+
+}  // namespace vi::stats

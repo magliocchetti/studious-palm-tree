@@ -1,0 +1,2550 @@
+{
+  "schema": "vi.gpu_corpus.manifest/1",
+  "tool": {
+    "path": "tools/gpu_corpus/build_corpus.py",
+    "version": "1.0.0"
+  },
+  "paths_relative_to": "tests/gpu_corpus",
+  "hash_policy": {
+    "binary": "sha256 of the raw bytes (*.o, *.hsaco)",
+    "text": "sha256 of the bytes after CRLF/CR -> LF (*.cl, *.h, *.json, *.s, *.txt)"
+  },
+  "target": {
+    "triple": "amdgcn-amd-amdhsa",
+    "mcpu": "gfx1030",
+    "wave_size": 32,
+    "code_object_version": 5,
+    "e_machine": 224,
+    "ei_osabi": 64,
+    "ei_abiversion": 3,
+    "e_flags_mach": 54
+  },
+  "toolchain": {
+    "wsl_distro": "Ubuntu 24.04.5 LTS",
+    "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "llvm_objdump": "Ubuntu LLVM version 18.1.3",
+    "llvm_readobj": "Ubuntu LLVM version 18.1.3",
+    "ld_lld": null
+  },
+  "flags": {
+    "base": [
+      "-x",
+      "cl",
+      "-cl-std=CL2.0",
+      "-target",
+      "amdgcn-amd-amdhsa",
+      "-mcpu=gfx1030",
+      "-nogpulib",
+      "-O3"
+    ],
+    "extra_accepted": [
+      "-mcode-object-version=5",
+      "-mno-wavefrontsize64"
+    ],
+    "extra_dropped": [],
+    "defines": [
+      "-DVI_HAVE_AMDGCN_FENCE=1",
+      "-DVI_HAVE_AMDGCN_S_BARRIER=1",
+      "-DVI_HAVE_ATOMIC_FETCH_ADD=1",
+      "-DVI_HAVE_BALLOT_W32=1",
+      "-DVI_HAVE_COPYSIGNF=1",
+      "-DVI_HAVE_DS_BPERMUTE=1",
+      "-DVI_HAVE_F16=1",
+      "-DVI_HAVE_FABSF=1",
+      "-DVI_HAVE_FLOORF=1",
+      "-DVI_HAVE_FMAF=1",
+      "-DVI_HAVE_FMAXF=1",
+      "-DVI_HAVE_FMINF=1",
+      "-DVI_HAVE_READFIRSTLANE=1",
+      "-DVI_HAVE_WORKGROUP_ID_X=1",
+      "-DVI_HAVE_WORKGROUP_ID_Y=1",
+      "-DVI_HAVE_WORKITEM_ID_X=1",
+      "-DVI_HAVE_WORKITEM_ID_Y=1"
+    ],
+    "include": "vi_amdgcn.h"
+  },
+  "commands": {
+    "compile": "clang-18 -x cl -cl-std=CL2.0 -target amdgcn-amd-amdhsa -mcpu=gfx1030 -nogpulib -O3 -mcode-object-version=5 -mno-wavefrontsize64 -DVI_HAVE_AMDGCN_FENCE=1 -DVI_HAVE_AMDGCN_S_BARRIER=1 -DVI_HAVE_ATOMIC_FETCH_ADD=1 -DVI_HAVE_BALLOT_W32=1 -DVI_HAVE_COPYSIGNF=1 -DVI_HAVE_DS_BPERMUTE=1 -DVI_HAVE_F16=1 -DVI_HAVE_FABSF=1 -DVI_HAVE_FLOORF=1 -DVI_HAVE_FMAF=1 -DVI_HAVE_FMAXF=1 -DVI_HAVE_FMINF=1 -DVI_HAVE_READFIRSTLANE=1 -DVI_HAVE_WORKGROUP_ID_X=1 -DVI_HAVE_WORKGROUP_ID_Y=1 -DVI_HAVE_WORKITEM_ID_X=1 -DVI_HAVE_WORKITEM_ID_Y=1 -include vi_amdgcn.h -c kernels/<k>.cl -o <k>.o",
+    "link": null,
+    "disasm": "llvm-objdump-18 -d --mcpu=gfx1030 <obj> > out/<k>.s",
+    "notes": "llvm-readobj-18 --notes --symbols --sections <obj> > out/<k>.notes.txt",
+    "cwd": "a fresh staging directory holding kernels/ and the shim (relative names only)"
+  },
+  "link": {
+    "linker": "ld.lld-18",
+    "available": false,
+    "e_type": "ET_REL",
+    "note": "ld.lld-18 absent in WSL (OA-8): objects stay ET_REL; the kernel descriptor's entry offset is resolved by .rela.rodata"
+  },
+  "wave32_evidence": "-mno-wavefrontsize64 accepted; every kernel descriptor also has ENABLE_WAVEFRONT_SIZE32 (kernel_code_properties bit 10) and metadata .wavefront_size 32",
+  "probes": {
+    "flags": [
+      {
+        "flag": "(base command)",
+        "required": true,
+        "ok": true,
+        "reason": "ok"
+      },
+      {
+        "flag": "-mcode-object-version=5",
+        "required": true,
+        "ok": true,
+        "reason": "ok",
+        "why": "the B2 descriptor/metadata parser targets code object v5; rejection fails the build",
+        "evidence": {
+          "EI_OSABI": 64,
+          "EI_ABIVERSION": 3
+        }
+      },
+      {
+        "flag": "-mno-wavefrontsize64",
+        "required": false,
+        "ok": true,
+        "reason": "ok",
+        "why": "pins wave32; if rejected it is dropped and the kernel descriptor's ENABLE_WAVEFRONT_SIZE32 bit is the wave32 evidence"
+      }
+    ],
+    "builtins": [
+      {
+        "id": "workitem_id_x",
+        "builtin": "__builtin_amdgcn_workitem_id_x",
+        "macro": "VI_HAVE_WORKITEM_ID_X",
+        "ok": true,
+        "reason": "ok",
+        "expect": [],
+        "evidence": []
+      },
+      {
+        "id": "workitem_id_y",
+        "builtin": "__builtin_amdgcn_workitem_id_y",
+        "macro": "VI_HAVE_WORKITEM_ID_Y",
+        "ok": true,
+        "reason": "ok",
+        "expect": [],
+        "evidence": []
+      },
+      {
+        "id": "workgroup_id_x",
+        "builtin": "__builtin_amdgcn_workgroup_id_x",
+        "macro": "VI_HAVE_WORKGROUP_ID_X",
+        "ok": true,
+        "reason": "ok",
+        "expect": [],
+        "evidence": []
+      },
+      {
+        "id": "workgroup_id_y",
+        "builtin": "__builtin_amdgcn_workgroup_id_y",
+        "macro": "VI_HAVE_WORKGROUP_ID_Y",
+        "ok": true,
+        "reason": "ok",
+        "expect": [],
+        "evidence": []
+      },
+      {
+        "id": "fmaf",
+        "builtin": "__builtin_fmaf",
+        "macro": "VI_HAVE_FMAF",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "v_fma(c|mk|ak)?_f32(_e32|_e64)?"
+        ],
+        "evidence": [
+          "v_fmac_f32_e32"
+        ]
+      },
+      {
+        "id": "fminf",
+        "builtin": "__builtin_fminf",
+        "macro": "VI_HAVE_FMINF",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "v_min_f32(_e32|_e64)?"
+        ],
+        "evidence": [
+          "v_min_f32_e32"
+        ]
+      },
+      {
+        "id": "fmaxf",
+        "builtin": "__builtin_fmaxf",
+        "macro": "VI_HAVE_FMAXF",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "v_max_f32(_e32|_e64)?"
+        ],
+        "evidence": [
+          "v_max_f32_e32"
+        ]
+      },
+      {
+        "id": "floorf",
+        "builtin": "__builtin_floorf",
+        "macro": "VI_HAVE_FLOORF",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "v_floor_f32(_e32|_e64)?"
+        ],
+        "evidence": [
+          "v_floor_f32_e32"
+        ]
+      },
+      {
+        "id": "fabsf",
+        "builtin": "__builtin_fabsf",
+        "macro": "VI_HAVE_FABSF",
+        "ok": true,
+        "reason": "ok",
+        "expect": [],
+        "evidence": []
+      },
+      {
+        "id": "copysignf",
+        "builtin": "__builtin_copysignf",
+        "macro": "VI_HAVE_COPYSIGNF",
+        "ok": true,
+        "reason": "ok",
+        "expect": [],
+        "evidence": []
+      },
+      {
+        "id": "amdgcn_fence",
+        "builtin": "__builtin_amdgcn_fence",
+        "macro": "VI_HAVE_AMDGCN_FENCE",
+        "ok": true,
+        "reason": "ok",
+        "expect": [],
+        "evidence": []
+      },
+      {
+        "id": "amdgcn_s_barrier",
+        "builtin": "__builtin_amdgcn_s_barrier",
+        "macro": "VI_HAVE_AMDGCN_S_BARRIER",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "s_barrier"
+        ],
+        "evidence": [
+          "s_barrier"
+        ]
+      },
+      {
+        "id": "atomic_fetch_add",
+        "builtin": "__atomic_fetch_add",
+        "macro": "VI_HAVE_ATOMIC_FETCH_ADD",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "global_atomic_add(_rtn)?"
+        ],
+        "evidence": [
+          "global_atomic_add"
+        ]
+      },
+      {
+        "id": "readfirstlane",
+        "builtin": "__builtin_amdgcn_readfirstlane",
+        "macro": "VI_HAVE_READFIRSTLANE",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "v_readfirstlane_b32"
+        ],
+        "evidence": [
+          "v_readfirstlane_b32"
+        ]
+      },
+      {
+        "id": "ballot_w32",
+        "builtin": "__builtin_amdgcn_ballot_w32",
+        "macro": "VI_HAVE_BALLOT_W32",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "v_cmp_.*"
+        ],
+        "evidence": [
+          "v_cmp_lt_u32_e64"
+        ]
+      },
+      {
+        "id": "ds_bpermute",
+        "builtin": "__builtin_amdgcn_ds_bpermute",
+        "macro": "VI_HAVE_DS_BPERMUTE",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "ds_bpermute_b32"
+        ],
+        "evidence": [
+          "ds_bpermute_b32"
+        ]
+      },
+      {
+        "id": "f16",
+        "builtin": "cl_khr_fp16 (half)/(float) casts",
+        "macro": "VI_HAVE_F16",
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "v_cvt_f16_f32(_e32|_e64)?",
+          "v_cvt_f32_f16(_e32|_e64)?"
+        ],
+        "evidence": [
+          "v_cvt_f16_f32_e32",
+          "v_cvt_f32_f16_e32"
+        ]
+      },
+      {
+        "id": "pragma_fp_contract_off",
+        "builtin": "#pragma OPENCL FP_CONTRACT OFF",
+        "macro": null,
+        "ok": true,
+        "reason": "ok",
+        "expect": [
+          "v_mul_f32(_e32|_e64)?",
+          "v_add_f32(_e32|_e64)?"
+        ],
+        "evidence": [
+          "v_add_f32_e32",
+          "v_mul_f32_e32"
+        ]
+      }
+    ]
+  },
+  "inputs": {
+    "shim": {
+      "path": "vi_amdgcn.h",
+      "sha256": "eb8879560bc2034effa1baea6cb339abff8af5106a53d03f55d808c06e13bcac"
+    },
+    "spec": {
+      "path": "corpus_spec.json",
+      "sha256": "830429c80b26ef67e81d6dfaef04e1b06e910bb29d88a0e12c3f78c1add6cdc9"
+    }
+  },
+  "conventions": {
+    "grid": "number of work-groups per dimension (D3D Dispatch style); global size = grid * workgroup_size",
+    "wave": "wave32; lane = flattened local id % 32, wave = flattened local id / 32",
+    "scalar_value": "a number, or 'wg.x' / 'wg.y' = the work-group size of the dispatch in that dimension",
+    "arg_index": "0-based position of the argument in the kernel signature; it selects the input stream",
+    "init": "buffer contents before the dispatch, from the generator named in 'gen' (see generators)",
+    "expect_mnemonics": "regexes; each must fullmatch at least one instruction mnemonic in out/<k>.s"
+  },
+  "generators": {
+    "prng": "splitmix64 (state += 0x9E3779B97F4A7C15; z = (z ^ z>>30) * 0xBF58476D1CE4E5B9; z = (z ^ z>>27) * 0x94D049BB133111EB; z ^ z>>31), one draw per element, initial state = (seed << 32) | arg_index; implemented in ref/vi_corpus_ref.h",
+    "zero": "all bytes zero",
+    "u32": "element = (uint32)(z >> 32)",
+    "u32_below": "element = (uint32)(z >> 32) % bound",
+    "u64": "element = z",
+    "f32": "bits = sign << 31 | (127 + e) << 23 | (uint32)(z >> 41); e = emin + ((z >> 8) & 0xFFFF) % (emax - emin + 1); sign = signed ? (z & 1) : 0. Never zero, denormal, Inf or NaN."
+  },
+  "forbidden_mnemonics": [
+    "s_swappc_b64",
+    "s_setpc_b64",
+    "s_getpc_b64"
+  ],
+  "determinism": {
+    "passes": 2,
+    "identical": true
+  },
+  "kernels": [
+    {
+      "name": "k00_fill_u32",
+      "summary": "fill with a constant; bounds check leaves the tail untouched",
+      "cl": {
+        "path": "kernels/k00_fill_u32.cl",
+        "sha256": "9946bf1bb311cf654fabc518449c6474d60a69ce41dae78a55fbe433153a217b"
+      },
+      "object": {
+        "path": "out/k00_fill_u32.o",
+        "sha256": "b5aa8fbec402b43e21cc869a5dba51ad84da822cfeef6eee0b62f5872cd16da3",
+        "bytes": 2280
+      },
+      "disasm": {
+        "path": "out/k00_fill_u32.s",
+        "sha256": "6d7c9ae15a031a2321cb4de81112fcac7d790015164bccfc36ea9e071e8a96be"
+      },
+      "notes": {
+        "path": "out/k00_fill_u32.notes.txt",
+        "sha256": "2aa29b8855da8c6d152d63c88525bc14e09e81661192c5ec4caea45d37acd3dc"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k00_fill_u32.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 20
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 9,
+        "vgpr_count": 3,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 20,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 320,
+          "access": "read_write",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 1280
+        },
+        {
+          "index": 1,
+          "name": "value",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 8,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 3237998097
+        },
+        {
+          "index": 2,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 12,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 300
+        },
+        {
+          "index": 3,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 16,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        5,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k00_fill_u32.h",
+        "function": "vi::gpu_corpus::ref_k00_fill_u32",
+        "args_struct": "vi::gpu_corpus::K00Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "global_store_dword",
+        "s_and_saveexec_b32|v_cmpx_.*"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k01_vec_add_i32",
+      "summary": "32-bit wrapping vector add",
+      "cl": {
+        "path": "kernels/k01_vec_add_i32.cl",
+        "sha256": "c16017399ccc1444e4b3198c3600355802200aeb77cf48d705c9358c1d983d4c"
+      },
+      "object": {
+        "path": "out/k01_vec_add_i32.o",
+        "sha256": "d33712587fa0c2da60318cc8ce3a292174cf7f4e71de48d5d6aee8a690647cfb",
+        "bytes": 2472
+      },
+      "disasm": {
+        "path": "out/k01_vec_add_i32.s",
+        "sha256": "9d297bd04a6f7f75177c6d7bed5f5ffebff19bfc9c5c64add38650049a2dd722"
+      },
+      "notes": {
+        "path": "out/k01_vec_add_i32.notes.txt",
+        "sha256": "185d192a9a7542271fddbe92a7e27d76dd0a5d1d3e72e4f00adea79fa4a1e97a"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k01_vec_add_i32.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 32
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 9,
+        "vgpr_count": 6,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 32,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "a",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "i32",
+          "count": 1000,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 4000
+        },
+        {
+          "index": 1,
+          "name": "b",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "i32",
+          "count": 1000,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 4000
+        },
+        {
+          "index": 2,
+          "name": "c",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 16,
+          "value_kind": "global_buffer",
+          "elem": "i32",
+          "count": 1024,
+          "access": "read_write",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 4096
+        },
+        {
+          "index": 3,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 24,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 1000
+        },
+        {
+          "index": 4,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 28,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        16,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k01_vec_add_i32.h",
+        "function": "vi::gpu_corpus::ref_k01_vec_add_i32",
+        "args_struct": "vi::gpu_corpus::K01Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "v_add_nc_u32(_e32|_e64)?",
+        "global_load_dword"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k02_saxpy_f32",
+      "summary": "y = a*x + y as separate multiply and add (no contraction)",
+      "cl": {
+        "path": "kernels/k02_saxpy_f32.cl",
+        "sha256": "c6770564cd32f83c468d0cef62e72779d87ffb750e5d4ceb65a8f076937b2f1d"
+      },
+      "object": {
+        "path": "out/k02_saxpy_f32.o",
+        "sha256": "c1e14abcfd54f5691235f3b7b76418ada510dc749a096e7f1c521c3d0cc2ce8b",
+        "bytes": 2376
+      },
+      "disasm": {
+        "path": "out/k02_saxpy_f32.s",
+        "sha256": "980e320a7229a8f0fa731f56b960f740a04b14f63cb1ff9854a44c6dc34ed248"
+      },
+      "notes": {
+        "path": "out/k02_saxpy_f32.notes.txt",
+        "sha256": "5fb29f52c8f27aa4ebfdf13f37e252399cfa8baa87c7c7c291264b397484594f"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k02_saxpy_f32.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 28
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 10,
+        "vgpr_count": 4,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 28,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "x",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "f32",
+          "count": 500,
+          "access": "read",
+          "init": {
+            "gen": "f32",
+            "emin": 0,
+            "emax": 1,
+            "signed": false
+          },
+          "bytes": 2000
+        },
+        {
+          "index": 1,
+          "name": "y",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "f32",
+          "count": 512,
+          "access": "read_write",
+          "init": {
+            "gen": "f32",
+            "emin": 0,
+            "emax": 1,
+            "signed": false
+          },
+          "bytes": 2048
+        },
+        {
+          "index": 2,
+          "name": "a",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 16,
+          "value_kind": "by_value",
+          "type": "f32",
+          "value": 1.5
+        },
+        {
+          "index": 3,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 20,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 500
+        },
+        {
+          "index": 4,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 24,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        8,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k02_saxpy_f32.h",
+        "function": "vi::gpu_corpus::ref_k02_saxpy_f32",
+        "args_struct": "vi::gpu_corpus::K02Args"
+      },
+      "ulp_budget": 1,
+      "builtins_used": [
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "v_mul_f32(_e32|_e64)?",
+        "v_add_f32(_e32|_e64)?"
+      ],
+      "ulp_note": "the reference is exact (one RN multiply, one RN add); 1 ulp admits a backend that fuses them, which on these all-positive inputs moves the result by at most 1 ulp",
+      "forbid_mnemonics": [
+        "v_fma.*",
+        "v_mac.*",
+        "v_mad_f32.*"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k03_int_alu",
+      "summary": "add/sub/mul_lo/mul_hi(u,i)/shl/lshr/ashr/and/or/xor/min(u,i)/max(u,i)/bitfield extract",
+      "cl": {
+        "path": "kernels/k03_int_alu.cl",
+        "sha256": "159fda38a1d5aebc2fe09305fd4410a265dd8213c54650bcfa176136f8a43118"
+      },
+      "object": {
+        "path": "out/k03_int_alu.o",
+        "sha256": "42d2bdaef4af1611dbfcbbfaa005cd18d1e66917c8a2f4adb01bd81e9d0023ab",
+        "bytes": 2592
+      },
+      "disasm": {
+        "path": "out/k03_int_alu.s",
+        "sha256": "9bcae2e61860df24d7892ca487eea1938080f637d74fa3a721bfec192ddf77f9"
+      },
+      "notes": {
+        "path": "out/k03_int_alu.notes.txt",
+        "sha256": "7bb19f51df3935b3b4680fdadca7480bae9bc9094278aa1a6f081bfea4945ff4"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k03_int_alu.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 32
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 9,
+        "vgpr_count": 20,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 32,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "a",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 250,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 1000
+        },
+        {
+          "index": 1,
+          "name": "b",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 250,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 1000
+        },
+        {
+          "index": 2,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 16,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 4000,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 16000
+        },
+        {
+          "index": 3,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 24,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 250
+        },
+        {
+          "index": 4,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 28,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k03_int_alu.h",
+        "function": "vi::gpu_corpus::ref_k03_int_alu",
+        "args_struct": "vi::gpu_corpus::K03Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "v_mul_hi_u32",
+        "v_mul_hi_i32",
+        "v_mul_lo_u32",
+        "v_ashrrev_i32(_e32|_e64)?",
+        "v_lshrrev_b32(_e32|_e64)?",
+        "v_lshlrev_b32(_e32|_e64)?",
+        "v_min_u32(_e32|_e64)?",
+        "v_max_i32(_e32|_e64)?",
+        "v_bfe_u32"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k04_f32_alu",
+      "summary": "fma/fmin/fmax/floor/fabs/copysign/mul/sub through the shim builtins",
+      "cl": {
+        "path": "kernels/k04_f32_alu.cl",
+        "sha256": "8a1be7c618f07fe2e17b08e9747c5f9bad7bb7570f905ceeeb1240cf2ed87f9c"
+      },
+      "object": {
+        "path": "out/k04_f32_alu.o",
+        "sha256": "622b21707c70b0bffbde1aa04aa61fce5951320dda69251ea0878bb4e9de8955",
+        "bytes": 2624
+      },
+      "disasm": {
+        "path": "out/k04_f32_alu.s",
+        "sha256": "7f287b7894d9440f78b1fcf11b933be713a0fe38e155a91cd4958bf1099ea70b"
+      },
+      "notes": {
+        "path": "out/k04_f32_alu.notes.txt",
+        "sha256": "caeb4fa38f0f45009655f99bdf7ce764c31e2dd0572f19ae5205de0a5c560668"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k04_f32_alu.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 40
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 10,
+        "vgpr_count": 12,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 40,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "a",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "f32",
+          "count": 256,
+          "access": "read",
+          "init": {
+            "gen": "f32",
+            "emin": -1,
+            "emax": 1,
+            "signed": true
+          },
+          "bytes": 1024
+        },
+        {
+          "index": 1,
+          "name": "b",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "f32",
+          "count": 256,
+          "access": "read",
+          "init": {
+            "gen": "f32",
+            "emin": -1,
+            "emax": 1,
+            "signed": true
+          },
+          "bytes": 1024
+        },
+        {
+          "index": 2,
+          "name": "c",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 16,
+          "value_kind": "global_buffer",
+          "elem": "f32",
+          "count": 256,
+          "access": "read",
+          "init": {
+            "gen": "f32",
+            "emin": -1,
+            "emax": 1,
+            "signed": false
+          },
+          "bytes": 1024
+        },
+        {
+          "index": 3,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 24,
+          "value_kind": "global_buffer",
+          "elem": "f32",
+          "count": 2048,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 8192
+        },
+        {
+          "index": 4,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 32,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 256
+        },
+        {
+          "index": 5,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 36,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k04_f32_alu.h",
+        "function": "vi::gpu_corpus::ref_k04_f32_alu",
+        "args_struct": "vi::gpu_corpus::K04Args"
+      },
+      "ulp_budget": 1,
+      "builtins_used": [
+        "copysignf",
+        "fabsf",
+        "floorf",
+        "fmaf",
+        "fmaxf",
+        "fminf",
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "v_fma(c|mk|ak)?_f32(_e32|_e64)?",
+        "v_min_f32(_e32|_e64)?",
+        "v_max_f32(_e32|_e64)?",
+        "v_floor_f32(_e32|_e64)?",
+        "v_mul_f32(_e32|_e64)?",
+        "v_sub_f32(_e32|_e64)?"
+      ],
+      "ulp_note": "slots 1..7 are single IEEE operations (exact); slot 0 is a fused fma on all-positive operands, and 1 ulp admits a backend that cannot fuse",
+      "dropped": []
+    },
+    {
+      "name": "k05_i64_alu",
+      "summary": "64-bit add/sub/mul/xor/shl/lshr/ashr/signed-select",
+      "cl": {
+        "path": "kernels/k05_i64_alu.cl",
+        "sha256": "96fcb2fd4c602f96aebf482b5839490f55a2d7b5fedf67dc177d64c3778d8fa4"
+      },
+      "object": {
+        "path": "out/k05_i64_alu.o",
+        "sha256": "07ff17eade7165d2c012d91c5c340d9b108966b87195425e231e3e2019e94de3",
+        "bytes": 2592
+      },
+      "disasm": {
+        "path": "out/k05_i64_alu.s",
+        "sha256": "4d5de38272fdb40ab3653dd60a38e9ee056bb37e6824b148f14d0dd0b76ec792"
+      },
+      "notes": {
+        "path": "out/k05_i64_alu.notes.txt",
+        "sha256": "4553aeeac589fbd43a04ae0bddbb38d4587c5a030e9ea3239701706b687e2233"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k05_i64_alu.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 32
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 9,
+        "vgpr_count": 22,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 32,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "a",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u64",
+          "count": 256,
+          "access": "read",
+          "init": {
+            "gen": "u64"
+          },
+          "bytes": 2048
+        },
+        {
+          "index": 1,
+          "name": "b",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u64",
+          "count": 256,
+          "access": "read",
+          "init": {
+            "gen": "u64"
+          },
+          "bytes": 2048
+        },
+        {
+          "index": 2,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 16,
+          "value_kind": "global_buffer",
+          "elem": "u64",
+          "count": 2048,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 16384
+        },
+        {
+          "index": 3,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 24,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 256
+        },
+        {
+          "index": 4,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 28,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k05_i64_alu.h",
+        "function": "vi::gpu_corpus::ref_k05_i64_alu",
+        "args_struct": "vi::gpu_corpus::K05Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "v_mul_lo_u32",
+        "v_sub_co_ci_u32(_e32|_e64)?",
+        "v_lshlrev_b64",
+        "v_lshrrev_b64",
+        "v_ashrrev_i64",
+        "v_cmp_lt_i64(_e32|_e64)?"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k06_divergent_if",
+      "summary": "per-lane if / else-if / else with loads in two arms",
+      "cl": {
+        "path": "kernels/k06_divergent_if.cl",
+        "sha256": "6560ea6cce28ff3b37abd4ca3a1c4a61cb948a591ffcd4eb75fa63d1964625fc"
+      },
+      "object": {
+        "path": "out/k06_divergent_if.o",
+        "sha256": "6e97d16d3614d31b081bb4d7b3aaad9a05f32fc9c709c9fbd272dbcbc7f94d4b",
+        "bytes": 2552
+      },
+      "disasm": {
+        "path": "out/k06_divergent_if.s",
+        "sha256": "8e9907b67dc20feab869f2365f79aaea1bb087a21a80127d8bb890ac2ac1bd54"
+      },
+      "notes": {
+        "path": "out/k06_divergent_if.notes.txt",
+        "sha256": "0b357377301c7bf2b75b43a80c461891738d4e21a67e5116a8012625b33f8654"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k06_divergent_if.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 32
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 9,
+        "vgpr_count": 5,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 32,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "in",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 500,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 2000
+        },
+        {
+          "index": 1,
+          "name": "tbl",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 32,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 128
+        },
+        {
+          "index": 2,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 16,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 512,
+          "access": "read_write",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 2048
+        },
+        {
+          "index": 3,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 24,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 500
+        },
+        {
+          "index": 4,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 28,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        8,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k06_divergent_if.h",
+        "function": "vi::gpu_corpus::ref_k06_divergent_if",
+        "args_struct": "vi::gpu_corpus::K06Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "s_and_saveexec_b32",
+        "s_cbranch_execz",
+        "s_(or|xor|andn2)_(saveexec_)?b32"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k07_nested_loop_divergent",
+      "summary": "nested loops with per-lane trip counts (outer 1..8, inner 1..4)",
+      "cl": {
+        "path": "kernels/k07_nested_loop_divergent.cl",
+        "sha256": "56f8007ce10d79d33d195143414b59b775f3bb9874161a075572c18689d631d9"
+      },
+      "object": {
+        "path": "out/k07_nested_loop_divergent.o",
+        "sha256": "9479561a6217043ee325ffb0449a72942b0ca3ff7c436597ba3e1790fef0d4b3",
+        "bytes": 2560
+      },
+      "disasm": {
+        "path": "out/k07_nested_loop_divergent.s",
+        "sha256": "a928286fb001f2c19366bdec40c1b42b0e3492d6b439b6f530c52b91a84d7bc5"
+      },
+      "notes": {
+        "path": "out/k07_nested_loop_divergent.notes.txt",
+        "sha256": "e65e6b280e552c8f206fe74514fc4ceb5c885910ff1e1be2f1f311f022e13c42"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k07_nested_loop_divergent.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 24
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 9,
+        "vgpr_count": 7,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 24,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "in",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 256,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 1024
+        },
+        {
+          "index": 1,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 256,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 1024
+        },
+        {
+          "index": 2,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 16,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 256
+        },
+        {
+          "index": 3,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 20,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k07_nested_loop_divergent.h",
+        "function": "vi::gpu_corpus::ref_k07_nested_loop_divergent",
+        "args_struct": "vi::gpu_corpus::K07Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "s_cbranch_(execnz|execz|scc0|scc1|vccnz|vccz)",
+        "s_(or|andn2)_b32"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k08_lds_reduce",
+      "summary": "work-group sum through LDS with barriers; 1 to 4 waves per group",
+      "cl": {
+        "path": "kernels/k08_lds_reduce.cl",
+        "sha256": "1503d74f97afa0fc62496e689b485779f848f90f43137c27f6664d83550baf20"
+      },
+      "object": {
+        "path": "out/k08_lds_reduce.o",
+        "sha256": "1b67f455a8af30678a9437d904d1a6870f2d39f6292933cc80bd6b361b0760dc",
+        "bytes": 2960
+      },
+      "disasm": {
+        "path": "out/k08_lds_reduce.s",
+        "sha256": "df4acb35fb861e420729bf0b1344451b4b41805e2be1c0c07d6bed99c30fa9de"
+      },
+      "notes": {
+        "path": "out/k08_lds_reduce.notes.txt",
+        "sha256": "3d7e29993c06345c0dc82820e105f0ed08e3247f20e13736011c766f47c7d6d4"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k08_lds_reduce.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 512,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 24
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 12,
+        "vgpr_count": 4,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 24,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 512,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "in",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 768,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 3072
+        },
+        {
+          "index": 1,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 32,
+          "access": "read_write",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 128
+        },
+        {
+          "index": 2,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 16,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 768
+        },
+        {
+          "index": 3,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 20,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        12,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k08_lds_reduce.h",
+        "function": "vi::gpu_corpus::ref_k08_lds_reduce",
+        "args_struct": "vi::gpu_corpus::K08Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "amdgcn_fence",
+        "amdgcn_s_barrier",
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "s_barrier",
+        "ds_write.*",
+        "ds_read.*"
+      ],
+      "alt_launches": [
+        {
+          "workgroup_size": [
+            32,
+            1,
+            1
+          ],
+          "grid": [
+            24,
+            1,
+            1
+          ]
+        },
+        {
+          "workgroup_size": [
+            96,
+            1,
+            1
+          ],
+          "grid": [
+            8,
+            1,
+            1
+          ]
+        },
+        {
+          "workgroup_size": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            6,
+            1,
+            1
+          ]
+        }
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k09_atomic_add_global",
+      "summary": "16-bin weighted histogram with 32-bit global atomic add",
+      "cl": {
+        "path": "kernels/k09_atomic_add_global.cl",
+        "sha256": "caf09ff547282ce3ff7690ca27007a6521f728654a1eef54e2bb0a08c83e249b"
+      },
+      "object": {
+        "path": "out/k09_atomic_add_global.o",
+        "sha256": "549997f18480476363be5beb234e1698a7f27229365f2de3ac80fc79cd3671db",
+        "bytes": 2352
+      },
+      "disasm": {
+        "path": "out/k09_atomic_add_global.s",
+        "sha256": "a3de3e447c6934af099a167db97e34cade398d06e4f8b7bb633c94e2e50f07e6"
+      },
+      "notes": {
+        "path": "out/k09_atomic_add_global.notes.txt",
+        "sha256": "d25e4f77f901b6996eafdf724d907669c9da5e0675be6d29569b12c8c76a8e69"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k09_atomic_add_global.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 24
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 9,
+        "vgpr_count": 2,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 24,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "in",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 1000,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 4000
+        },
+        {
+          "index": 1,
+          "name": "bins",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 16,
+          "access": "read_write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 64
+        },
+        {
+          "index": 2,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 16,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 1000
+        },
+        {
+          "index": 3,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 20,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        16,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k09_atomic_add_global.h",
+        "function": "vi::gpu_corpus::ref_k09_atomic_add_global",
+        "args_struct": "vi::gpu_corpus::K09Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "atomic_fetch_add",
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "global_atomic_add"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k10_wave_builtins",
+      "summary": "readfirstlane and ballot, uniform and under divergent exec",
+      "cl": {
+        "path": "kernels/k10_wave_builtins.cl",
+        "sha256": "c8765f2cf346a8d162c65e081e5b3742abddca866b4d8d6b259ae6bc5be930c6"
+      },
+      "object": {
+        "path": "out/k10_wave_builtins.o",
+        "sha256": "0d31138894b17b8279969e6b5ebaffaf8798153de9ee0796652b024591100664",
+        "bytes": 2408
+      },
+      "disasm": {
+        "path": "out/k10_wave_builtins.s",
+        "sha256": "f81d468aa843eec614794c23f1f0e5b1dd51bd8a2c204adbf343d5beb273dce3"
+      },
+      "notes": {
+        "path": "out/k10_wave_builtins.notes.txt",
+        "sha256": "a05fa01ce5a0adc196ced81be83e9febfecf6e1cc7ef48ced37c63585ddc1e84"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k10_wave_builtins.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 20
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 10,
+        "vgpr_count": 8,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 20,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "in",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 256,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 1024
+        },
+        {
+          "index": 1,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 1024,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 4096
+        },
+        {
+          "index": 2,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 16,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k10_wave_builtins.h",
+        "function": "vi::gpu_corpus::ref_k10_wave_builtins",
+        "args_struct": "vi::gpu_corpus::K10Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "ballot_w32",
+        "readfirstlane",
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "v_readfirstlane_b32",
+        "v_cmp_ne_u32(_e32|_e64)?|v_cmp_.*",
+        "s_and_saveexec_b32"
+      ],
+      "launch_constraints": "workgroup_size.x is a multiple of 32 and grid * workgroup_size == count(in): every wave starts fully active",
+      "dropped": []
+    },
+    {
+      "name": "k11_bpermute",
+      "summary": "ds_bpermute lane permutations, uniform and inside a branch",
+      "cl": {
+        "path": "kernels/k11_bpermute.cl",
+        "sha256": "3e0d1b1e9e22924b4b2d078dbb4e4a203ba5b640e64f8d8f117e9add858c1fbb"
+      },
+      "object": {
+        "path": "out/k11_bpermute.o",
+        "sha256": "8fc1ed10b39123221b9a4b77a04c44bead176aff8058f7bd59929466f694d3ae",
+        "bytes": 2392
+      },
+      "disasm": {
+        "path": "out/k11_bpermute.s",
+        "sha256": "e776c0520e5c96b8359c2eb5ba1432ce5d289701f5cd7747ae4d938e366e7443"
+      },
+      "notes": {
+        "path": "out/k11_bpermute.notes.txt",
+        "sha256": "988f70cae4dc9d3815f8092eddb16ff2296b225513d9459ebfdc27c2ccd5bd7c"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k11_bpermute.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 20
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 10,
+        "vgpr_count": 7,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 20,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "in",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 256,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 1024
+        },
+        {
+          "index": 1,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 768,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 3072
+        },
+        {
+          "index": 2,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 16,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k11_bpermute.h",
+        "function": "vi::gpu_corpus::ref_k11_bpermute",
+        "args_struct": "vi::gpu_corpus::K11Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "ds_bpermute",
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "ds_bpermute_b32"
+      ],
+      "launch_constraints": "workgroup_size.x is a multiple of 32 and grid * workgroup_size == count(in): every wave starts fully active",
+      "dropped": []
+    },
+    {
+      "name": "k12_struct_kernarg",
+      "summary": "16-byte struct passed by value in the kernarg segment",
+      "cl": {
+        "path": "kernels/k12_struct_kernarg.cl",
+        "sha256": "9fd16b458c99d8f98b7be82dc671d4542550cfed92022bb744ad8dcfa5a1e95c"
+      },
+      "object": {
+        "path": "out/k12_struct_kernarg.o",
+        "sha256": "b8eaba33af339ec9ce29bda22fffbe3b15c5f3669ffc5db2fc1ef93a752a3eee",
+        "bytes": 2544
+      },
+      "disasm": {
+        "path": "out/k12_struct_kernarg.s",
+        "sha256": "815c8e6eb0a31e1ce7dae76de876b0e1973db2e4636b891f2c5272c3d05f1704"
+      },
+      "notes": {
+        "path": "out/k12_struct_kernarg.notes.txt",
+        "sha256": "f420d810a0c5d02be8542963a635debe1f759395147f73ee99631affd101d0e8"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k12_struct_kernarg.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 48
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 18,
+        "vgpr_count": 8,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 48,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "in",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 250,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 1000
+        },
+        {
+          "index": 1,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 500,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 2000
+        },
+        {
+          "index": 2,
+          "name": "outf",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 16,
+          "value_kind": "global_buffer",
+          "elem": "f32",
+          "count": 250,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 1000
+        },
+        {
+          "index": 3,
+          "name": "p",
+          "kind": "struct",
+          "size": 16,
+          "offset": 24,
+          "value_kind": "by_value",
+          "type": "vi_k12_params",
+          "fields": [
+            {
+              "name": "mul",
+              "type": "u32",
+              "offset": 0,
+              "value": 2654435761
+            },
+            {
+              "name": "add",
+              "type": "u32",
+              "offset": 4,
+              "value": 12345
+            },
+            {
+              "name": "shift",
+              "type": "i32",
+              "offset": 8,
+              "value": 7
+            },
+            {
+              "name": "scale",
+              "type": "f32",
+              "offset": 12,
+              "value": 0.5
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 40,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 250
+        },
+        {
+          "index": 5,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 44,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k12_struct_kernarg.h",
+        "function": "vi::gpu_corpus::ref_k12_struct_kernarg",
+        "args_struct": "vi::gpu_corpus::K12Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "v_cvt_f32_u32(_e32|_e64|_sdwa)?",
+        "v_ashrrev_i32(_e32|_e64)?"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k13_multi_dim",
+      "summary": "2-D grid transpose with partial edge work-groups",
+      "cl": {
+        "path": "kernels/k13_multi_dim.cl",
+        "sha256": "9f10aa01f34c41359a284b8662ce4a3f083628b5ba5e40c62151ea2e327e9841"
+      },
+      "object": {
+        "path": "out/k13_multi_dim.o",
+        "sha256": "13b030612d5a3a121ce6c8f89678d1c65bc92b948ff7fcd404ff379e471da932",
+        "bytes": 2488
+      },
+      "disasm": {
+        "path": "out/k13_multi_dim.s",
+        "sha256": "7671ba42f37ca5e97e5352f32d46b9542303d30483412c8f8c6b3e50fe465330"
+      },
+      "notes": {
+        "path": "out/k13_multi_dim.notes.txt",
+        "sha256": "943162da49d053c1ee9be36a711eb34e6b6bd27b908de4463f5379105c5137a7"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k13_multi_dim.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 32
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 14,
+        "vgpr_count": 7,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 32,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "in",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 777,
+          "access": "read",
+          "init": {
+            "gen": "u32"
+          },
+          "bytes": 3108
+        },
+        {
+          "index": 1,
+          "name": "out",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "u32",
+          "count": 777,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 3108
+        },
+        {
+          "index": 2,
+          "name": "width",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 16,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 37
+        },
+        {
+          "index": 3,
+          "name": "height",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 20,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 21
+        },
+        {
+          "index": 4,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 24,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        },
+        {
+          "index": 5,
+          "name": "lsy",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 28,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.y"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        8,
+        8,
+        1
+      ],
+      "grid": [
+        5,
+        3,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k13_multi_dim.h",
+        "function": "vi::gpu_corpus::ref_k13_multi_dim",
+        "args_struct": "vi::gpu_corpus::K13Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "workgroup_id_x",
+        "workgroup_id_y",
+        "workitem_id_x",
+        "workitem_id_y"
+      ],
+      "expect_mnemonics": [
+        "global_store_dword"
+      ],
+      "dropped": []
+    },
+    {
+      "name": "k14_f16_convert",
+      "summary": "f32 -> f16 (nearest even), f16 -> f32, f16 multiply",
+      "cl": {
+        "path": "kernels/k14_f16_convert.cl",
+        "sha256": "8e763421af1bf5f4b592a051986a508988b12bd0c906ea25189cf01b512e9f2a"
+      },
+      "object": {
+        "path": "out/k14_f16_convert.o",
+        "sha256": "451f5909e283a3426848e3cf0d1c239faedc55cc733552ec31ec8dba7d3397f5",
+        "bytes": 2552
+      },
+      "disasm": {
+        "path": "out/k14_f16_convert.s",
+        "sha256": "b8d5089c89d6811732246bf09090d4d960ae17e8421a1e93f8c26e0dd7281050"
+      },
+      "notes": {
+        "path": "out/k14_f16_convert.notes.txt",
+        "sha256": "b68eb9345eab75d20a90e259b2e686f1158ef139da2f5785777b15357b74b0b8"
+      },
+      "e_type": "ET_REL",
+      "e_type_value": 1,
+      "kd_symbol": "k14_f16_convert.kd",
+      "wave32": {
+        "kd_enable_wavefront_size32": 1,
+        "metadata_wavefront_size": 32
+      },
+      "kernel_descriptor": {
+        "kernel_code_properties": 1033,
+        "enable_wavefront_size32": 1,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0,
+        "kernarg_size": 40
+      },
+      "metadata": {
+        "wavefront_size": 32,
+        "sgpr_count": 10,
+        "vgpr_count": 9,
+        "max_flat_workgroup_size": 256,
+        "kernarg_segment_size": 40,
+        "kernarg_segment_align": 8,
+        "group_segment_fixed_size": 0,
+        "private_segment_fixed_size": 0
+      },
+      "args": [
+        {
+          "index": 0,
+          "name": "in",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 0,
+          "value_kind": "global_buffer",
+          "elem": "f32",
+          "count": 256,
+          "access": "read",
+          "init": {
+            "gen": "f32",
+            "emin": -6,
+            "emax": 6,
+            "signed": true
+          },
+          "bytes": 1024
+        },
+        {
+          "index": 1,
+          "name": "out16",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 8,
+          "value_kind": "global_buffer",
+          "elem": "f16",
+          "count": 256,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 512
+        },
+        {
+          "index": 2,
+          "name": "back",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 16,
+          "value_kind": "global_buffer",
+          "elem": "f32",
+          "count": 256,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 1024
+        },
+        {
+          "index": 3,
+          "name": "sq16",
+          "kind": "buffer",
+          "size": 8,
+          "offset": 24,
+          "value_kind": "global_buffer",
+          "elem": "f16",
+          "count": 256,
+          "access": "write",
+          "init": {
+            "gen": "zero"
+          },
+          "bytes": 512
+        },
+        {
+          "index": 4,
+          "name": "n",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 32,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": 256
+        },
+        {
+          "index": 5,
+          "name": "lsx",
+          "kind": "scalar",
+          "size": 4,
+          "offset": 36,
+          "value_kind": "by_value",
+          "type": "u32",
+          "value": "wg.x"
+        }
+      ],
+      "hidden_args": [],
+      "workgroup_size": [
+        64,
+        1,
+        1
+      ],
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "ref": {
+        "header": "ref/k14_f16_convert.h",
+        "function": "vi::gpu_corpus::ref_k14_f16_convert",
+        "args_struct": "vi::gpu_corpus::K14Args"
+      },
+      "ulp_budget": 0,
+      "builtins_used": [
+        "f16",
+        "workgroup_id_x",
+        "workitem_id_x"
+      ],
+      "expect_mnemonics": [
+        "v_cvt_f16_f32(_e32|_e64)?",
+        "v_cvt_f32_f16(_e32|_e64)?",
+        "v_mul_f16(_e32|_e64)?"
+      ],
+      "ulp_note": "conversions and the f16 multiply are single correctly rounded operations; inputs keep every result a normal f16",
+      "dropped": []
+    }
+  ],
+  "dropped": []
+}

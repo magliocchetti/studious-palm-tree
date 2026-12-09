@@ -65,8 +65,9 @@ becomes a build input. GPL repos are ideas-only (`docs/SCOPE_AND_LEGAL.md`).
 | `Cxbx-Reloaded__XbSymbolDatabase` |  | REVIEW | 0/1/0 | clean |  |
 | `Force67__prosperity` |  | REVIEW | 0/27/0 | clean |  |
 | `GPUOpen-LibrariesAndSDKs__D3D12MemoryAllocator` |  | BLOCK | 1/2/0 | clean | HIGH = sample binary `bin/D3D12Sample.exe`; never executed. MIT; `AGENTS.md` present. |
-| `GPUOpen-Tools__isa_spec_manager` |  | PASS | 0/0/0 | clean |  |
-| `GameTechDev__PresentMon` |  | BLOCK | 2/19/0 | clean | HIGH = vendored tool binaries (`Tools/PresentBench.exe`, `Tools/awk.exe`); never executed. MIT source; `AGENTS.md` present (untrusted data). |
+| `GPUOpen-Tools__isa_spec_manager` | `720736542c71` | PASS | 0/0/0 | clean | Re-audited 2026-12-09 (Phase 1 wave 0), tree digest unchanged; promotion pending an owner action (editor handle), see §5.5. |
+| `GameTechDev__PresentMon` | `95d0312ab564` (tag v2.6.1) | REVIEW | 0/11/1 | clean | Phase 1 pin (OA-2). First audit BLOCK 2/11/1 (the two `Tools/*.exe`); both deleted under OA-1, re-audit 0 HIGH. **Promoted** 2026-12-09 (wave-0 integration), see §5.5. |
+| `GameTechDev__PresentMon__dev-02aa0982` | `02aa0982` (unreleased 2.7.0-dev) | BLOCK | 2/19/0 | clean | The original clone, renamed 2026-12-09 (tree digest `dbb98eb5…` re-verified after the move). Read-only reference for line numbers cited by the Phase 1 research; never built or promoted. Its audit record is the 2026-12-09 log entry with that digest. |
 | `KytyPS5__KytyPS5` |  | BLOCK | 1/15/0 | clean | HIGH = one prebuilt executable in tree; never executed. GPL-2.0 → read-only reference; auto-updater never built/run. |
 | `N64Recomp__N64Recomp` |  | PASS | 0/0/0 | clean |  |
 | `WinDurango__WinDurango` |  | REVIEW | 0/11/0 | clean |  |
@@ -89,3 +90,217 @@ becomes a build input. GPL repos are ideas-only (`docs/SCOPE_AND_LEGAL.md`).
 Verdict legend: BLOCK = has HIGH findings (here: prebuilt binaries in tree, or one reviewed false
 positive) → never promoted without a written justification; REVIEW = MEDIUM only (typically
 build-time downloads, CI scripts, agent-instruction files); PASS = no findings above LOW.
+
+## 5. Phase 1 vendor intake (wave 0, 2026-12-09)
+
+### 5.0 Owner approvals (given 2026-12-09 in reply to the Phase 1 gate questions)
+
+> * OA-2 = pin PresentMon to the official **v2.6.1 release tag**.
+> * OA-1 = **delete the 2 unused prebuilt binaries** (Tools/PresentBench.exe, Tools/awk.exe),
+>   re-audit to 0 HIGH, then promote normally. This approval covers ONLY those two files.
+> * OA-3 = **approve the trust-on-first-use fetch** of AMD_GPU_MR_ISA_XML_2026_08_06.zip from
+>   gpuopen.com through tools/fetch_deps.py (pin sha256 on first fetch, Defender scan, read the
+>   licence before any use, record a documented exception).
+
+### 5.1 PresentMon — pinned to release v2.6.1
+
+* **Pin:** tag `v2.6.1` → commit `95d0312ab564d89f4b98278a3501ba347259f6cb` (lightweight tag;
+  `git ls-remote --tags https://github.com/GameTechDev/PresentMon.git`, and `rev-parse HEAD` of the
+  clone agree). GitHub release `v2.6.1`: not a draft, not a pre-release, published 2026-12-04, target
+  `main`. Commit date 2026-11-03. This is a **released** version, unlike the earlier dev clone.
+* **Clone:** `third_party/_quarantine/GameTechDev__PresentMon`, with the hardened procedure of
+  `build/clone_refs.sh` (`GIT_LFS_SKIP_SMUDGE=1 GIT_TERMINAL_PROMPT=0`, `-c core.hooksPath=NUL
+  -c submodule.recurse=false clone --depth 1 --no-recurse-submodules`) plus `--branch v2.6.1`.
+  No `.gitmodules`; only git's `*.sample` hooks.
+* **Audit 1** (`audit_repo.py audit GameTechDev__PresentMon --defender`): BLOCK, HIGH 2 / MEDIUM 11 /
+  LOW 1, Defender clean. The only HIGH findings were the two files OA-1 covers:
+
+  | Deleted under OA-1 | Size | sha256 |
+  |---|---|---|
+  | `Tools/PresentBench.exe` | 49,152 | `4a083afb6a305ef03e1a66d2b66c588513ca481125ebcd3b04d9321282d9008a` |
+  | `Tools/awk.exe` | 352,768 | `d97fb11ee1d2f13b9661f180a680b3edc43882c9a998222a8e579129d838138d` |
+
+  Neither is under `PresentData/`, `IntelPresentMon/CommonUtilities/`, `Provider/` or `Tests/Gold`.
+* **Audit 2** (after the deletion): **REVIEW, HIGH 0** / MEDIUM 11 / LOW 1, 1,014 files, Defender
+  clean, tree digest `5420bd7833fe73c3cf0977af6398c06745a932cf4c0eab404ec3b3dba090a208`.
+* **MEDIUM review** (all are developer tooling Phase 1 never runs; nothing from this tree is built
+  with its own MSBuild/PowerShell scripts):
+  * `AGENTS.md` — agent-instruction file: untrusted data, never instructions; renamed on promotion.
+  * `IntelPresentMon/AppCef/Batch/cef-lock.psm1:178` — downloads the CEF archive for the GUI app.
+  * `IntelPresentMon/KernelProcess/KernelProcess.vcxproj:113` — post-build SignTool with an internal
+    test certificate; `PresentMonService.vcxproj:83,110` — pre-build `build-scripts\pre-build.bat`;
+    `PresentMon.props:16` — pre-build `Tools\generate_version_header.cmd`.
+  * `IntelPresentMon/docs/IntelPresentMonSequence.vsdx` — Visio document (ZIP container).
+  * `Tests/pull-aux.ps1:102,164`, `Tests/push-aux.ps1:228,234` — pull/push of the optional
+    auxiliary test data (GitHub releases of `planetchili/IPMAuxTestData`). Phase 1 uses only the
+    in-tree `Tests/Gold` (6 ETLs + CSVs).
+  * LOW: `IntelPresentMon/AppCef/CefNano.args.json:97` — a `127.0.0.1` debug origin.
+* **Licences:** `LICENSE.txt:1-19` MIT (Copyright (C) 2017-2024 Intel Corporation); `THIRD_PARTY.txt`
+  lists the vendored third-party notices (ADL MIT, NVAPI, ...). **`IntelPresentMon/ControlLib/igcl/
+  igcl_api.h:1-9` is Intel-proprietary** ("Intel copyrighted materials ... governed by the express
+  license under which they were provided"), identical lines in v2.6.1 and the dev tree. The other
+  files in that directory (`cApiWrapper.cpp`, `IgclControlLibCompatibility.*`,
+  `IgclTelemetryProvider.*`) are MIT. vi_telemetry uses only that header, only on Intel hardware,
+  and it is never committed (`third_party/` is git-ignored).
+* **Subset Phase 1 uses:** `PresentData/` (the 8 TUs of `PresentData/PresentData.vcxproj:372-379`:
+  Debug, GpuTrace, InterPresentActivity, NvidiaTraceConsumer, PresentMonTraceConsumer,
+  TraceConsumer, PresentMonTraceSession, TraceLogging) and `PresentData/ETW/`;
+  `IntelPresentMon/CommonUtilities/mc/` plus the small headers (Hash, Meta, SampleStatistics, Qpc,
+  Math, cnr/FixedVector, win/WinAPI, log/Log, Exception, str/String, PrecisionWaiter); `Provider/`;
+  `Tests/Gold`.
+* **Status:** audited to 0 HIGH; **promoted** to `third_party/GameTechDev__PresentMon` in the wave-0
+  integration (2026-12-09) — see §5.5.
+
+### 5.2 PresentMon v2.6.1 vs the dev clone 02aa0982 (capture subset)
+
+The Phase 1 research and design cite line numbers from dev `02aa0982`. Over the subset above
+(90 files in v2.6.1, 95 in dev; this count takes only `Provider/PresentMonProvider.h` from
+`Provider/`): **67 identical, 23 changed, 5 only in dev, 0 only in v2.6.1.** Counting every file of
+`Provider/`, `PresentData/`, `mc/`, the small headers and `Tests/Gold/` (review re-count 2026-12-09):
+102 in v2.6.1, 108 in dev, 6 only in dev, 0 only in v2.6.1.
+`Tests/Gold/*` (24 files) and `Tests/GoldEtlCsvTests.cpp` are byte-identical.
+
+* Only in dev: `PresentData/CMakeLists.txt` (v2.6.1 has only the `.vcxproj`; same 8 TUs),
+  `Provider/CMakeLists.txt` (v2.6.1 has only `Provider.vcxproj`), `mc/AnimationErrorTracker.{h,cpp}`,
+  `mc/DisplayFrameQueue.{h,cpp}`. Neither upstream CMakeLists exists in v2.6.1: the design's
+  `vi_pm_presentdata` ("the 8 TUs from PresentData/CMakeLists.txt:1-60", `docs/PHASE1_DESIGN.md:504`)
+  takes the same 8 TUs from `PresentData/PresentData.vcxproj:372-379` instead.
+* `win/WinAPI.h` (-4 lines): dev guards `WIN32_LEAN_AND_MEAN`/`NOMINMAX` with `#ifndef`; v2.6.1
+  defines them unconditionally. Line 4 (`#define _WIN32_WINNT 0x0603`) is the same in both.
+* `PresentData/PresentMonTraceConsumer.{hpp,cpp}` (+3/-12, +32/-175): dev adds `IsEndRundown`,
+  `WaitForSyncDPC`, `PresentFrameType`, a reworked FrameId deferral and `IsStaleAppTimingData`.
+  The `mTrack*` flags are at v2.6.1 `:332-343` (dev `:340-351`), the `GPUDuration` comment at
+  `:182-183` (dev `:183-184`), `DequeueProcessEvents` at `:372` and `GetNumOverflowedPresents` at
+  `:374` (dev `:382`). `mTrackD3D12ShaderCompilation` exists in both.
+* `PresentData/GpuTrace.{hpp,cpp}` (+3/-11, +74/-139): dev adds HwQueue packet retirement and
+  timestamps on context register/unregister; `ETW/Microsoft_Windows_DxgKrnl.h` `HwQueue_Stop` and
+  its keyword patch exist only in dev.
+* `PresentData/PresentMonTraceSession.cpp` (+33/-108): dev adds ETW provider-control debug logging
+  and the `HwQueue_Stop` patch. `PresentMonTraceSession.hpp:71` and `Debug.hpp:5` are unchanged.
+* `AMD_FSR_FG = 101` frame type (`ETW/Intel_PresentMon.h`, `PresentEventEnums.hpp`, `Debug.cpp`)
+  exists only in dev. Small behavioural differences: `InterPresentActivity.cpp` (v2.6.1 warns on a
+  double close), `NvidiaTraceConsumer.cpp` (dev replaces a stale flip request).
+* `mc/*` (MetricsCalculator*, SwapChainState, UnifiedSwapChain, MetricsTypes, FrameMetricsMemberMap):
+  dev refactors the frame-generation pipeline (`ProcessPresent`, `ReadyDisplayRow`,
+  `AnimationDisplayContext`, SIMULATION_FPS / SIMULATION_FRAME_TIME metrics); v2.6.1 has the
+  older `UnifiedSwapChain::Enqueue(FrameData&&, MetricsVersion)` + `ReadyItem` API and
+  `ComputeMetricsForPresent(..., MetricsVersion)`. `FrameMetricsMemberMap.h:6` is unchanged.
+* Outside the subset but cited: `Tests/PresentMon.cpp` — the gold-CSV flag derivation is at v2.6.1
+  `:247-279` (dev `:250-288`); v2.6.1 does **not** add `--track_pc_latency` for V2 CSVs and always
+  adds `--qpc_time_ms` for time-format case 2 (dev checks the CPUStartQPCTimeInMs column).
+  `igcl_api.h` is 451 lines shorter in v2.6.1 (both `CTL_IMPL` 1.1); the cited power/thermal-limit
+  block is at `:6508-6522` (dev `:6731-6745`), same content. `IgclControlLibCompatibility.cpp` and
+  `Provider/PresentMonProvider.h:21-23` are identical.
+
+### 5.3 isa_spec_manager
+
+* HEAD `720736542c7177de7e7970dec53d6a4a72cfef52`, MIT (`LICENSE`, Copyright (c) 2026 Advanced
+  Micro Devices). Re-audited 2026-12-09 with Defender: PASS 0/0/0, 89 files, tree digest
+  `ddea28898fdfc684f68227fd966a492065b6358f836c81441ed314a430641f6d` (unchanged).
+* Bundles **tinyxml2 8.0.0** (`source/third_party/tinyxml2/tinyxml2.h:102-108`, zlib licence),
+  compiled into `isa_decoder` and `isa_explorer`. Phase 1 uses it **only inside the test-only oracle
+  library** (b2_decoder cross-check), never on a runtime path.
+* CVE status re-checked 2026-12-09 (osv.dev list for tinyxml2, USN-9727-1, DHI-a6dk-e6ln-bvdn-3xn3):
+  * CVE-2024-50614 / CVE-2024-50615 — reachable assertions in `XMLUtil::GetCharacterRef`, "TinyXML2
+    through 10.0.0", CVSS 3.1 AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H (6.5, denial of service). 8.0.0 is
+    in range. Upstream lists no fix; Ubuntu backported fixes on 2026-12-08 (USN-9727-1). In this
+    copy `TIXMLASSERT` is a no-op unless `TINYXML2_DEBUG` is defined (`tinyxml2.h:82-96`), **but
+    `tinyxml2.h:56-60` defines `TINYXML2_DEBUG` whenever `_DEBUG` (or `__DEBUG__`) is defined**, and
+    MSVC defines `_DEBUG` for the `/MDd`/`/MTd` runtimes, i.e. in this project's `debug` preset
+    (`CMakePresets.json`). So the assertions are compiled out in release/relwithdebinfo builds and
+    are live (MSVC: `__debugbreak()`) in Debug builds of the oracle; no project build file defines
+    `TINYXML2_DEBUG` explicitly.
+  * CVE-2018-11210 — heap over-read in `XMLDocument::Parse` reported against 6.2.0; upstream
+    determined it was improper use of the library (disputed). Re-surfaced 2026-11-30 as a Docker
+    Hardened Images advisory.
+  * Exposure: the oracle parses only the TOFU-pinned AMD XML (§5.4), offline, in a test process;
+    a reachable assertion there can at worst stop a Debug test run (denial of service only).
+* **Status:** **not yet promoted** (rename blocked by an editor handle; owner action) — see §5.5.
+
+### 5.4 AMD machine-readable ISA XML — trust-on-first-use fetch (documented exception)
+
+* **Channel:** new `gpuopen` kind in `tools/fetch_deps.py`. GET
+  `https://gpuopen.com/download/machine-readable-isa/latest/`; redirects followed only to https on
+  exactly `gpuopen.com`; the served name and `Content-Length` must equal the manifest's
+  (`AMD_GPU_MR_ISA_XML_2026_08_06.zip`, 2,294,639) or the fetch fails closed before reading the
+  body; archive Defender-scanned before extraction (the first, pinning fetch refuses `--no-scan`; a
+  flagged archive is deleted); every member name and the declared uncompressed total (512 MiB cap)
+  validated before anything is decompressed or written (`zip_members`, `safe_extract`); a Defender
+  hit on the extracted tree rejects the artifact so no pin is recorded; member names and sha256
+  recorded in the lock.
+* **Result:** `302 https://gpuopen.com/download/AMD_GPU_MR_ISA_XML_2026_08_06.zip`, HTTP 200,
+  `application/zip`, Last-Modified `Fri, 07 Aug 2026 16:14:36 GMT`, ETag `"0x8DEF49EF9C061A6"`.
+  **TOFU pin sha256 `82404f1126761b7877595b622afa7e1f311f2f41e89a3abe9aaf8ad045c082e2`**
+  (pinned 2026-12-09T16:45:02Z; a forced second download at 16:45:35Z reproduced it). Defender clean
+  on the archive and on `third_party/amd_isa_xml/`. 10 members, no PE files:
+  `amdgpu_isa_{rdna1,rdna2,rdna3,rdna3_5,rdna4,cdna1,cdna2,cdna3,cdna4,cdna5}.xml`.
+* **Licence (read before any use):** the zip contains **no LICENSE file**. Every XML carries it in
+  `<Spec><Document>`:
+
+  ```xml
+  <Copyright>Copyright (c) 2026 Advanced Micro Devices, Inc., or its affiliates.</Copyright>
+  <Sensitivity>AMD Public Use.</Sensitivity>
+  <License>MIT</License>
+  ```
+
+  `amdgpu_isa_rdna2.xml`: ReleaseDate 2026-02-20, SchemaVersion 1.1.1, ArchitectureName "AMD RDNA 2",
+  ArchitectureId 6 (CDNA 5: 2026-08-03, schema 1.2.0; all others 2026-02-20, 1.1.1). Not
+  confidential, not NDA: MIT permits reading the description and generating decoder tables from it.
+  The XML itself is never committed (`third_party/` is git-ignored). Any committed table generated
+  from it should carry the AMD copyright line and the MIT notice in `THIRD_PARTY_NOTICES.md`.
+* **Correction handed to the integration step (`docs/KNOWLEDGE_INDEX.md:112`):** that entry's "MIT"
+  came only from third-party descriptions. Primary source now: the `<Document><License>MIT</License>`
+  element (with `<Copyright>Copyright (c) 2026 Advanced Micro Devices, Inc., or its affiliates.`
+  and `<Sensitivity>AMD Public Use.`) in every XML of `AMD_GPU_MR_ISA_XML_2026_08_06.zip`
+  (sha256 `82404f11…c082e2`), read 2026-12-09; the zip has no separate LICENSE file. Cite this
+  section (§5.4) as the provenance of the licence claim.
+* **Documented exception:** CLAUDE.md requires binaries from official vendor channels "with verified
+  hashes/signatures". AMD publishes no hash or signature for this zip, so the pin is
+  **trust-on-first-use**, approved by the owner (OA-3). Mitigations: official vendor host only,
+  https only, fixed redirect host, exact name and length match, Defender scan, data-only content
+  (XML, no executables), and the pin is permanent: every later fetch must reproduce the sha256 or
+  fail. A re-published file is never re-pinned automatically; the owner reviews it and deletes the
+  lock entry first.
+
+### 5.5 Promotion blocked (both repos) — handed to the integration step
+
+`audit_repo.py promote` was run for both repos (unmodified tool) and **refused** both
+(`promote-refused` entries in `DEPENDENCY_AUDIT_LOG.jsonl`, reason "audit report does not describe
+this quarantine directory"). Two independent causes:
+
+1. **Tool bug.** `cmd_promote` compares `Path(report["path"]).resolve()` with the quarantine directory
+   (`security/audit_repo.py:1054`), but `write_report` stores the path redacted to `<repo>\...`
+   (`:945-951`, `_redact_paths` `:54-63`). The comparison can never succeed for a tree under the
+   repository, so every real promotion refuses. The tests promote from temporary directories outside
+   the repo, which is why they pass.
+2. **Directory handles.** The owner's VS Code (Git integration) held directory-watch handles on the
+   `.git` folders of 16 quarantine repos, including `GPUOpen-Tools__isa_spec_manager`. NTFS refuses
+   to rename a directory while a descendant is open, so `shutil.move` (`:1076`) would fall back to
+   copy + delete and could leave a half-moved tree with agent files already renamed. (This is also
+   why the dev clone was "renamed" by moving its children into the new directory, with the tree
+   digest checked before and after.) The fresh v2.6.1 clone was not watched when last checked.
+
+Neither the report nor the tool was altered to get past the check. Promotion follows once the tool
+is fixed and the handles are released (owner: close those repositories in VS Code's Source Control
+view, or close that window).
+
+**Resolution (wave-0 integration, 2026-12-09):**
+
+* **Tool fixed** (`security/audit_repo.py` `cmd_promote`): the report path is accepted when it equals
+  the redacted form of the quarantine directory (or, outside the repo, the real path). The move is
+  now ONE atomic `os.rename`; on failure the neutralized agent files are renamed back and promotion
+  is refused. There is never a `shutil.move` copy+delete fallback. Refusal reasons carry only
+  `[WinError n] strerror`, never the absolute paths, and `_redact_paths` also covers repr-escaped
+  paths inside JSON. One `promote-refused` record that had captured an absolute user path through
+  `str(OSError)` was redacted to `<repo>` before its first commit. Regression tests:
+  `test_promote_accepts_report_path_redacted_to_repo_root`,
+  `test_promote_failed_rename_rolls_back_and_never_copies`,
+  `test_redact_paths_covers_repr_escaped_paths_inside_json`.
+* **`GameTechDev__PresentMon` (v2.6.1 @ `95d0312a`) — PROMOTED** to `third_party/GameTechDev__PresentMon`
+  (tree digest `5420bd78…` verified at promotion; `AGENTS.md` → `AGENTS.md.quarantined-agent-instructions`).
+* **`GPUOpen-Tools__isa_spec_manager` — still in quarantine.** The atomic rename was refused with
+  `[WinError 5] Access is denied` because the owner's VS Code Git integration watches its `.git`
+  (verified by a rename probe: the unwatched PresentMon tree renamed fine). The refusal rolled back
+  cleanly. **Owner action (needed before wave 2's `b2_decoder` oracle):** in VS Code's Source
+  Control view, right-click that repository → *Close Repository*, then run
+  `.venv/Scripts/python.exe -I security/audit_repo.py promote GPUOpen-Tools__isa_spec_manager`.

@@ -26,7 +26,8 @@ D3D_SHADER_MODEL query_highest_shader_model(ID3D12Device* device);
 // Full capability dump: adapter desc, UMD version, video memory info, ARCHITECTURE1, max feature level,
 // highest shader model, root signature version, every D3D12_OPTIONS..OPTIONS22 struct field-by-field,
 // SHADER_CACHE, GPU_VIRTUAL_ADDRESS_SUPPORT, SERIALIZATION, EXISTING_HEAPS, misc single-flag features,
-// heap-type -> custom-heap-property mapping, and a "summary" of the headline tiers.
+// heap-type -> custom-heap-property mapping, VARIABLE_GROUPSHARED_LIMITS ("variable_groupshared_limits"), and a
+// "summary" of the headline tiers (summary.max_groupshared_cs_bytes is null when that query fails).
 vi::json::Value query_caps(ID3D12Device* device, IDXGIAdapter1* adapter);
 
 }  // namespace vi::gpu

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "vi/core/log.h"
 #include "vi/core/test.h"
@@ -169,4 +170,102 @@ VI_TEST(policy_precise_sleep_never_early) {
   VI_CHECK(precise_sleep_until_qpc(deadline) >= 0);
   VI_CHECK(vi::qpc_now() >= deadline);
   VI_CHECK(precise_sleep(100'000) >= 0);
+}
+
+// ---- process-level knobs that take a handle (Phase 1 wave 0) ----------------------------------------------------
+// Each knob is changed on THIS process, read back, and restored to the exact value it had before, both through
+// the nullptr ("current process") path and through a real handle from OpenProcess.
+
+namespace {
+// A real (non-pseudo) handle to this process with the access the knobs need.
+struct SelfHandle {
+  HANDLE h = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION |
+                             PROCESS_SET_LIMITED_INFORMATION,
+                         FALSE, GetCurrentProcessId());
+  ~SelfHandle() {
+    if (h) CloseHandle(h);
+  }
+};
+}  // namespace
+
+VI_TEST(policy_process_default_cpu_sets_round_trip) {
+  const Topology& t = system_topology();
+  SelfHandle self;
+  VI_REQUIRE(self.h != nullptr);
+  for (NativeHandle h : {NativeHandle{nullptr}, NativeHandle{self.h}}) {
+    uint32_t err = 12345;
+    const auto before = get_process_default_cpu_sets(h, &err);
+    VI_REQUIRE(before.has_value());
+    VI_CHECK_EQ(err, 0u);
+    const std::vector<uint32_t>& e_ids = t.efficiency_class().cpu_set_ids;
+    VI_CHECK(set_process_default_cpu_sets(e_ids, h, &err));
+    VI_CHECK_EQ(err, 0u);
+    const auto during = get_process_default_cpu_sets(h);
+    VI_REQUIRE(during.has_value());
+    VI_CHECK(sorted(*during) == sorted(e_ids));
+    VI_CHECK(set_process_default_cpu_sets(*before, h));  // restore (empty = no default CPU sets)
+    const auto after = get_process_default_cpu_sets(h);
+    VI_REQUIRE(after.has_value());
+    VI_CHECK(sorted(*after) == sorted(*before));
+  }
+  // An invalid id is reported through the out-parameter.
+  uint32_t err = 0;
+  const uint32_t bogus[] = {0xFFFFFFF0u};
+  VI_CHECK(!set_process_default_cpu_sets(bogus, nullptr, &err));
+  VI_CHECK(err != 0u);
+}
+
+VI_TEST(policy_process_power_throttling_handle_round_trip) {
+  SelfHandle self;
+  VI_REQUIRE(self.h != nullptr);
+  const auto before = get_process_power_throttling(self.h);
+  if (!before) VI_SKIP("GetProcessInformation(ProcessPowerThrottling) unsupported on this OS build");
+  uint32_t err = 12345;
+  VI_CHECK(set_process_power_throttling(self.h, {QosLevel::Eco, TimerResolutionPolicy::SystemManaged}, &err));
+  VI_CHECK_EQ(err, 0u);
+  const auto eco = get_process_power_throttling(self.h, &err);
+  VI_REQUIRE(eco.has_value());
+  VI_CHECK((eco->control_mask & PROCESS_POWER_THROTTLING_EXECUTION_SPEED) != 0);
+  VI_CHECK((eco->state_mask & PROCESS_POWER_THROTTLING_EXECUTION_SPEED) != 0);
+  // Exact restore of the journaled state.
+  VI_CHECK(set_process_power_throttling_state(self.h, *before, &err));
+  const auto after = get_process_power_throttling(nullptr);
+  VI_REQUIRE(after.has_value());
+  VI_CHECK_EQ(after->control_mask, before->control_mask);
+  VI_CHECK_EQ(after->state_mask, before->state_mask);
+}
+
+VI_TEST(policy_priority_class_round_trip) {
+  SelfHandle self;
+  VI_REQUIRE(self.h != nullptr);
+  for (NativeHandle h : {NativeHandle{nullptr}, NativeHandle{self.h}}) {
+    uint32_t err = 12345;
+    const auto before = get_priority_class(h, &err);
+    VI_REQUIRE(before.has_value());
+    VI_CHECK_EQ(err, 0u);
+    VI_CHECK(set_priority_class(BELOW_NORMAL_PRIORITY_CLASS, h, &err));
+    VI_CHECK(get_priority_class(h) == static_cast<uint32_t>(BELOW_NORMAL_PRIORITY_CLASS));
+    VI_CHECK(set_priority_class(*before, h));
+    VI_CHECK(get_priority_class(h) == *before);
+  }
+  uint32_t err = 0;
+  VI_CHECK(!set_priority_class(0x7u, nullptr, &err));  // not a *_PRIORITY_CLASS value
+  VI_CHECK(err != 0u);
+}
+
+VI_TEST(policy_process_memory_priority_round_trip) {
+  SelfHandle self;
+  VI_REQUIRE(self.h != nullptr);
+  for (NativeHandle h : {NativeHandle{nullptr}, NativeHandle{self.h}}) {
+    uint32_t err = 12345;
+    const auto before = get_process_memory_priority(h, &err);
+    VI_REQUIRE(before.has_value());
+    VI_CHECK_EQ(err, 0u);
+    VI_CHECK(*before <= kMemoryPriorityNormal);
+    VI_CHECK(set_process_memory_priority(kMemoryPriorityLow, h, &err));
+    VI_CHECK_EQ(err, 0u);
+    VI_CHECK(get_process_memory_priority(h) == kMemoryPriorityLow);
+    VI_CHECK(set_process_memory_priority(*before, h));
+    VI_CHECK(get_process_memory_priority(h) == *before);
+  }
 }

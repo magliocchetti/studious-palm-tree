@@ -1,0 +1,258 @@
+{
+  "schema": "vi.gpu_corpus.spec/1",
+  "conventions": {
+    "grid": "number of work-groups per dimension (D3D Dispatch style); global size = grid * workgroup_size",
+    "wave": "wave32; lane = flattened local id % 32, wave = flattened local id / 32",
+    "scalar_value": "a number, or 'wg.x' / 'wg.y' = the work-group size of the dispatch in that dimension",
+    "arg_index": "0-based position of the argument in the kernel signature; it selects the input stream",
+    "init": "buffer contents before the dispatch, from the generator named in 'gen' (see generators)",
+    "expect_mnemonics": "regexes; each must fullmatch at least one instruction mnemonic in out/<k>.s"
+  },
+  "generators": {
+    "prng": "splitmix64 (state += 0x9E3779B97F4A7C15; z = (z ^ z>>30) * 0xBF58476D1CE4E5B9; z = (z ^ z>>27) * 0x94D049BB133111EB; z ^ z>>31), one draw per element, initial state = (seed << 32) | arg_index; implemented in ref/vi_corpus_ref.h",
+    "zero": "all bytes zero",
+    "u32": "element = (uint32)(z >> 32)",
+    "u32_below": "element = (uint32)(z >> 32) % bound",
+    "u64": "element = z",
+    "f32": "bits = sign << 31 | (127 + e) << 23 | (uint32)(z >> 41); e = emin + ((z >> 8) & 0xFFFF) % (emax - emin + 1); sign = signed ? (z & 1) : 0. Never zero, denormal, Inf or NaN."
+  },
+  "kernels": {
+    "k00_fill_u32": {
+      "summary": "fill with a constant; bounds check leaves the tail untouched",
+      "workgroup_size": [64, 1, 1],
+      "grid": [5, 1, 1],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "out", "kind": "buffer", "elem": "u32", "count": 320, "access": "read_write", "init": {"gen": "u32"}},
+        {"name": "value", "kind": "scalar", "type": "u32", "value": 3237998097},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 300},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["global_store_dword", "s_and_saveexec_b32|v_cmpx_.*"],
+      "ref": {"header": "ref/k00_fill_u32.h", "function": "vi::gpu_corpus::ref_k00_fill_u32", "args_struct": "vi::gpu_corpus::K00Args"}
+    },
+    "k01_vec_add_i32": {
+      "summary": "32-bit wrapping vector add",
+      "workgroup_size": [64, 1, 1],
+      "grid": [16, 1, 1],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "a", "kind": "buffer", "elem": "i32", "count": 1000, "access": "read", "init": {"gen": "u32"}},
+        {"name": "b", "kind": "buffer", "elem": "i32", "count": 1000, "access": "read", "init": {"gen": "u32"}},
+        {"name": "c", "kind": "buffer", "elem": "i32", "count": 1024, "access": "read_write", "init": {"gen": "u32"}},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 1000},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["v_add_nc_u32(_e32|_e64)?", "global_load_dword"],
+      "ref": {"header": "ref/k01_vec_add_i32.h", "function": "vi::gpu_corpus::ref_k01_vec_add_i32", "args_struct": "vi::gpu_corpus::K01Args"}
+    },
+    "k02_saxpy_f32": {
+      "summary": "y = a*x + y as separate multiply and add (no contraction)",
+      "workgroup_size": [64, 1, 1],
+      "grid": [8, 1, 1],
+      "ulp_budget": 1,
+      "ulp_note": "the reference is exact (one RN multiply, one RN add); 1 ulp admits a backend that fuses them, which on these all-positive inputs moves the result by at most 1 ulp",
+      "args": [
+        {"name": "x", "kind": "buffer", "elem": "f32", "count": 500, "access": "read", "init": {"gen": "f32", "emin": 0, "emax": 1, "signed": false}},
+        {"name": "y", "kind": "buffer", "elem": "f32", "count": 512, "access": "read_write", "init": {"gen": "f32", "emin": 0, "emax": 1, "signed": false}},
+        {"name": "a", "kind": "scalar", "type": "f32", "value": 1.5},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 500},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["v_mul_f32(_e32|_e64)?", "v_add_f32(_e32|_e64)?"],
+      "forbid_mnemonics": ["v_fma.*", "v_mac.*", "v_mad_f32.*"],
+      "ref": {"header": "ref/k02_saxpy_f32.h", "function": "vi::gpu_corpus::ref_k02_saxpy_f32", "args_struct": "vi::gpu_corpus::K02Args"}
+    },
+    "k03_int_alu": {
+      "summary": "add/sub/mul_lo/mul_hi(u,i)/shl/lshr/ashr/and/or/xor/min(u,i)/max(u,i)/bitfield extract",
+      "workgroup_size": [64, 1, 1],
+      "grid": [4, 1, 1],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "a", "kind": "buffer", "elem": "u32", "count": 250, "access": "read", "init": {"gen": "u32"}},
+        {"name": "b", "kind": "buffer", "elem": "u32", "count": 250, "access": "read", "init": {"gen": "u32"}},
+        {"name": "out", "kind": "buffer", "elem": "u32", "count": 4000, "access": "write", "init": {"gen": "zero"}},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 250},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["v_mul_hi_u32", "v_mul_hi_i32", "v_mul_lo_u32", "v_ashrrev_i32(_e32|_e64)?", "v_lshrrev_b32(_e32|_e64)?", "v_lshlrev_b32(_e32|_e64)?", "v_min_u32(_e32|_e64)?", "v_max_i32(_e32|_e64)?", "v_bfe_u32"],
+      "ref": {"header": "ref/k03_int_alu.h", "function": "vi::gpu_corpus::ref_k03_int_alu", "args_struct": "vi::gpu_corpus::K03Args"}
+    },
+    "k04_f32_alu": {
+      "summary": "fma/fmin/fmax/floor/fabs/copysign/mul/sub through the shim builtins",
+      "workgroup_size": [64, 1, 1],
+      "grid": [4, 1, 1],
+      "ulp_budget": 1,
+      "ulp_note": "slots 1..7 are single IEEE operations (exact); slot 0 is a fused fma on all-positive operands, and 1 ulp admits a backend that cannot fuse",
+      "args": [
+        {"name": "a", "kind": "buffer", "elem": "f32", "count": 256, "access": "read", "init": {"gen": "f32", "emin": -1, "emax": 1, "signed": true}},
+        {"name": "b", "kind": "buffer", "elem": "f32", "count": 256, "access": "read", "init": {"gen": "f32", "emin": -1, "emax": 1, "signed": true}},
+        {"name": "c", "kind": "buffer", "elem": "f32", "count": 256, "access": "read", "init": {"gen": "f32", "emin": -1, "emax": 1, "signed": false}},
+        {"name": "out", "kind": "buffer", "elem": "f32", "count": 2048, "access": "write", "init": {"gen": "zero"}},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 256},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["v_fma(c|mk|ak)?_f32(_e32|_e64)?", "v_min_f32(_e32|_e64)?", "v_max_f32(_e32|_e64)?", "v_floor_f32(_e32|_e64)?", "v_mul_f32(_e32|_e64)?", "v_sub_f32(_e32|_e64)?"],
+      "ref": {"header": "ref/k04_f32_alu.h", "function": "vi::gpu_corpus::ref_k04_f32_alu", "args_struct": "vi::gpu_corpus::K04Args"}
+    },
+    "k05_i64_alu": {
+      "summary": "64-bit add/sub/mul/xor/shl/lshr/ashr/signed-select",
+      "workgroup_size": [64, 1, 1],
+      "grid": [4, 1, 1],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "a", "kind": "buffer", "elem": "u64", "count": 256, "access": "read", "init": {"gen": "u64"}},
+        {"name": "b", "kind": "buffer", "elem": "u64", "count": 256, "access": "read", "init": {"gen": "u64"}},
+        {"name": "out", "kind": "buffer", "elem": "u64", "count": 2048, "access": "write", "init": {"gen": "zero"}},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 256},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["v_mul_lo_u32", "v_sub_co_ci_u32(_e32|_e64)?", "v_lshlrev_b64", "v_lshrrev_b64", "v_ashrrev_i64", "v_cmp_lt_i64(_e32|_e64)?"],
+      "ref": {"header": "ref/k05_i64_alu.h", "function": "vi::gpu_corpus::ref_k05_i64_alu", "args_struct": "vi::gpu_corpus::K05Args"}
+    },
+    "k06_divergent_if": {
+      "summary": "per-lane if / else-if / else with loads in two arms",
+      "workgroup_size": [64, 1, 1],
+      "grid": [8, 1, 1],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "in", "kind": "buffer", "elem": "u32", "count": 500, "access": "read", "init": {"gen": "u32"}},
+        {"name": "tbl", "kind": "buffer", "elem": "u32", "count": 32, "access": "read", "init": {"gen": "u32"}},
+        {"name": "out", "kind": "buffer", "elem": "u32", "count": 512, "access": "read_write", "init": {"gen": "u32"}},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 500},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["s_and_saveexec_b32", "s_cbranch_execz", "s_(or|xor|andn2)_(saveexec_)?b32"],
+      "ref": {"header": "ref/k06_divergent_if.h", "function": "vi::gpu_corpus::ref_k06_divergent_if", "args_struct": "vi::gpu_corpus::K06Args"}
+    },
+    "k07_nested_loop_divergent": {
+      "summary": "nested loops with per-lane trip counts (outer 1..8, inner 1..4)",
+      "workgroup_size": [64, 1, 1],
+      "grid": [4, 1, 1],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "in", "kind": "buffer", "elem": "u32", "count": 256, "access": "read", "init": {"gen": "u32"}},
+        {"name": "out", "kind": "buffer", "elem": "u32", "count": 256, "access": "write", "init": {"gen": "zero"}},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 256},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["s_cbranch_(execnz|execz|scc0|scc1|vccnz|vccz)", "s_(or|andn2)_b32"],
+      "ref": {"header": "ref/k07_nested_loop_divergent.h", "function": "vi::gpu_corpus::ref_k07_nested_loop_divergent", "args_struct": "vi::gpu_corpus::K07Args"}
+    },
+    "k08_lds_reduce": {
+      "summary": "work-group sum through LDS with barriers; 1 to 4 waves per group",
+      "workgroup_size": [64, 1, 1],
+      "grid": [12, 1, 1],
+      "alt_launches": [
+        {"workgroup_size": [32, 1, 1], "grid": [24, 1, 1]},
+        {"workgroup_size": [96, 1, 1], "grid": [8, 1, 1]},
+        {"workgroup_size": [128, 1, 1], "grid": [6, 1, 1]}
+      ],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "in", "kind": "buffer", "elem": "u32", "count": 768, "access": "read", "init": {"gen": "u32"}},
+        {"name": "out", "kind": "buffer", "elem": "u32", "count": 32, "access": "read_write", "init": {"gen": "u32"}},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 768},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["s_barrier", "ds_write.*", "ds_read.*"],
+      "ref": {"header": "ref/k08_lds_reduce.h", "function": "vi::gpu_corpus::ref_k08_lds_reduce", "args_struct": "vi::gpu_corpus::K08Args"}
+    },
+    "k09_atomic_add_global": {
+      "summary": "16-bin weighted histogram with 32-bit global atomic add",
+      "workgroup_size": [64, 1, 1],
+      "grid": [16, 1, 1],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "in", "kind": "buffer", "elem": "u32", "count": 1000, "access": "read", "init": {"gen": "u32"}},
+        {"name": "bins", "kind": "buffer", "elem": "u32", "count": 16, "access": "read_write", "init": {"gen": "zero"}},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 1000},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["global_atomic_add"],
+      "ref": {"header": "ref/k09_atomic_add_global.h", "function": "vi::gpu_corpus::ref_k09_atomic_add_global", "args_struct": "vi::gpu_corpus::K09Args"}
+    },
+    "k10_wave_builtins": {
+      "summary": "readfirstlane and ballot, uniform and under divergent exec",
+      "workgroup_size": [64, 1, 1],
+      "grid": [4, 1, 1],
+      "launch_constraints": "workgroup_size.x is a multiple of 32 and grid * workgroup_size == count(in): every wave starts fully active",
+      "ulp_budget": 0,
+      "args": [
+        {"name": "in", "kind": "buffer", "elem": "u32", "count": 256, "access": "read", "init": {"gen": "u32"}},
+        {"name": "out", "kind": "buffer", "elem": "u32", "count": 1024, "access": "write", "init": {"gen": "zero"}},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["v_readfirstlane_b32", "v_cmp_ne_u32(_e32|_e64)?|v_cmp_.*", "s_and_saveexec_b32"],
+      "ref": {"header": "ref/k10_wave_builtins.h", "function": "vi::gpu_corpus::ref_k10_wave_builtins", "args_struct": "vi::gpu_corpus::K10Args"}
+    },
+    "k11_bpermute": {
+      "summary": "ds_bpermute lane permutations, uniform and inside a branch",
+      "workgroup_size": [64, 1, 1],
+      "grid": [4, 1, 1],
+      "launch_constraints": "workgroup_size.x is a multiple of 32 and grid * workgroup_size == count(in): every wave starts fully active",
+      "ulp_budget": 0,
+      "args": [
+        {"name": "in", "kind": "buffer", "elem": "u32", "count": 256, "access": "read", "init": {"gen": "u32"}},
+        {"name": "out", "kind": "buffer", "elem": "u32", "count": 768, "access": "write", "init": {"gen": "zero"}},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["ds_bpermute_b32"],
+      "ref": {"header": "ref/k11_bpermute.h", "function": "vi::gpu_corpus::ref_k11_bpermute", "args_struct": "vi::gpu_corpus::K11Args"}
+    },
+    "k12_struct_kernarg": {
+      "summary": "16-byte struct passed by value in the kernarg segment",
+      "workgroup_size": [64, 1, 1],
+      "grid": [4, 1, 1],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "in", "kind": "buffer", "elem": "u32", "count": 250, "access": "read", "init": {"gen": "u32"}},
+        {"name": "out", "kind": "buffer", "elem": "u32", "count": 500, "access": "write", "init": {"gen": "zero"}},
+        {"name": "outf", "kind": "buffer", "elem": "f32", "count": 250, "access": "write", "init": {"gen": "zero"}},
+        {"name": "p", "kind": "struct", "type": "vi_k12_params", "size": 16, "fields": [
+          {"name": "mul", "type": "u32", "offset": 0, "value": 2654435761},
+          {"name": "add", "type": "u32", "offset": 4, "value": 12345},
+          {"name": "shift", "type": "i32", "offset": 8, "value": 7},
+          {"name": "scale", "type": "f32", "offset": 12, "value": 0.5}
+        ]},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 250},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["v_cvt_f32_u32(_e32|_e64|_sdwa)?", "v_ashrrev_i32(_e32|_e64)?"],
+      "ref": {"header": "ref/k12_struct_kernarg.h", "function": "vi::gpu_corpus::ref_k12_struct_kernarg", "args_struct": "vi::gpu_corpus::K12Args"}
+    },
+    "k13_multi_dim": {
+      "summary": "2-D grid transpose with partial edge work-groups",
+      "workgroup_size": [8, 8, 1],
+      "grid": [5, 3, 1],
+      "ulp_budget": 0,
+      "args": [
+        {"name": "in", "kind": "buffer", "elem": "u32", "count": 777, "access": "read", "init": {"gen": "u32"}},
+        {"name": "out", "kind": "buffer", "elem": "u32", "count": 777, "access": "write", "init": {"gen": "zero"}},
+        {"name": "width", "kind": "scalar", "type": "u32", "value": 37},
+        {"name": "height", "kind": "scalar", "type": "u32", "value": 21},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"},
+        {"name": "lsy", "kind": "scalar", "type": "u32", "value": "wg.y"}
+      ],
+      "expect_mnemonics": ["global_store_dword"],
+      "ref": {"header": "ref/k13_multi_dim.h", "function": "vi::gpu_corpus::ref_k13_multi_dim", "args_struct": "vi::gpu_corpus::K13Args"}
+    },
+    "k14_f16_convert": {
+      "summary": "f32 -> f16 (nearest even), f16 -> f32, f16 multiply",
+      "workgroup_size": [64, 1, 1],
+      "grid": [4, 1, 1],
+      "ulp_budget": 0,
+      "ulp_note": "conversions and the f16 multiply are single correctly rounded operations; inputs keep every result a normal f16",
+      "args": [
+        {"name": "in", "kind": "buffer", "elem": "f32", "count": 256, "access": "read", "init": {"gen": "f32", "emin": -6, "emax": 6, "signed": true}},
+        {"name": "out16", "kind": "buffer", "elem": "f16", "count": 256, "access": "write", "init": {"gen": "zero"}},
+        {"name": "back", "kind": "buffer", "elem": "f32", "count": 256, "access": "write", "init": {"gen": "zero"}},
+        {"name": "sq16", "kind": "buffer", "elem": "f16", "count": 256, "access": "write", "init": {"gen": "zero"}},
+        {"name": "n", "kind": "scalar", "type": "u32", "value": 256},
+        {"name": "lsx", "kind": "scalar", "type": "u32", "value": "wg.x"}
+      ],
+      "expect_mnemonics": ["v_cvt_f16_f32(_e32|_e64)?", "v_cvt_f32_f16(_e32|_e64)?", "v_mul_f16(_e32|_e64)?"],
+      "ref": {"header": "ref/k14_f16_convert.h", "function": "vi::gpu_corpus::ref_k14_f16_convert", "args_struct": "vi::gpu_corpus::K14Args"}
+    }
+  }
+}

@@ -29,33 +29,11 @@ set(VI_GPU_SHADER_LIST
 
 set(VI_GPU_SHADER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/shaders)
 set(VI_GPU_SHADER_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/vi_gpu_shaders)
-file(MAKE_DIRECTORY ${VI_GPU_SHADER_GEN_DIR})
-file(GLOB VI_GPU_SHADER_INCLUDES ${VI_GPU_SHADER_DIR}/*.hlsli)
-
-set(VI_GPU_SHADER_HEADERS)
-foreach(entry IN LISTS VI_GPU_SHADER_LIST)
-  string(REPLACE "|" ";" parts "${entry}")
-  list(GET parts 0 sh_name)
-  list(GET parts 1 sh_profile)
-  list(GET parts 2 sh_entry)
-  set(sh_base ${sh_name})
-  list(LENGTH parts n_parts)
-  if(n_parts GREATER 3)
-    list(GET parts 3 sh_base)
-  endif()
-  set(sh_src ${VI_GPU_SHADER_DIR}/${sh_base}.hlsl)
-  set(sh_out ${VI_GPU_SHADER_GEN_DIR}/${sh_name}.h)
-  add_custom_command(
-    OUTPUT ${sh_out}
-    COMMAND ${VI_DXC_EXE} -nologo -T ${sh_profile} -E ${sh_entry} -HV 2021 -WX -O3
-            "$<IF:$<CONFIG:Debug>,-Zi;-Qembed_debug,-Qstrip_debug;-Qstrip_reflect>"
-            -I ${VI_GPU_SHADER_DIR} -Fh ${sh_out} -Vn g_${sh_name} ${sh_src}
-    DEPENDS ${sh_src} ${VI_GPU_SHADER_INCLUDES} ${VI_DXC_EXE}
-    COMMENT "DXC ${sh_profile} ${sh_name}.hlsl"
-    COMMAND_EXPAND_LISTS
-    VERBATIM)
-  list(APPEND VI_GPU_SHADER_HEADERS ${sh_out})
-endforeach()
+# cmake/ViShaders.cmake: the Phase 0 loop, unchanged (generated headers are byte-identical).
+vi_compile_hlsl(VI_GPU_SHADER_HEADERS
+  GEN_DIR ${VI_GPU_SHADER_GEN_DIR}
+  SOURCE_DIR ${VI_GPU_SHADER_DIR}
+  SHADERS ${VI_GPU_SHADER_LIST})
 
 add_library(vi_gpu STATIC
   device.cpp

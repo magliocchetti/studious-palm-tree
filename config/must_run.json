@@ -1,0 +1,642 @@
+{
+  "schema": 1,
+  "description": "Per-wave MUST-RUN lists of every Phase 1 component. tools/ci/check_must_run.py fails the wave when any listed test (gate null, or gate given with --gate) is missing from the ctest JUnit report or did not pass: skipped (exit 77), not run, disabled and failed all count as failures. Run later waves with --cumulative so the earlier lists (including the 35 Phase 0 targets) stay the regression gate (R4).",
+  "source": "docs/research/2026-12-09_phase1_design.json, design.components[].spec, the MUST-RUN line(s) of each component",
+  "components_by_wave": {
+    "W0": {
+      "p1_scaffold": "all 35 Phase 0 ctest targets (ctest -N, build/release) + test_core_{json_read,csv,sha256,fs,undo_journal,stats}; test_runtime_thread_policy and test_gpu_device are Phase 0 targets extended in place; tests/python/test_check_must_run.py runs inside python_tools",
+      "vendor_intake": "python_tools",
+      "b2_corpus": "python_tools"
+    },
+    "W1": {
+      "capture": "4 tests; test_capture_live after OA-4",
+      "telemetry": "8 tests; test_telemetry_igcl_live under OA-1",
+      "procctl": "9 tests (the power-mode set path inside test_procctl_power_mode_readonly is env-gated, not a separate test)",
+      "b1_patcher": "the 9 Phase 0 recompiler executables + 7 CLI tests + 4 new executables + recomp_cli_patch_plan"
+    },
+    "W2": {
+      "refrender_core": "9 tests; test_refrender_gbv after OA-5",
+      "tune_core": "10 tests",
+      "b2_decoder": "5 tests + python_tools, all under OA-3",
+      "hw_probe_p1": "hw_probe_phase1_smoke + python_tools"
+    },
+    "W3": {
+      "tune_cli": "6 tests",
+      "refrender_features": "5 tests",
+      "b2_ir": "7 tests (requires b2_decoder, i.e. OA-3 in practice; R6)",
+      "b1_bridge": "7 tests"
+    },
+    "W4": {
+      "a_validation": "4 integration tests under OA-4",
+      "b2_backend": "5 tests"
+    },
+    "W5": {
+      "campaign": "none of its own: the integration step re-runs check_must_run --cumulative for W0-W4"
+    }
+  },
+  "waves": {
+    "W0": [
+      {
+        "test": "test_core",
+        "gate": null
+      },
+      {
+        "test": "test_runtime_topology",
+        "gate": null
+      },
+      {
+        "test": "test_runtime_cpuid",
+        "gate": null
+      },
+      {
+        "test": "test_runtime_thread_policy",
+        "gate": null
+      },
+      {
+        "test": "test_runtime_job_system",
+        "gate": null
+      },
+      {
+        "test": "test_runtime_guest_memory",
+        "gate": null
+      },
+      {
+        "test": "test_runtime_cpu_bench",
+        "gate": null
+      },
+      {
+        "test": "test_runtime_probe",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_device",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_uma",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_triangle",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_pso_cache",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_microbench",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_ext_xess",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_ext_dstorage",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_ext_npu",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_ext_frame_pacing",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_ext_probe",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_elf",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_decoder",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_compat",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_sse4a",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_lifter_rt",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_lifter",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_pe",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_cfg",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_lift_diff",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_info",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_disasm",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_cfg",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_scan",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_scan_host_file",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_bad_input",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_bad_usage",
+        "gate": null
+      },
+      {
+        "test": "python_tools",
+        "gate": null
+      },
+      {
+        "test": "test_core_json_read",
+        "gate": null
+      },
+      {
+        "test": "test_core_csv",
+        "gate": null
+      },
+      {
+        "test": "test_core_sha256",
+        "gate": null
+      },
+      {
+        "test": "test_core_fs",
+        "gate": null
+      },
+      {
+        "test": "test_core_undo_journal",
+        "gate": null
+      },
+      {
+        "test": "test_core_stats",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_corpus_refs",
+        "gate": null
+      }
+    ],
+    "W1": [
+      {
+        "test": "test_capture_gold_etl",
+        "gate": null
+      },
+      {
+        "test": "test_capture_privilege",
+        "gate": null
+      },
+      {
+        "test": "test_capture_shims",
+        "gate": null
+      },
+      {
+        "test": "test_capture_stale_sessions",
+        "gate": null
+      },
+      {
+        "test": "test_capture_live",
+        "gate": "OA-4"
+      },
+      {
+        "test": "test_telemetry_emi_parse",
+        "gate": null
+      },
+      {
+        "test": "test_telemetry_emi_live",
+        "gate": null
+      },
+      {
+        "test": "test_telemetry_pdh_parse",
+        "gate": null
+      },
+      {
+        "test": "test_telemetry_summarize",
+        "gate": null
+      },
+      {
+        "test": "test_telemetry_jsonl_roundtrip",
+        "gate": null
+      },
+      {
+        "test": "test_telemetry_battery_sign",
+        "gate": null
+      },
+      {
+        "test": "test_telemetry_environment",
+        "gate": null
+      },
+      {
+        "test": "test_telemetry_flags_tristate",
+        "gate": null
+      },
+      {
+        "test": "test_telemetry_igcl_live",
+        "gate": "OA-1"
+      },
+      {
+        "test": "test_procctl_tiers",
+        "gate": null
+      },
+      {
+        "test": "test_procctl_apply_external",
+        "gate": null
+      },
+      {
+        "test": "test_procctl_launch_direct",
+        "gate": null
+      },
+      {
+        "test": "test_procctl_shaper",
+        "gate": null
+      },
+      {
+        "test": "test_procctl_power_mode_readonly",
+        "gate": null
+      },
+      {
+        "test": "test_procctl_journal_recovery",
+        "gate": null
+      },
+      {
+        "test": "test_procctl_pid_reuse_guard",
+        "gate": null
+      },
+      {
+        "test": "test_procctl_elevation_policy",
+        "gate": null
+      },
+      {
+        "test": "test_procctl_exit_watcher",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_elf",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_decoder",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_compat",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_sse4a",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_lifter_rt",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_lifter",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_pe",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_cfg",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_lift_diff",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_info",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_disasm",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_cfg",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_scan",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_scan_host_file",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_bad_input",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_bad_usage",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_patch_equiv",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_patch_invariants",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_patch_unmasked",
+        "gate": null
+      },
+      {
+        "test": "test_recomp_patch_spans",
+        "gate": null
+      },
+      {
+        "test": "recomp_cli_patch_plan",
+        "gate": null
+      }
+    ],
+    "W2": [
+      {
+        "test": "test_refrender_settings",
+        "gate": null
+      },
+      {
+        "test": "test_refrender_schema_dump",
+        "gate": null
+      },
+      {
+        "test": "test_refrender_headless_determinism",
+        "gate": null
+      },
+      {
+        "test": "test_refrender_timestamps",
+        "gate": null
+      },
+      {
+        "test": "test_refrender_window_smoke",
+        "gate": null
+      },
+      {
+        "test": "test_refrender_job_determinism",
+        "gate": null
+      },
+      {
+        "test": "test_refrender_feature_registry",
+        "gate": null
+      },
+      {
+        "test": "test_refrender_fixed_work",
+        "gate": null
+      },
+      {
+        "test": "test_refrender_pso_cold",
+        "gate": null
+      },
+      {
+        "test": "test_refrender_gbv",
+        "gate": "OA-5"
+      },
+      {
+        "test": "test_tune_xml_editor",
+        "gate": null
+      },
+      {
+        "test": "test_tune_json_pointer",
+        "gate": null
+      },
+      {
+        "test": "test_tune_manifest",
+        "gate": null
+      },
+      {
+        "test": "test_tune_settings_txn",
+        "gate": null
+      },
+      {
+        "test": "test_tune_orchestrator_golden",
+        "gate": null
+      },
+      {
+        "test": "test_tune_gates",
+        "gate": null
+      },
+      {
+        "test": "test_tune_scoring",
+        "gate": null
+      },
+      {
+        "test": "test_tune_stats",
+        "gate": null
+      },
+      {
+        "test": "test_tune_planner",
+        "gate": null
+      },
+      {
+        "test": "test_tune_learn_diff",
+        "gate": null
+      },
+      {
+        "test": "test_decoder_corpus",
+        "gate": "OA-3"
+      },
+      {
+        "test": "test_decoder_oracle",
+        "gate": "OA-3"
+      },
+      {
+        "test": "test_decoder_fuzz",
+        "gate": "OA-3"
+      },
+      {
+        "test": "test_code_object_corpus",
+        "gate": "OA-3"
+      },
+      {
+        "test": "test_code_object_malformed",
+        "gate": "OA-3"
+      },
+      {
+        "test": "python_tools",
+        "gate": "OA-3"
+      },
+      {
+        "test": "hw_probe_phase1_smoke",
+        "gate": null
+      },
+      {
+        "test": "python_tools",
+        "gate": null
+      }
+    ],
+    "W3": [
+      {
+        "test": "test_tune_cli_doctor",
+        "gate": null
+      },
+      {
+        "test": "test_tune_cli_plan_dryrun",
+        "gate": null
+      },
+      {
+        "test": "test_tune_cli_sweep_inproc",
+        "gate": null
+      },
+      {
+        "test": "test_tune_cli_recover",
+        "gate": null
+      },
+      {
+        "test": "test_tune_cli_elevation_policy",
+        "gate": null
+      },
+      {
+        "test": "test_tune_cli_learn_diff",
+        "gate": null
+      },
+      {
+        "test": "test_feat_xess_sr",
+        "gate": null
+      },
+      {
+        "test": "test_feat_xell",
+        "gate": null
+      },
+      {
+        "test": "test_feat_xefg_window",
+        "gate": null
+      },
+      {
+        "test": "test_feat_dstorage",
+        "gate": null
+      },
+      {
+        "test": "test_feat_registry_schema",
+        "gate": null
+      },
+      {
+        "test": "test_ir_build",
+        "gate": null
+      },
+      {
+        "test": "test_ir_unknown_opcode",
+        "gate": null
+      },
+      {
+        "test": "test_interp_corpus",
+        "gate": null
+      },
+      {
+        "test": "test_interp_divergence",
+        "gate": null
+      },
+      {
+        "test": "test_interp_lds_barrier",
+        "gate": null
+      },
+      {
+        "test": "test_interp_oob",
+        "gate": null
+      },
+      {
+        "test": "test_interp_determinism",
+        "gate": null
+      },
+      {
+        "test": "test_bridge_load_preferred",
+        "gate": null
+      },
+      {
+        "test": "test_bridge_load_relocated",
+        "gate": null
+      },
+      {
+        "test": "test_bridge_diff",
+        "gate": null
+      },
+      {
+        "test": "test_bridge_seh",
+        "gate": null
+      },
+      {
+        "test": "test_bridge_unwind_trampolines",
+        "gate": null
+      },
+      {
+        "test": "test_bridge_wx",
+        "gate": null
+      },
+      {
+        "test": "test_bridge_unload",
+        "gate": null
+      }
+    ],
+    "W4": [
+      {
+        "test": "capture_oracle",
+        "gate": "OA-4"
+      },
+      {
+        "test": "capture_oracle_fg",
+        "gate": "OA-4"
+      },
+      {
+        "test": "procctl_self_vs_external",
+        "gate": "OA-4"
+      },
+      {
+        "test": "tune_e2e_etw",
+        "gate": "OA-4"
+      },
+      {
+        "test": "test_hlsl_golden",
+        "gate": null
+      },
+      {
+        "test": "test_hlsl_refusals",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_xlat_corpus",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_wave_ops",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_wavesize_pso",
+        "gate": null
+      }
+    ],
+    "W5": []
+  }
+}

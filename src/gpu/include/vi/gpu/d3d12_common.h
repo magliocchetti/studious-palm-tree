@@ -15,6 +15,8 @@
 #include <string>
 #include <string_view>
 
+#include "vi/core/win.h"
+
 #ifndef VI_D3D12_SDK_VERSION
 #error "VI_D3D12_SDK_VERSION undefined: link against vi::agility_sdk"
 #endif
@@ -44,8 +46,9 @@ class NoAdapterError : public GpuError {
 std::string hr_string(HRESULT hr);
 [[noreturn]] void throw_hr(HRESULT hr, const char* expr, const char* file, int line);
 
-std::string to_utf8(std::wstring_view w);
-std::wstring to_wide(std::string_view s);
+// UTF-8 <-> UTF-16 now live in vi_core (vi/core/win.h); re-exported so vi::gpu::to_utf8 keeps working.
+using ::vi::to_utf8;
+using ::vi::to_wide;
 
 // "12_2", "12_1", ... for D3D_FEATURE_LEVEL.
 std::string feature_level_string(D3D_FEATURE_LEVEL fl);

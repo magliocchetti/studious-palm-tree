@@ -1,6 +1,6 @@
 # PHASE 1 DESIGN — `vi_tune` (Track A) + console-translation playground (Track B)
 
-> **Status: DESIGN ONLY — nothing here is implemented.** Produced 2026-12-09 by workflow run `wf_eff1ac98-39a`: 6 sourced research topics → design draft → independent adversarial critique → revised design (this document). Implementation starts only when the owner replies **CONTINUE**, one wave at a time, stopping after every wave.
+> **Status:** produced 2026-12-09 by workflow run `wf_eff1ac98-39a` (6 sourced research topics → design draft → independent adversarial critique → revised design). Implemented one wave per owner **CONTINUE**, stopping after every wave. **Wave 0: DONE** (2026-12-09, see "Wave-0 integration notes" below and `STATE.md`). Waves 1–5: not started.
 
 > **Editor's note on the owner's message.** The owner's "THE DESIGN IS OK, THE IMPLEMENTATION WAVES NO" meant *finish the design, do not start implementing yet*. The revising agent read it as *rework the wave plan*. The reworked plan is kept because it fixes real build-order defects the critic found (see §1), and its gate OA-0 already requires the owner's CONTINUE before wave 0.
 
@@ -11,6 +11,52 @@
 > sourced values (marked with provenance) and everything else is filled by learn mode on this machine.
 
 Research digest: `docs/research/PHASE1_RESEARCH_DIGEST.md`. Machine-readable design + critique: `docs/research/2026-12-09_phase1_design.json`. Scope rules: `docs/SCOPE_AND_LEGAL.md`.
+
+## Wave-0 integration notes — what later waves must know (2026-12-09)
+
+These override the component specs below where they conflict (the JSON is left as generated).
+
+**Owner gates answered:** OA-0 (CONTINUE), OA-1 (delete the 2 PresentMon `Tools/*.exe`), OA-2
+(**pin PresentMon v2.6.1**, tag commit `95d0312a`), OA-3 (TOFU fetch of the AMD ISA XML — done,
+licence MIT / "AMD Public Use"). OA-8: WSL has clang-18/llvm-objdump-18/llvm-readobj-18 but **no
+ld.lld-18**, so the gfx1030 corpus is ET_REL objects.
+
+**`capture` / `telemetry` / `refrender` (PresentMon is v2.6.1, not dev 02aa0982 — full diff in
+`security/DEPENDENCY_AUDIT.md` §5.2):**
+
+- `PresentData/CMakeLists.txt` does not exist in v2.6.1: take the same 8 TUs from
+  `PresentData/PresentData.vcxproj:372-379`. `Provider/CMakeLists.txt` is dev-only too.
+- `mc/` has the **older API**: `UnifiedSwapChain::Enqueue(FrameData&&, MetricsVersion)` → `ReadyItem`
+  and `ComputeMetricsForPresent(..., MetricsVersion)`; no `ProcessPresent`/`ReadyDisplayRow`,
+  `AnimationErrorTracker`, `DisplayFrameQueue`, or SIMULATION_FPS metrics. Design text that names
+  `ProcessPresent` must be read as the v2.6.1 equivalents.
+- Gold-CSV flag derivation is at `Tests/PresentMon.cpp:247-279` in v2.6.1 (no `--track_pc_latency`
+  for V2 CSVs); `mTrack*` flags at `PresentMonTraceConsumer.hpp:332-343`.
+- `igcl_api.h` power/thermal-limit block is at `:6508-6522` in v2.6.1.
+- PresentMon is promoted to `third_party/GameTechDev__PresentMon` (its `AGENTS.md` neutralized).
+
+**`b2_decoder` (wave 2):** `GPUOpen-Tools__isa_spec_manager` is **still in quarantine**: its
+promotion rename is blocked by the owner's VS Code Git integration (owner action in `STATE.md`).
+The AMD XML is at `third_party/amd_isa_xml/` with per-member sha256 in `config/deps.lock.json`. In
+the ET_REL corpus objects the raw `kernel_code_entry_byte_offset` in each `.kd` is 0; the real value
+comes from the `.rela.rodata` relocation against the kernel symbol. Every corpus kernel has
+`kernel_code_properties` 0x409, `.max_flat_workgroup_size` 256, wave32, IEEE mode, denormals kept,
+round-to-nearest-even — exactly what the C++ references assume. tinyxml2 8.0.0 asserts
+(CVE-2024-50614/50615) are live only in Debug builds of the test-only oracle.
+
+**Shared-library behaviour later code relies on (`vi_core`):** `json::parse` clamps `max_depth` to
+256; `json::Value` copies alias — call `clone()` before editing a copy; `UndoJournal::pending()`
+returns deep copies and a failed `record()` consumes its id (ids may have gaps); in a 1-column CSV an
+empty field is written as `""`. Measured `D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS` on the Arc 140V:
+**49152 bytes** for CS/AS/MS (`summary.max_groupshared_cs_bytes`).
+
+**Gates:** `tools/ci/check_must_run.py` + `config/must_run.json` (W0 = 35 Phase 0 tests + 6 core
+tests + `test_gpu_corpus_refs`). Known limit: a test exe whose cases partly pass and partly
+`VI_SKIP` exits 0, so partial skips are invisible to the gate (none occurred in wave 0).
+
+**Citation fix:** the `b2_corpus` spec cites `research.json:530` / `DIGEST:251` for the `-nogpulib`
+library-call claim; the claim is at `docs/research/2026-12-09_phase1_research.json:888` /
+`PHASE1_RESEARCH_DIGEST.md:419` (the shim comment is already corrected).
 
 ## Contents
 

@@ -25,6 +25,9 @@ __pycache__/
 *.cso
 /config/*.local.json
 /config/pso_cache/
+# vi_tune run artifacts and per-machine learned game manifests (learned paths contain the user name)
+/runs/
+/config/games/*.local.json
 
 # ---- Editors / OS ----
 .vs/

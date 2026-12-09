@@ -9,7 +9,8 @@
 | Public doc trees already on disk (e.g. `third_party/DirectX-Specs`) | — | `ingest_ref_docs.py --dir <path> --name <name>` | Query: `tools/ingest_ref_docs/query.py "<terms>"` |
 
 Commands (from the repo root):
-```
+
+```bash
 .venv/Scripts/python.exe -I tools/ingest_dump/ingest_dump.py --root dumps/raw
 .venv/Scripts/python.exe -I tools/ingest_ref_docs/ingest_ref_docs.py --zip ref_docs_local/inbox/<file>.zip --name <name>
 .venv/Scripts/python.exe -I tools/ingest_ref_docs/query.py "ExecuteIndirect" -n 10
@@ -18,11 +19,29 @@ build/release/bin/vi_recomp.exe info <binary>      # then: cfg / scan / disasm /
 
 ## 2. What `CONTINUE` does
 
-`CONTINUE` resumes the **title-agnostic** roadmap (`docs/ROADMAP.md`) from the first unchecked item
-in `STATE.md` §"Next". Each iteration follows the loop below and ends with a commit + `STATE.md`
-update. It does **not** start any game-specific port.
+**Phase 1:** `CONTINUE` runs the **next wave** of `docs/PHASE1_DESIGN.md` (which wave: `STATE.md`
+§"Next"), following design rule R8: implement in parallel on disjoint owned paths → independent
+adversarial review → integrate → full gates → `STATE.md` → commit + push → **stop and report**.
+Wave gates (all must pass before a wave closes):
 
+```bash
+.venv/Scripts/python.exe -I tools/devenv.py -- cmake --preset release
+.venv/Scripts/python.exe -I tools/devenv.py -- cmake --build build/release --clean-first   # 0 warnings
+.venv/Scripts/python.exe -I tools/devenv.py -- ctest --test-dir build/release --output-junit junit_wN.xml
+.venv/Scripts/python.exe -I tools/ci/check_must_run.py --junit build/release/junit_wN.xml --wave WN --cumulative
+.venv/Scripts/python.exe -I -m pytest tests/python -q
+.venv/Scripts/python.exe -I tools/gpu_corpus/build_corpus.py --check   # gfx1030 corpus hashes (no WSL needed)
 ```
+
+`check_must_run` fails the wave if any listed test is missing, skipped (exit 77), not run, disabled or
+failed (`config/must_run.json`). Regenerating the corpus (`build_corpus.py --build`) needs WSL with
+clang-18; run `wsl --shutdown` afterwards before any benchmark.
+
+**Phase 0 (historical):** `CONTINUE` resumed the **title-agnostic** roadmap (`docs/ROADMAP.md`).
+Each iteration followed the loop below and ended with a commit + `STATE.md` update. It does **not**
+start any game-specific port.
+
+```text
 Analyze ──► Implement ──► Build ──► Test (unit + differential) ──► Run probes/benchmarks ──► Review ──► Commit
    ▲                                                                                              │
    └──────────────────────────────── STATE.md "Next" list ◄──────────────────────────────────────┘

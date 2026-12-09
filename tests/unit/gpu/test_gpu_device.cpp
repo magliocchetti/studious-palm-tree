@@ -80,7 +80,7 @@ VI_TEST(gpu_caps_dump) {
 
   for (const char* key : {"adapter", "driver", "video_memory", "architecture1", "max_feature_level",
                           "highest_shader_model", "root_signature", "options", "features", "heap_properties",
-                          "summary"})
+                          "variable_groupshared_limits", "summary"})
     VI_CHECK(caps.find(key) != nullptr);
 
   // Every D3D12_OPTIONS* struct in the Agility 1.621 header is present (supported or with an HRESULT).
@@ -122,6 +122,26 @@ VI_TEST(gpu_caps_dump) {
   const uint64_t lmax = juint(jpath(caps, {"options", "D3D12_OPTIONS1", "WaveLaneCountMax"}));
   VI_CHECK(lmin >= 4 && lmin <= lmax && lmax <= 128);
   VI_CHECK((lmin & (lmin - 1)) == 0 && (lmax & (lmax - 1)) == 0);
+
+  // Variable groupshared limits (D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS): always present (supported or with an
+  // HRESULT); the summary key is null exactly when the query failed, otherwise it mirrors the CS limit, which
+  // cannot be below the D3D12 minimum (D3D12_CS_TGSM_BYTES_MINIMUM_SUPPORT, Agility d3d12.h).
+  const vi::json::Value* gs = caps.find("variable_groupshared_limits");
+  VI_REQUIRE(gs != nullptr);
+  VI_REQUIRE(gs->find("supported") != nullptr);
+  const vi::json::Value* gs_sum = jpath(caps, {"summary", "max_groupshared_cs_bytes"});
+  VI_REQUIRE(gs_sum != nullptr);
+  if (jbool(gs->find("supported"))) {
+    const uint64_t cs = juint(gs->find("MaxGroupSharedMemoryPerGroupCS"));
+    VI_CHECK(cs >= static_cast<uint64_t>(D3D12_CS_TGSM_BYTES_MINIMUM_SUPPORT));
+    VI_CHECK(gs->find("MaxGroupSharedMemoryPerGroupAS") != nullptr);
+    VI_CHECK(gs->find("MaxGroupSharedMemoryPerGroupMS") != nullptr);
+    VI_CHECK_EQ(juint(gs_sum), cs);
+  } else {
+    VI_CHECK(!jstr(gs->find("hresult")).empty());
+    VI_CHECK(gs_sum->is_null());
+  }
+  std::printf("VARIABLE_GROUPSHARED_LIMITS %s\n", gs->dump(0).c_str());
 
   std::printf("CAPS_SUMMARY %s\n", caps.find("summary")->dump(0).c_str());
   std::printf("HIGHEST_SHADER_MODEL %s (headers know up to %s)\n", shader_model_string(sm).c_str(),

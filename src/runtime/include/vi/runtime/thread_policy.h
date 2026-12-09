@@ -12,7 +12,8 @@
 //        Eco     : ControlMask = EXECUTION_SPEED, StateMask = EXECUTION_SPEED -> always throttle (EcoQoS)
 //    On hybrid parts the OS maps EcoQoS threads preferentially to efficiency cores at low frequency.
 //
-// Handles are Win32 HANDLEs passed as void* so this header does not drag in <windows.h>; nullptr = current thread.
+// Handles are Win32 HANDLEs passed as void* so this header does not drag in <windows.h>; nullptr = current thread
+// (or current process for the process-level functions).
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -122,8 +123,40 @@ struct PowerThrottlingState {
   uint32_t state_mask = 0;
 };
 
+// Current process (forward to the handle-taking versions below with process = nullptr).
 bool set_process_power_policy(const ProcessPowerPolicy& p);
 std::optional<PowerThrottlingState> get_process_power_throttling();
+
+// --- process level, any process ---------------------------------------------------------------------------------
+// `process` is a Win32 process HANDLE opened by the caller with the access each API documents; nullptr means the
+// current process. On failure the functions return false / nullopt and store GetLastError() in *win32_error
+// (when non-null); on success *win32_error is set to 0. GetLastError() is also preserved for the caller.
+//
+// Default CPU sets (SetProcessDefaultCpuSets): soft affinity for every thread of the process that has no
+// explicit selection of its own. Empty `ids` clears the default; the getter returns an empty vector for "none".
+bool set_process_default_cpu_sets(std::span<const uint32_t> ids, NativeHandle process = nullptr,
+                                  uint32_t* win32_error = nullptr);
+std::optional<std::vector<uint32_t>> get_process_default_cpu_sets(NativeHandle process = nullptr,
+                                                                  uint32_t* win32_error = nullptr);
+
+// ProcessPowerThrottling (SetProcessInformation / GetProcessInformation). The policy setter keeps the Phase 0
+// fallback: a build that rejects IGNORE_TIMER_RESOLUTION gets the execution-speed part alone.
+bool set_process_power_throttling(NativeHandle process, const ProcessPowerPolicy& p, uint32_t* win32_error = nullptr);
+std::optional<PowerThrottlingState> get_process_power_throttling(NativeHandle process, uint32_t* win32_error = nullptr);
+// Exact state write (ControlMask / StateMask as read back by the getter): used to restore a journaled state.
+bool set_process_power_throttling_state(NativeHandle process, const PowerThrottlingState& s,
+                                        uint32_t* win32_error = nullptr);
+
+// Priority class (SetPriorityClass / GetPriorityClass): *_PRIORITY_CLASS values, e.g. NORMAL_PRIORITY_CLASS.
+bool set_priority_class(uint32_t priority_class, NativeHandle process = nullptr, uint32_t* win32_error = nullptr);
+std::optional<uint32_t> get_priority_class(NativeHandle process = nullptr, uint32_t* win32_error = nullptr);
+
+// Memory priority (ProcessMemoryPriority, MEMORY_PRIORITY_INFORMATION): MEMORY_PRIORITY_LOWEST (0) ..
+// MEMORY_PRIORITY_NORMAL (5), winnt.h. A lower priority makes the process's pages leave the working set first.
+inline constexpr uint32_t kMemoryPriorityLow = 2;     // MEMORY_PRIORITY_LOW
+inline constexpr uint32_t kMemoryPriorityNormal = 5;  // MEMORY_PRIORITY_NORMAL
+bool set_process_memory_priority(uint32_t priority, NativeHandle process = nullptr, uint32_t* win32_error = nullptr);
+std::optional<uint32_t> get_process_memory_priority(NativeHandle process = nullptr, uint32_t* win32_error = nullptr);
 
 // --- precise sleeping (frame pacing) ----------------------------------------------------------------------------
 // High-resolution waitable timer (CREATE_WAITABLE_TIMER_HIGH_RESOLUTION) for the bulk of the wait, then a QPC spin

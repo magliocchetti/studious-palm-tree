@@ -30,6 +30,8 @@ Read `STATE.md` first, then `docs/ARCHITECTURE.md`. Scope boundary: `docs/SCOPE_
 build/release/bin/hw_probe.exe && .venv/Scripts/python.exe -I tools/hw_probe/host_inventory.py \
   && .venv/Scripts/python.exe -I tools/hw_probe/render_profile.py   # refresh hardware profile
 .venv/Scripts/python.exe -I -m pytest tests/python -q
+.venv/Scripts/python.exe -I tools/ci/check_must_run.py --junit build/release/junit_wN.xml --wave WN --cumulative  # Phase 1 wave gate
+.venv/Scripts/python.exe -I tools/gpu_corpus/build_corpus.py --check   # gfx1030 corpus hashes
 ```
 
 Dependencies: `config/deps.manifest.json` → `.venv/Scripts/python.exe -I tools/fetch_deps.py`

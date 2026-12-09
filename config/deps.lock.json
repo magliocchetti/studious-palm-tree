@@ -154,6 +154,98 @@
       "url": "https://api.nuget.org/v3-flatcontainer/winpixeventruntime/1.0.240308001/winpixeventruntime.1.0.240308001.nupkg",
       "version": "1.0.240308001"
     },
+    "gpuopen/AMD_GPU_MR_ISA_XML_2026_08_06.zip": {
+      "authenticode": {
+        "not_valid": [],
+        "pe_files": 0,
+        "signers": {}
+      },
+      "content_length": 2294639,
+      "content_type": "application/zip",
+      "defender": {
+        "clean": true,
+        "exit_code": 0,
+        "ran": true,
+        "summary": "Scan starting... Scan finished. Scanning <repo>\\third_party\\amd_isa_xml found no threats."
+      },
+      "defender_archive": {
+        "clean": true,
+        "exit_code": 0,
+        "ran": true,
+        "summary": "Scan starting... Scan finished. Scanning <repo>\\third_party\\_downloads\\AMD_GPU_MR_ISA_XML_2026_08_06.zip found no threats."
+      },
+      "dest": "third_party/amd_isa_xml",
+      "etag": "\"0x8DEF49EF9C061A6\"",
+      "fetched_from": "network",
+      "files": 10,
+      "final_url": "https://gpuopen.com/download/AMD_GPU_MR_ISA_XML_2026_08_06.zip",
+      "hash_verified_against": "trust-on-first-use pin recorded in this lock",
+      "http_status": 200,
+      "kind": "gpuopen",
+      "last_modified": "Fri, 07 Aug 2026 16:14:36 GMT",
+      "last_verified": "2026-12-09T16:45:35Z",
+      "members": [
+        {
+          "name": "amdgpu_isa_cdna5.xml",
+          "sha256": "0f2895ac52907c40dc81f26301933dcaa1d95e0327f19965ad105cc7168b22a2",
+          "size": 17163258
+        },
+        {
+          "name": "amdgpu_isa_rdna1.xml",
+          "sha256": "f60248605e8c4cb9ae29130ce3114142467d953a3f1c57a1b0ca6d8de014e722",
+          "size": 11119231
+        },
+        {
+          "name": "amdgpu_isa_rdna2.xml",
+          "sha256": "d671ecbc36543674ab59e9b2feffd56718fd2137e7ad913c314f2e2508b9f4f7",
+          "size": 11230558
+        },
+        {
+          "name": "amdgpu_isa_rdna3.xml",
+          "sha256": "6eee5f8737172adf08c0e7d5994ea916e9555b9c23ccb9ec80d9ee38678733b4",
+          "size": 12123219
+        },
+        {
+          "name": "amdgpu_isa_rdna3_5.xml",
+          "sha256": "c36b6d79b1e940d74107221c985f5a7fde248025da251d2c6ef756c4cd31391a",
+          "size": 12342460
+        },
+        {
+          "name": "amdgpu_isa_rdna4.xml",
+          "sha256": "f8a290c8471e26a1071b08b61a33e4d9efa46ec6cedcdb8e5ba57d7969b60692",
+          "size": 12518755
+        },
+        {
+          "name": "amdgpu_isa_cdna1.xml",
+          "sha256": "7522b4fdb5b388153450abd3470e6eafa82b87d3ffed13929ea090ee93ddb815",
+          "size": 7755402
+        },
+        {
+          "name": "amdgpu_isa_cdna2.xml",
+          "sha256": "4d19245e6e1ee4faa682b560b7e2a35a3532e4e5828464931a96eb957a3a0f0f",
+          "size": 7779627
+        },
+        {
+          "name": "amdgpu_isa_cdna3.xml",
+          "sha256": "af24feb95c9230a87f694c814b0035e7448a57f8503b059f0282dba1e5f20d9c",
+          "size": 7986028
+        },
+        {
+          "name": "amdgpu_isa_cdna4.xml",
+          "sha256": "bb2a96f3db5c67d7c9b90e34559045c272f3536acdb03d16bc455f2f5b0a1597",
+          "size": 8679327
+        }
+      ],
+      "name": "AMD_GPU_MR_ISA_XML_2026_08_06.zip",
+      "pinned_at": "2026-12-09T16:45:02Z",
+      "purpose": "AMD machine-readable GPU ISA XML (RDNA2 tables for the B2 decoder). AMD publishes no digest: trust-on-first-use sha256 pin (owner approval OA-3, security/DEPENDENCY_AUDIT.md)",
+      "redirects": [
+        "302 https://gpuopen.com/download/AMD_GPU_MR_ISA_XML_2026_08_06.zip"
+      ],
+      "sha256": "82404f1126761b7877595b622afa7e1f311f2f41e89a3abe9aaf8ad045c082e2",
+      "tofu": true,
+      "url": "https://gpuopen.com/download/machine-readable-isa/latest/"
+    },
     "https://github.com/zyantific/zydis.git": {
       "authenticode": {
         "not_valid": [],

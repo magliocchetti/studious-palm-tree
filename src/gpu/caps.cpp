@@ -588,6 +588,14 @@ Value query_caps(ID3D12Device* device, IDXGIAdapter1* adapter) {
              D3D12_FEATURE_DATA_BYTECODE_BYPASS_HASH_SUPPORTED, (void)0, { VI_B(Supported); });
   VI_FEATURE(feat, "EXPLICIT_PSDBS", D3D12_FEATURE_EXPLICIT_PSDBS, D3D12_FEATURE_DATA_EXPLICIT_PSDBS, (void)0,
              { VI_B(ExplicitPsdbsSupported); });
+  // Variable groupshared memory limits (D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS = 72, Agility d3d12.h:2780;
+  // struct :42923-42928). Older runtimes reject the enum (E_INVALIDARG) -> {"supported": false, "hresult"}.
+  VI_FEATURE(caps, "variable_groupshared_limits", D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS,
+             D3D12_FEATURE_DATA_VARIABLE_GROUPSHARED_LIMITS, (void)0, {
+               VI_U(MaxGroupSharedMemoryPerGroupCS);
+               VI_U(MaxGroupSharedMemoryPerGroupAS);
+               VI_U(MaxGroupSharedMemoryPerGroupMS);
+             });
   // Queue priority support (relevant to later frame-pacing work): direct + compute at HIGH / GLOBAL_REALTIME.
   {
     Value& qp = feat["COMMAND_QUEUE_PRIORITY"];
@@ -663,6 +671,10 @@ Value query_caps(ID3D12Device* device, IDXGIAdapter1* adapter) {
     sum["work_graphs_tier"] = SUCCEEDED(check(device, D3D12_FEATURE_D3D12_OPTIONS21, o21))
                                   ? Value(ename(o21.WorkGraphsTier))
                                   : Value("unsupported");
+    D3D12_FEATURE_DATA_VARIABLE_GROUPSHARED_LIMITS gs{};
+    sum["max_groupshared_cs_bytes"] = SUCCEEDED(check(device, D3D12_FEATURE_VARIABLE_GROUPSHARED_LIMITS, gs))
+                                          ? Value(static_cast<uint64_t>(gs.MaxGroupSharedMemoryPerGroupCS))
+                                          : Value(nullptr);
     caps["summary"] = std::move(sum);
   }
   return caps;

@@ -13,5 +13,10 @@
   ],
   "git": [
     { "url": "https://github.com/zyantific/zydis.git", "ref": "v4.1.1", "dest": "third_party/zydis", "submodules": true, "purpose": "x86-64 decoder/encoder (MIT) for guest code analysis + patching" }
+  ],
+  "gpuopen": [
+    { "name": "amd_isa_xml", "url": "https://gpuopen.com/download/machine-readable-isa/latest/", "allowed_hosts": ["gpuopen.com"],
+      "expect_name": "AMD_GPU_MR_ISA_XML_2026_08_06.zip", "expect_length": 2294639, "tofu": true, "dest": "third_party/amd_isa_xml",
+      "purpose": "AMD machine-readable GPU ISA XML (RDNA2 tables for the B2 decoder). AMD publishes no digest: trust-on-first-use sha256 pin (owner approval OA-3, security/DEPENDENCY_AUDIT.md)" }
   ]
 }

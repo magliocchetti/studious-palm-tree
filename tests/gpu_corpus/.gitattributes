@@ -1,0 +1,5 @@
+# Corpus inputs are hashed (LF-normalised) in out/manifest.json; keep them LF in every checkout.
+*.cl text eol=lf
+*.h text eol=lf
+*.cpp text eol=lf
+*.json text eol=lf

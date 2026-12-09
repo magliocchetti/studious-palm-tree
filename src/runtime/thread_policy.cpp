@@ -14,6 +14,15 @@ namespace vi::runtime {
 namespace {
 
 HANDLE resolve(NativeHandle h) { return h ? static_cast<HANDLE>(h) : GetCurrentThread(); }
+HANDLE resolve_process(NativeHandle h) { return h ? static_cast<HANDLE>(h) : GetCurrentProcess(); }
+
+// Records the outcome in *err (0 on success) and keeps GetLastError() intact for callers that use it.
+bool report(bool ok, uint32_t* err) {
+  const DWORD e = ok ? 0 : GetLastError();
+  if (err) *err = e;
+  if (!ok) SetLastError(e);
+  return ok;
+}
 
 }  // namespace
 
@@ -186,7 +195,8 @@ ScopedPin::~ScopedPin() {
 
 // ---- process level -----------------------------------------------------------------------------------------------
 
-bool set_process_power_policy(const ProcessPowerPolicy& p) {
+bool set_process_power_throttling(NativeHandle process, const ProcessPowerPolicy& p, uint32_t* win32_error) {
+  HANDLE h = resolve_process(process);
   PROCESS_POWER_THROTTLING_STATE s{};
   s.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
   switch (p.execution_speed) {
@@ -205,27 +215,94 @@ bool set_process_power_policy(const ProcessPowerPolicy& p) {
       s.StateMask |= PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION;
       break;
   }
-  if (SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &s, sizeof s)) return true;
+  if (SetProcessInformation(h, ProcessPowerThrottling, &s, sizeof s)) return report(true, win32_error);
   // Older OS builds reject IGNORE_TIMER_RESOLUTION (Win11+ only): retry with the execution-speed part alone.
   const DWORD err = GetLastError();
   if (s.ControlMask & PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION) {
     s.ControlMask &= ~static_cast<ULONG>(PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION);
     s.StateMask &= ~static_cast<ULONG>(PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION);
-    if (SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &s, sizeof s)) {
+    if (SetProcessInformation(h, ProcessPowerThrottling, &s, sizeof s)) {
       VI_WARN("ProcessPowerThrottling: IGNORE_TIMER_RESOLUTION unsupported (error %lu); execution speed applied", err);
-      return true;
+      return report(true, win32_error);
     }
   }
   SetLastError(err);
-  return false;
+  return report(false, win32_error);
 }
 
-std::optional<PowerThrottlingState> get_process_power_throttling() {
+std::optional<PowerThrottlingState> get_process_power_throttling(NativeHandle process, uint32_t* win32_error) {
   PROCESS_POWER_THROTTLING_STATE s{};
   s.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
-  if (!GetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &s, sizeof s)) return std::nullopt;
+  if (!report(GetProcessInformation(resolve_process(process), ProcessPowerThrottling, &s, sizeof s) != FALSE,
+              win32_error))
+    return std::nullopt;
   return PowerThrottlingState{s.Version, s.ControlMask, s.StateMask};
 }
+
+bool set_process_power_throttling_state(NativeHandle process, const PowerThrottlingState& st, uint32_t* win32_error) {
+  PROCESS_POWER_THROTTLING_STATE s{};
+  s.Version = st.version ? st.version : PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+  s.ControlMask = st.control_mask;
+  s.StateMask = st.state_mask;
+  return report(SetProcessInformation(resolve_process(process), ProcessPowerThrottling, &s, sizeof s) != FALSE,
+                win32_error);
+}
+
+bool set_process_power_policy(const ProcessPowerPolicy& p) { return set_process_power_throttling(nullptr, p); }
+
+std::optional<PowerThrottlingState> get_process_power_throttling() { return get_process_power_throttling(nullptr); }
+
+bool set_process_default_cpu_sets(std::span<const uint32_t> ids, NativeHandle process, uint32_t* win32_error) {
+  std::vector<ULONG> v(ids.begin(), ids.end());
+  return report(SetProcessDefaultCpuSets(resolve_process(process), v.empty() ? nullptr : v.data(),
+                                         static_cast<ULONG>(v.size())) != FALSE,
+                win32_error);
+}
+
+std::optional<std::vector<uint32_t>> get_process_default_cpu_sets(NativeHandle process, uint32_t* win32_error) {
+  HANDLE h = resolve_process(process);
+  std::vector<ULONG> v(64);
+  for (int attempt = 0; attempt < 4; ++attempt) {
+    ULONG needed = 0;
+    if (GetProcessDefaultCpuSets(h, v.data(), static_cast<ULONG>(v.size()), &needed)) {
+      v.resize(needed);  // 0 = no default CPU sets
+      report(true, win32_error);
+      return std::vector<uint32_t>(v.begin(), v.end());
+    }
+    if (GetLastError() != ERROR_INSUFFICIENT_BUFFER) break;
+    v.resize(std::max<size_t>(needed, v.size() * 2));
+  }
+  report(false, win32_error);
+  return std::nullopt;
+}
+
+bool set_priority_class(uint32_t priority_class, NativeHandle process, uint32_t* win32_error) {
+  return report(SetPriorityClass(resolve_process(process), priority_class) != FALSE, win32_error);
+}
+
+std::optional<uint32_t> get_priority_class(NativeHandle process, uint32_t* win32_error) {
+  const DWORD c = GetPriorityClass(resolve_process(process));
+  if (!report(c != 0, win32_error)) return std::nullopt;
+  return static_cast<uint32_t>(c);
+}
+
+bool set_process_memory_priority(uint32_t priority, NativeHandle process, uint32_t* win32_error) {
+  MEMORY_PRIORITY_INFORMATION mpi{};
+  mpi.MemoryPriority = priority;
+  return report(SetProcessInformation(resolve_process(process), ProcessMemoryPriority, &mpi, sizeof mpi) != FALSE,
+                win32_error);
+}
+
+std::optional<uint32_t> get_process_memory_priority(NativeHandle process, uint32_t* win32_error) {
+  MEMORY_PRIORITY_INFORMATION mpi{};
+  if (!report(GetProcessInformation(resolve_process(process), ProcessMemoryPriority, &mpi, sizeof mpi) != FALSE,
+              win32_error))
+    return std::nullopt;
+  return static_cast<uint32_t>(mpi.MemoryPriority);
+}
+
+static_assert(kMemoryPriorityLow == MEMORY_PRIORITY_LOW && kMemoryPriorityNormal == MEMORY_PRIORITY_NORMAL,
+              "memory priority constants must match winnt.h");
 
 // ---- precise sleep -----------------------------------------------------------------------------------------------
 

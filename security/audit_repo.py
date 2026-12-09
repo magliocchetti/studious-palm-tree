@@ -58,7 +58,9 @@ def _redact_paths(text: str) -> str:
     # (e.g. the user profile) would also rewrite paths that promote/tests read back.
     root = Path(__file__).resolve().parents[1]
     for prefix, token in ((root, "<repo>"),):
-        for form in (str(prefix), str(prefix).replace("\\", "\\\\"), prefix.as_posix()):
+        # raw, JSON-escaped, repr()-escaped-then-JSON-escaped (e.g. str(OSError) inside a record), posix
+        for form in (str(prefix).replace("\\", "\\\\\\\\"), str(prefix).replace("\\", "\\\\"), str(prefix),
+                     prefix.as_posix()):
             text = re.sub(re.escape(form), token, text, flags=re.IGNORECASE)
     return text
 
@@ -1051,7 +1053,11 @@ def cmd_promote(args: argparse.Namespace) -> int:
         report = json.loads(report_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as ex:
         return refuse(f"audit report unreadable: {ex}")
-    if report.get("schema") != REPORT_SCHEMA or Path(report.get("path", "")).resolve() != src:
+    # write_report() redacts the repo root to "<repo>", so a tree audited inside the repository is
+    # recorded as "<repo>\third_party\_quarantine\<name>": compare against the redacted form too.
+    rep_path = str(report.get("path", ""))
+    if report.get("schema") != REPORT_SCHEMA or (
+            rep_path != _redact_paths(str(src)) and Path(rep_path).resolve() != src):
         return refuse("audit report does not describe this quarantine directory - re-run the audit")
     highs = [f for f in report.get("findings", []) if f.get("severity") == HIGH]
     n_high = report.get("summary", {}).get("counts", {}).get(HIGH, len(highs))
@@ -1070,10 +1076,27 @@ def cmd_promote(args: argparse.Namespace) -> int:
         return refuse("the quarantined tree changed since it was audited (tree digest mismatch) - re-run the audit")
 
     # Neutralize agent-instruction files while still in quarantine, so they are never live under
-    # third_party/, then move the whole tree (same volume: an atomic rename).
+    # third_party/, then move the whole tree with ONE atomic same-volume rename. Never fall back to
+    # shutil.move's copy+delete: if any process holds a handle inside the tree (e.g. an editor's Git
+    # integration watching a nested .git), Windows refuses the rename, and a copy+delete would leave
+    # a half-deleted quarantine tree next to an unverified copy.
     neutralized = neutralize_agent_files(src)
     dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(src), str(dst))
+    try:
+        os.rename(src, dst)
+    except OSError as ex:
+        restored_ok = True
+        for n in reversed(neutralized):
+            try:
+                os.rename(src / n["to"], src / n["from"])
+            except OSError:
+                restored_ok = False
+        hint = (" (another process holds a handle inside the tree - e.g. an editor's Git integration "
+                "watching its .git; close that repository there and retry)")
+        # strerror/winerror only: str(ex) embeds both absolute paths (machine/user specific)
+        err = f"[WinError {ex.winerror}] {ex.strerror}" if getattr(ex, "winerror", None) else f"[Errno {ex.errno}] {ex.strerror}"
+        return refuse(f"atomic rename to {_display(dst)} failed: {err}{hint}"
+                      + ("" if restored_ok else "; WARNING: some neutralized agent files could not be restored"))
     promotion = {"promoted_at": utc_now(), "destination": str(dst), "forced": bool(args.force and n_high),
                  "justification": (args.justification or "").strip() or None, "high_findings_at_promotion": n_high,
                  "tree_sha256_verified": current, "neutralized_agent_files": neutralized}
