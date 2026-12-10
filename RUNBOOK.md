@@ -58,6 +58,10 @@ measurement on AC power; dependency changes go through `fetch_deps.py` or quaran
   `build/toolchain_overlay/` (devenv stops warning).
 * Driver updates: re-run `hw_probe` and diff `config/hardware_profile.json` (SM level, Work Graphs,
   LinAlg support are driver-dependent).
+* `hw_probe --only <section>` merges into an existing `--out` profile (it records
+  `partial_updates.<section>`); always pass `--out` to a scratch path unless you are deliberately
+  refreshing the committed profile, and regenerate `config/hardware_profile.json` and
+  `docs/HARDWARE_PROFILE.md` together (a python test checks they match).
 * Dependency bumps: edit `config/deps.manifest.json`, run `fetch_deps.py`, review the lock diff.
 * PresentMon bumps (`src/capture`): re-clone the new tag through quarantine → audit → promote, then
   `.venv/Scripts/python.exe -I src/capture/tools/pm_subset_lock.py --update`, review the

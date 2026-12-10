@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "gtav_enhanced",
+  "display_name": "Grand Theft Auto V Enhanced (PC)",
+  "d3d_api": "d3d12",
+  "notes": [
+    "SKELETON: it ships only facts with a cited source. The game's image name, the settings file location and every knob locator / value are confirmed by `vi_tune learn gtav_enhanced` on this machine and stored in gtav_enhanced.local.json (git-ignored, provenance observed-on-this-machine). Nothing unverified is ever written to the game's files.",
+    "Story Mode can run without BattlEye: Title Update 1.69 (2024-09-17) added a Rockstar Games Launcher option to disable it for Story Mode and the -nobattleye launch argument for third-party launchers and Story Mode (Rockstar Support, 'GTAV Title Update 1.69 Notes', https://support.rockstargames.com/articles/eUgRHVRSN2V9gimBT32YX). The OWNER sets that in the platform launcher; vi_tune never passes launch arguments to this title.",
+    "Rockstar asks to open the game through the platform (Rockstar Games Launcher, Steam or Epic), not from a shortcut, .bat file or Command Prompt (Rockstar Support, 'BattlEye Troubleshooting for Grand Theft Auto V', https://support.rockstargames.com/articles/ocorZr1KpQE8WvoHE3gBG): the only sweep launch mode is manual.",
+    "The built-in benchmark is reported only in Story Mode (Pause > Graphics, Tab) and may be hidden on integrated GPUs (Corsair 'How to benchmark GTA V Enhanced' and PC Gamer 2025-03-07; research confidence 'likely'): runs measure a fixed time window instead.",
+    "Settings state also spans binary profile files (pc_settings.bin, cfg.dat; Rockstar Error Code 17 article, written for the Legacy folder layout): learn mode records the concrete paths it observes."
+  ],
+  "stores": {
+    "steam": {
+      "app_id": "3240220",
+      "provenance": "documented",
+      "source": "https://store.steampowered.com/app/3240220/ (Steam store page; research 2026-12-09)"
+    }
+  },
+  "install_discovery": [
+    {
+      "kind": "steam_app",
+      "value": "3240220",
+      "provenance": "documented",
+      "source": "https://store.steampowered.com/app/3240220/"
+    }
+  ],
+  "process_match": {
+    "image_names": [],
+    "provenance": "unverified",
+    "source": "no official source names the executable (research 2026-12-09: an exe name inferred from a mod file name is unverified); learn mode observes it",
+    "fallback": "none"
+  },
+  "launcher_images": [],
+  "anti_cheat": {
+    "vendor": "BattlEye",
+    "kernel": true,
+    "forbidden_in_game_dir": ["d3d9.dll", "dxgi.dll", "dsound.dll"],
+    "max_tier": "T2",
+    "provenance": "documented",
+    "source": "Steam store page shows 'Uses Kernel Level Anti-Cheat' (https://store.steampowered.com/app/3240220/); the BattlEye FAQ warns against d3d9.dll, dxgi.dll and dsound.dll in the game directory (https://www.battleye.com/support/faq/). kernel: true is also the conservative assumption (stricter policy)."
+  },
+  "settings_files": [
+    {
+      "role": "primary",
+      "format": "xml_value_attr",
+      "path": "{KNOWNFOLDER:Documents}/Rockstar Games/GTAV Enhanced/settings.xml",
+      "provenance": "unverified",
+      "source": "PCGamingWiki 'Grand Theft Auto V Enhanced', configuration file location (community source, research confidence 'likely'; Rockstar documents no Enhanced path). Never read or written until learn mode observes it."
+    }
+  ],
+  "knobs": {
+    "aa_type": {
+      "file": "primary",
+      "locator": "AAType",
+      "values": ["0", "1", "2"],
+      "provenance": "unverified",
+      "source": "PCGamingWiki 'Grand Theft Auto V Enhanced' (community): <AAType value=\"x\" /> 0 off, 1 FXAA, 2 TAA. Read-only until learn mode observes it.",
+      "description": "anti-aliasing type"
+    },
+    "res_scaling_type": {
+      "file": "primary",
+      "locator": "ResScalingType",
+      "values": ["0", "1", "2", "3", "4"],
+      "provenance": "unverified",
+      "source": "PCGamingWiki 'Grand Theft Auto V Enhanced' (community): <ResScalingType> 0 off, 1 SSAA, 2 FSR, 3 FSR 3, 4 DLSS/DLAA. Read-only until learn mode observes it.",
+      "description": "resolution scaling technique"
+    },
+    "sampling_mode": {
+      "file": "primary",
+      "locator": "SamplingMode",
+      "values": ["4", "5", "6", "7", "8"],
+      "provenance": "unverified",
+      "source": "PCGamingWiki 'Grand Theft Auto V Enhanced' (community): <SamplingMode> 4 = x1.25, 5 = x1.5, 6 = x1.75, 7 = x2.0, 8 = x2.5. Read-only until learn mode observes it.",
+      "description": "scaling factor"
+    }
+  },
+  "knobs_from": null,
+  "launch_modes": {
+    "manual": {
+      "kind": "manual",
+      "default": true,
+      "note": "the owner presses Play in the platform launcher and enters Story Mode (BattlEye setting chosen by the owner)"
+    },
+    "online": {
+      "kind": "forbidden_for_sweeps",
+      "reason": "GTA Online runs under BattlEye and requires blank launch arguments (Rockstar BattlEye troubleshooting article): never measured by vi_tune"
+    }
+  },
+  "benchmark": {
+    "kind": "none",
+    "measure_unit": "seconds",
+    "null_workload": null,
+    "result_parser": "",
+    "timeout_s": 900,
+    "note": "fixed time window while the owner repeats the same route in Story Mode"
+  },
+  "capture": {"preferred": "etw", "fallback": "none"},
+  "artifacts": {},
+  "learnable": ["stores", "install_discovery", "process_match", "launcher_images", "settings_files", "knobs", "benchmark"]
+}

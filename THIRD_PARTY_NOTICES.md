@@ -18,6 +18,8 @@ not listed here because none of their code is used.
   adapted from PresentMon's console (`OutputThread.cpp`, `CsvOutput.cpp`, `MainThread.cpp`) and
   carry this notice in their headers. `src/telemetry/igcl.cpp` reimplements (does not copy) the
   ControlLib version-compatibility thresholds from `IgclControlLibCompatibility.cpp` and cites them.
+  `src/refrender` compiles `Provider/PresentMonProvider.cpp` unmodified from the same tree (the
+  `vi_pm_provider` object library) to emit PresentMon application markers.
 - Not used: `IntelPresentMon/ControlLib/igcl/igcl_api.h` is under Intel's own licence; it is read
   from the git-ignored tree at build time only and never committed or redistributed.
 
@@ -41,6 +43,29 @@ Zycore: Copyright (c) 2018-2024 Florian Bernd
 ```
 
 Licensed under the MIT License (full text below).
+
+## AMD machine-readable GPU ISA specification — MIT
+
+- Source: `AMD_GPU_MR_ISA_XML_2026_08_06.zip` from <https://gpuopen.com/machine-readable-isa/>
+  (trust-on-first-use sha256 pin in `config/deps.lock.json`; see `security/DEPENDENCY_AUDIT.md` §5.4).
+- Use: `tools/gen_rdna2_tables.py` generates decoder tables from `amdgpu_isa_rdna2.xml` at build time
+  (`build/<config>/src/gpu_xlat/generated/rdna2_isa_tables.inc`); they are compiled into
+  `vi_gpu_xlat` and its tests and are not committed. The XML is marked "AMD Public Use".
+
+```text
+Copyright (c) 2026 Advanced Micro Devices, Inc., or its affiliates.
+```
+
+Licensed under the MIT License (full text below).
+
+## Test-only components (not part of any shipped tool)
+
+- **isa_spec_manager** — <https://github.com/GPUOpen-Tools/isa_spec_manager> (MIT,
+  "Copyright (c) 2026 Advanced Micro Devices, Inc."), compiled from `third_party/` into the
+  `vi_isa_oracle` library that only `test_decoder_oracle` links, as an independent reference decoder.
+- **tinyxml2 8.0.0** (bundled with isa_spec_manager) — zlib licence, original code by Lee Thomason;
+  compiled only into the same test oracle. Its licence text is in
+  `third_party/GPUOpen-Tools__isa_spec_manager/source/third_party/tinyxml2/tinyxml2.h`.
 
 ## MIT License (text)
 
@@ -66,9 +91,6 @@ OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Data and tools that are used but not redistributed
 
-- **AMD machine-readable GPU ISA XML** (MIT, "AMD Public Use") — fetched into `third_party/amd_isa_xml/`
-  (trust-on-first-use pin in `config/deps.lock.json`); not yet compiled into anything. If a later wave
-  commits tables generated from it, AMD's copyright line and the MIT notice are added here.
 - **Microsoft Agility SDK, DXC, DirectStorage, WinPixEventRuntime, Windows SDK** and **Intel XeSS SDK**
   — official vendor packages under their own licences, fetched by `tools/fetch_deps.py`; runtime DLLs
   are copied next to built executables in the build tree only, never committed.

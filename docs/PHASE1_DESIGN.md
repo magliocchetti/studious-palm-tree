@@ -1,6 +1,6 @@
 # PHASE 1 DESIGN — `vi_tune` (Track A) + console-translation playground (Track B)
 
-> **Status:** produced 2026-12-09 by workflow run `wf_eff1ac98-39a` (6 sourced research topics → design draft → independent adversarial critique → revised design). Implemented one wave per owner **CONTINUE**, stopping after every wave. **Waves 0–1: DONE** (2026-12-09 and 2026-12-10; see the wave-0 and wave-1 integration notes below and `STATE.md`). Waves 2–5: not started.
+> **Status:** produced 2026-12-09 by workflow run `wf_eff1ac98-39a` (6 sourced research topics → design draft → independent adversarial critique → revised design). Implemented one wave per owner **CONTINUE**, stopping after every wave. **Waves 0–2: DONE** (2026-12-09 and 2026-12-10; see the wave-0, wave-1 and wave-2 integration notes below and `STATE.md`). Waves 3–5: being finished on 2026-12-10.
 
 > **Editor's note on the owner's message.** The owner's "THE DESIGN IS OK, THE IMPLEMENTATION WAVES NO" meant *finish the design, do not start implementing yet*. The revising agent read it as *rework the wave plan*. The reworked plan is kept because it fixes real build-order defects the critic found (see §1), and its gate OA-0 already requires the owner's CONTINUE before wave 0.
 
@@ -35,8 +35,8 @@ ld.lld-18**, so the gfx1030 corpus is ET_REL objects.
 - `igcl_api.h` power/thermal-limit block is at `:6508-6522` in v2.6.1.
 - PresentMon is promoted to `third_party/GameTechDev__PresentMon` (its `AGENTS.md` neutralized).
 
-**`b2_decoder` (wave 2):** `GPUOpen-Tools__isa_spec_manager` is **still in quarantine**: its
-promotion rename is blocked by the owner's VS Code Git integration (owner action in `STATE.md`).
+**`b2_decoder` (wave 2):** `GPUOpen-Tools__isa_spec_manager` was promoted on 2026-12-10, once the
+owner closed it in VS Code (its Git integration had held a handle that blocked the rename).
 The AMD XML is at `third_party/amd_isa_xml/` with per-member sha256 in `config/deps.lock.json`. In
 the ET_REL corpus objects the raw `kernel_code_entry_byte_offset` in each `.kd` is 0; the real value
 comes from the `.rela.rodata` relocation against the kernel symbol. Every corpus kernel has
@@ -107,6 +107,63 @@ wave-0 and wave-1 `vi_recomp`.
 **Gate:** W1 adds `test_capture_frames` (an extra capture correctness test) to `config/must_run.json`.
 Wave-1 closing gate: `check_must_run --wave W1 --cumulative --gate OA-1` (OA-4-gated
 `test_capture_live` is not required yet).
+
+## Wave-2 integration notes — what later waves must know (2026-12-10)
+
+**`refrender_core` → `refrender_features` (wave 3), seam changes made in review:**
+`ILatencyHook::init(RenderServices&)` no longer takes a swap chain and runs *before* the swap chain
+is created; XeFG reaches XeLL through `ILatencyHook::native_handle()` / `RenderServices::latency_hook()`
+(call `xefgSwapChainSetLatencyReduction` inside `create_swap_chain`). `IUpscaler::input_extent()`
+gets device access (for `xessGetOptimalInputResolution`). `PresentFrame` carries the HUD-less colour
+in the back-buffer format plus view/projection matrices stored `m[row][col]` for column vectors —
+XeFG expects the DirectXMath row-vector convention, so transpose. Registration: upscaler `xess_sr`;
+present path `xefg` requiring `xell=on` (exit 4 otherwise); latency hook `xell`; streamer `dstorage`;
+each with a DLL-presence probe (unavailable → exit 5, listed in the schema). Data conventions: colour
+`R16G16B16A16_FLOAT` (alpha 0 = background); depth `R32_TYPELESS`, 0 near / 1 far; motion
+`R16G16_FLOAT` = previous UV − current UV, unjittered, at the internal extent; jitter Halton(2,3),
+index `frame % 32 + 1`, in (−0.5, 0.5) internal pixels. The core overwrites the HUD-less/depth/motion
+textures every frame, so XeFG tags them `XEFG_SWAPCHAIN_RV_ONLY_NOW`. Reference headless hash (64
+frames, 320×200, 8 warm-up, default settings): `c5ae8bfd…72bd`, identical across processes, barrier
+models and `pso_cache=cold`. Barrier correctness stays **unverified until OA-5** (the GBV test covers
+the headless path only). The wave demo `refrender --bench-frames 600` opens a borderless,
+monitor-sized window, so it runs in the quiet measurement session, not while the owner works.
+
+**`tune_core` → `tune_cli` (wave 3):** call `vi::tune::register_restorers(journal, fs)` before
+`restore_all()`; call `load_knobs_from()` on the refrender manifest; set `SweepSpec::latency_limit_ms`
+whenever frame-generation or frame-latency knobs vary (the design gives no default — `tune_cli`
+supplies one); wire `SetConsoleCtrlHandler` to `SweepRunner::stop_requested`; validate `--reps`
+against `vi::tune::kMaxReps` (24); the executable must be named `vi_tune.exe` so capture's
+stale-session rule treats its session as live. `recover` needs a reviewed *discard/acknowledge* path
+for journal entries that can never be restored (e.g. the game rewrote the file after a crash).
+**Statistical power:** with 6 paired blocks the smallest sign-flip p is 1/32, so Holm across two or
+more candidates can never reach α = 0.05 — use ≥ 7 blocks for 2–3 candidates and ≥ 8 for up to 6
+(`report.json` has a `power` block). Hodges–Lehmann interval: the default policy takes the largest
+achievable confidence ≤ 95 % (for n = 6: [W(2), W(20)] at 93.75 %); the design's [min, max] at
+96.9 % is also implemented and `report.json` records `ci_policy`. The real backends (ETW capture,
+Sampler, launch, exit watcher, shaper, power guard) compile but have not run end to end; the ETW
+path waits for OA-4. `config/games/gtav_enhanced.json` ships a PCGamingWiki-sourced settings path and
+three locators, all marked unverified and read-only (0 writable knobs) until learn mode confirms
+them. Golden files: re-run the golden tests with `VI_TUNE_UPDATE_GOLDEN=1` and review the diff.
+
+**`hw_probe_p1`:** `hw_probe --only <section>` now *merges* into an existing `--out` profile
+(recording `partial_updates.<section>`) — always pass `--out` outside wave 5. A python test asserts
+that `docs/HARDWARE_PROFILE.md` is the rendering of `config/hardware_profile.json`, so the campaign
+regenerates both together. Measured by execution (not a quiet machine; facts, no timings): without
+an attribute the driver used wave32 for 64-thread groups and `[WaveSize(32)]` is accepted and
+honoured; `cs_6_10` `[GroupSharedLimit]` round-trips at 40,960 and 49,152 bytes while 65,536 is
+rejected at PSO creation (`E_INVALIDARG`, device limit 49,152); `-denorm preserve` keeps all 7 f32
+denormal cases and `-denorm ftz` flushes all 7; Graphics Tools absent; capture privilege: none.
+
+**`b2_decoder` → `b2_ir`/`b2_backend`:** all 1,453 corpus instructions decode exactly as
+llvm-objdump-18 prints them, and 4,338 table rows agree with `isa_spec_manager`. API in
+`vi/gpu_xlat/decoder.h`: `decode_one`, `decode_stream`, `format`, `field_value`, `branch_target`;
+`Operand.implicit` marks M0/EXEC/memory pseudo-operands, `Operand.encoded=false` the implicit VOP2
+carry/VOPC vcc; `Instruction.op_id` is stable only within one table build; lane masks are one dword
+in wave32. Text formatting outside the corpus (DPP, MIMG, MUBUF/MTBUF, EXP, VINTRP, VOP3P modifiers,
+VOP3 op_sel, symbolic hwreg/sendmsg) is not yet checked against LLVM. `code_object::parse` bounds
+copied bytes (4× image + 64 KiB) and MessagePack values; stripped ET_DYN objects with only `.dynsym`
+kernel descriptors are rejected by design. Configure requires an XML declaring
+`<ArchitectureName>AMD RDNA 2</ArchitectureName>`, otherwise the decoder tests exit 77.
 
 ## Contents
 

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "refrender",
+  "display_name": "VI-NATIVE reference renderer (in-tree stand-in)",
+  "d3d_api": "d3d12",
+  "notes": [
+    "The in-tree D3D12 stand-in renderer (src/refrender): vi_tune's validation target and ground-truth oracle.",
+    "Its knobs are read at run time from `refrender --dump-settings-schema` (knobs_from), so feature values added later appear without editing this file.",
+    "The launch arguments are the refrender CLI contract fixed by docs/PHASE1_DESIGN.md (refrender_core)."
+  ],
+  "stores": {},
+  "install_discovery": [
+    {
+      "kind": "bin_dir",
+      "value": "{BIN_DIR}/refrender.exe",
+      "provenance": "in-tree",
+      "source": "built by src/refrender into the same bin directory as vi_tune"
+    }
+  ],
+  "process_match": {
+    "image_names": ["refrender.exe"],
+    "provenance": "in-tree",
+    "source": "src/refrender executable name",
+    "fallback": "launched_process"
+  },
+  "launcher_images": [],
+  "anti_cheat": {
+    "vendor": "none",
+    "kernel": false,
+    "forbidden_in_game_dir": [],
+    "max_tier": "T3",
+    "provenance": "in-tree",
+    "source": "in-tree program without anti-cheat"
+  },
+  "settings_files": [
+    {
+      "role": "primary",
+      "format": "json_pointer",
+      "path": "{DATA_DIR}/refrender/settings.json",
+      "provenance": "in-tree",
+      "source": "refrender settings contract (docs/PHASE1_DESIGN.md refrender_core SETTINGS)"
+    }
+  ],
+  "knobs": {},
+  "knobs_from": {
+    "kind": "cli_schema",
+    "args": ["--dump-settings-schema"],
+    "launch_mode": "bench",
+    "file": "primary"
+  },
+  "launch_modes": {
+    "bench": {
+      "kind": "direct",
+      "default": true,
+      "exe": "{BIN_DIR}/refrender.exe",
+      "args": ["--bench-frames", "{frames}", "--warmup-frames", "{warmup_frames}", "--out", "{run_dir}"],
+      "note": "fixed-work benchmark: every configuration renders the same frames"
+    }
+  },
+  "benchmark": {
+    "kind": "cli",
+    "measure_unit": "frames",
+    "null_workload": {"object_count": 1, "shading_iterations": 0},
+    "result_parser": "",
+    "timeout_s": 900,
+    "note": "frames_inproc.csv is the in-process ground truth; summary.json echoes the effective settings"
+  },
+  "capture": {"preferred": "etw", "fallback": "inproc"},
+  "artifacts": {
+    "frames_inproc": "{RUN_DIR}/frames_inproc.csv",
+    "summary": "{RUN_DIR}/summary.json"
+  },
+  "learnable": []
+}

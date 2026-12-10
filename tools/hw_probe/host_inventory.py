@@ -6,6 +6,10 @@ hardware identity, display mode, power state, installed toolchain, security post
 read-only check for a legal GTA V PC installation (recorded only; never modified).
 
 Run: .venv/Scripts/python.exe -I tools/hw_probe/host_inventory.py [--profile config/hardware_profile.json]
+
+Phase 1: the C++ probe's "phase1" object is only READ here (phase1_crosscheck compares a few of its keys with
+the WMI view); host_inventory never writes or recomputes phase1 keys. Every repo / user-profile path in the
+merged file is redacted to <repo> / <home> (redact_paths) so the profile stays publishable.
 """
 from __future__ import annotations
 
@@ -45,6 +49,58 @@ def cmd_version(args: list[str]) -> str | None:
         return (p.stdout or p.stderr).strip().splitlines()[0]
     except (OSError, subprocess.TimeoutExpired, IndexError):
         return None
+
+
+def redact_paths(text: str, replacements) -> str:
+    """Replace every spelling of each (path prefix, token) in JSON text, case-insensitively.
+
+    Both the native (backslash) and the POSIX form of each prefix are replaced, as they appear inside JSON
+    strings (escaped backslashes). Order matters: pass the repo root before the user profile that contains it.
+    """
+    for prefix, token in replacements:
+        for form in (str(prefix), prefix.as_posix()):
+            esc = json.dumps(form)[1:-1]  # as it appears inside JSON strings (escaped backslashes)
+            text = re.sub(re.escape(esc), token, text, flags=re.IGNORECASE)
+    return text
+
+
+def _first(obj, *keys):
+    """obj[k1][k2]... for nested dicts, else None."""
+    for k in keys:
+        if not isinstance(obj, dict):
+            return None
+        obj = obj.get(k)
+    return obj
+
+
+def phase1_crosscheck(profile: dict, inv: dict) -> dict:
+    """Compare the WMI inventory with the C++ probe's phase1 keys (read-only: profile["phase1"] is not touched).
+
+    Checks: OS build (Win32_OperatingSystem.BuildNumber vs phase1 RtlGetVersion build) and GPU driver
+    (Win32_VideoController.DriverVersion of the probed adapter vs the DXGI UMD version). match is None when either
+    side is unknown; a mismatch is recorded, never fixed.
+    """
+    p1 = profile.get("phase1") if isinstance(profile, dict) else None
+    if not isinstance(p1, dict):
+        return {"phase1_present": False, "checks": [], "mismatches": []}
+    checks = []
+
+    def add(name, wmi, probe):
+        match = None if wmi in (None, "") or probe in (None, "") else str(wmi).strip() == str(probe).strip()
+        checks.append({"name": name, "wmi": wmi, "phase1": probe, "match": match})
+
+    osv = _first(p1, "telemetry", "environment", "os", "version")
+    parts = osv.split(".") if isinstance(osv, str) else []
+    add("os_build", _first(inv, "os", "BuildNumber"), parts[2] if len(parts) > 2 else None)
+
+    gpus = inv.get("gpu")
+    gpus = gpus if isinstance(gpus, list) else [gpus] if isinstance(gpus, dict) else []
+    adapter = _first(p1, "telemetry", "environment", "adapter_description")
+    named = [g for g in gpus if isinstance(g, dict) and adapter and g.get("Name") == adapter]
+    pick = named[0] if named else (gpus[0] if gpus and isinstance(gpus[0], dict) else {})
+    add("gpu_driver_version", pick.get("DriverVersion"), _first(p1, "summary", "umd_version"))
+    return {"phase1_present": True, "checks": checks,
+            "mismatches": [c["name"] for c in checks if c["match"] is False]}
 
 
 def main() -> int:
@@ -113,14 +169,13 @@ def main() -> int:
         "[pscustomobject]@{registry=@($k | Where-Object { Test-Path $_ }); "
         "paths=@('C:\\Program Files\\Rockstar Games','C:\\Program Files (x86)\\Steam\\steamapps\\common\\Grand Theft Auto V','C:\\Program Files\\Epic Games\\GTAV' | Where-Object { Test-Path $_ })}")
 
+    inv["phase1_crosscheck"] = phase1_crosscheck(profile, inv)
+
     profile["host_environment"] = inv
     prof_path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(profile, indent=2)
     # Publishable + machine-independent: replace the repo root and user profile in every path.
-    for prefix, token in ((ROOT, "<repo>"), (Path.home(), "<home>")):
-        for form in (str(prefix), prefix.as_posix()):
-            esc = json.dumps(form)[1:-1]  # as it appears inside JSON strings (escaped backslashes)
-            text = re.sub(re.escape(esc), token, text, flags=re.IGNORECASE)
+    text = redact_paths(text, ((ROOT, "<repo>"), (Path.home(), "<home>")))
     json.loads(text)  # must still be valid JSON
     prof_path.write_text(text + "\n", encoding="utf-8")
     print(f"[host_inventory] merged into {prof_path}")

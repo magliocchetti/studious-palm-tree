@@ -65,7 +65,7 @@ becomes a build input. GPL repos are ideas-only (`docs/SCOPE_AND_LEGAL.md`).
 | `Cxbx-Reloaded__XbSymbolDatabase` |  | REVIEW | 0/1/0 | clean |  |
 | `Force67__prosperity` |  | REVIEW | 0/27/0 | clean |  |
 | `GPUOpen-LibrariesAndSDKs__D3D12MemoryAllocator` |  | BLOCK | 1/2/0 | clean | HIGH = sample binary `bin/D3D12Sample.exe`; never executed. MIT; `AGENTS.md` present. |
-| `GPUOpen-Tools__isa_spec_manager` | `720736542c71` | PASS | 0/0/0 | clean | Re-audited 2026-12-09 (Phase 1 wave 0), tree digest unchanged; promotion pending an owner action (editor handle), see §5.5. |
+| `GPUOpen-Tools__isa_spec_manager` | `720736542c71` | PASS | 0/0/0 | clean | Re-audited 2026-12-09 (Phase 1 wave 0), tree digest unchanged; **promoted** 2026-12-10 (test-only oracle), see §5.5. |
 | `GameTechDev__PresentMon` | `95d0312ab564` (tag v2.6.1) | REVIEW | 0/11/1 | clean | Phase 1 pin (OA-2). First audit BLOCK 2/11/1 (the two `Tools/*.exe`); both deleted under OA-1, re-audit 0 HIGH. **Promoted** 2026-12-09 (wave-0 integration), see §5.5. |
 | `GameTechDev__PresentMon__dev-02aa0982` | `02aa0982` (unreleased 2.7.0-dev) | BLOCK | 2/19/0 | clean | The original clone, renamed 2026-12-09 (tree digest `dbb98eb5…` re-verified after the move). Read-only reference for line numbers cited by the Phase 1 research; never built or promoted. Its audit record is the 2026-12-09 log entry with that digest. |
 | `KytyPS5__KytyPS5` |  | BLOCK | 1/15/0 | clean | HIGH = one prebuilt executable in tree; never executed. GPL-2.0 → read-only reference; auto-updater never built/run. |
@@ -215,7 +215,7 @@ The Phase 1 research and design cite line numbers from dev `02aa0982`. Over the 
     Hardened Images advisory.
   * Exposure: the oracle parses only the TOFU-pinned AMD XML (§5.4), offline, in a test process;
     a reachable assertion there can at worst stop a Debug test run (denial of service only).
-* **Status:** **not yet promoted** (rename blocked by an editor handle; owner action) — see §5.5.
+* **Status:** **promoted** 2026-12-10 (after the owner closed the repository in VS Code) — see §5.5.
 
 ### 5.4 AMD machine-readable ISA XML — trust-on-first-use fetch (documented exception)
 
@@ -298,9 +298,9 @@ view, or close that window).
   `test_redact_paths_covers_repr_escaped_paths_inside_json`.
 * **`GameTechDev__PresentMon` (v2.6.1 @ `95d0312a`) — PROMOTED** to `third_party/GameTechDev__PresentMon`
   (tree digest `5420bd78…` verified at promotion; `AGENTS.md` → `AGENTS.md.quarantined-agent-instructions`).
-* **`GPUOpen-Tools__isa_spec_manager` — still in quarantine.** The atomic rename was refused with
-  `[WinError 5] Access is denied` because the owner's VS Code Git integration watches its `.git`
-  (verified by a rename probe: the unwatched PresentMon tree renamed fine). The refusal rolled back
-  cleanly. **Owner action (needed before wave 2's `b2_decoder` oracle):** in VS Code's Source
-  Control view, right-click that repository → *Close Repository*, then run
-  `.venv/Scripts/python.exe -I security/audit_repo.py promote GPUOpen-Tools__isa_spec_manager`.
+* **`GPUOpen-Tools__isa_spec_manager` — PROMOTED 2026-12-10** to
+  `third_party/GPUOpen-Tools__isa_spec_manager` (non-forced, 0 HIGH findings, tree digest
+  `ddea2889…` verified at promotion). The first attempts were refused with `[WinError 5] Access is
+  denied` because the owner's VS Code Git integration watched its `.git`; each refusal rolled back
+  cleanly. After the owner closed that repository in VS Code, the atomic rename succeeded. It is
+  compiled only into the test-only `vi_isa_oracle` used by `test_decoder_oracle`.

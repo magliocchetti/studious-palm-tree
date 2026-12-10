@@ -1,0 +1,150 @@
+{
+  "awaiting_final": false,
+  "budget_min": 120.0,
+  "configs": [
+    {
+      "baseline": true,
+      "delta": [
+        [
+          "render_scale",
+          1.0
+        ]
+      ],
+      "id": "c00"
+    },
+    {
+      "baseline": false,
+      "delta": [
+        [
+          "render_scale",
+          0.5
+        ]
+      ],
+      "id": "c01"
+    },
+    {
+      "baseline": false,
+      "delta": [
+        [
+          "render_scale",
+          0.75
+        ]
+      ],
+      "id": "c02"
+    }
+  ],
+  "kind": "ofat",
+  "minutes_per_run": 2.0,
+  "reps": 6,
+  "runs": [
+    {
+      "block": 0,
+      "config_id": "c00",
+      "index": 0,
+      "phase": "paired"
+    },
+    {
+      "block": 0,
+      "config_id": "c01",
+      "index": 1,
+      "phase": "paired"
+    },
+    {
+      "block": 0,
+      "config_id": "c02",
+      "index": 2,
+      "phase": "paired"
+    },
+    {
+      "block": 1,
+      "config_id": "c01",
+      "index": 3,
+      "phase": "paired"
+    },
+    {
+      "block": 1,
+      "config_id": "c00",
+      "index": 4,
+      "phase": "paired"
+    },
+    {
+      "block": 1,
+      "config_id": "c02",
+      "index": 5,
+      "phase": "paired"
+    },
+    {
+      "block": 2,
+      "config_id": "c01",
+      "index": 6,
+      "phase": "paired"
+    },
+    {
+      "block": 2,
+      "config_id": "c00",
+      "index": 7,
+      "phase": "paired"
+    },
+    {
+      "block": 2,
+      "config_id": "c02",
+      "index": 8,
+      "phase": "paired"
+    },
+    {
+      "block": 3,
+      "config_id": "c01",
+      "index": 9,
+      "phase": "paired"
+    },
+    {
+      "block": 3,
+      "config_id": "c02",
+      "index": 10,
+      "phase": "paired"
+    },
+    {
+      "block": 3,
+      "config_id": "c00",
+      "index": 11,
+      "phase": "paired"
+    },
+    {
+      "block": 4,
+      "config_id": "c00",
+      "index": 12,
+      "phase": "paired"
+    },
+    {
+      "block": 4,
+      "config_id": "c01",
+      "index": 13,
+      "phase": "paired"
+    },
+    {
+      "block": 4,
+      "config_id": "c02",
+      "index": 14,
+      "phase": "paired"
+    },
+    {
+      "block": 5,
+      "config_id": "c00",
+      "index": 15,
+      "phase": "paired"
+    },
+    {
+      "block": 5,
+      "config_id": "c02",
+      "index": 16,
+      "phase": "paired"
+    },
+    {
+      "block": 5,
+      "config_id": "c01",
+      "index": 17,
+      "phase": "paired"
+    }
+  ],
+  "seed": 7
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "_template",
+  "display_name": "TEMPLATE - copy to <id>.json, set id and display_name, then run `vi_tune learn <id>`",
+  "d3d_api": "",
+  "notes": [
+    "Everything is empty or unverified on purpose (e.g. for GTA VI's official PC release once it exists). Ship a value only with a cited source (provenance documented + source); learn mode records the rest on this machine with provenance observed-on-this-machine in <id>.local.json (git-ignored).",
+    "Kernel anti-cheat is assumed until a source says otherwise: launch is manual only and the process tier is capped at T2."
+  ],
+  "stores": {},
+  "install_discovery": [],
+  "process_match": {
+    "image_names": [],
+    "provenance": "unverified",
+    "source": "",
+    "fallback": "none"
+  },
+  "launcher_images": [],
+  "anti_cheat": {
+    "vendor": "unknown",
+    "kernel": true,
+    "forbidden_in_game_dir": [],
+    "max_tier": "T2",
+    "provenance": "unverified",
+    "source": "conservative default until documented"
+  },
+  "settings_files": [],
+  "knobs": {},
+  "knobs_from": null,
+  "launch_modes": {
+    "manual": {
+      "kind": "manual",
+      "default": true,
+      "note": "the owner starts the game from its platform launcher"
+    }
+  },
+  "benchmark": {
+    "kind": "none",
+    "measure_unit": "seconds",
+    "null_workload": null,
+    "result_parser": "",
+    "timeout_s": 900,
+    "note": ""
+  },
+  "capture": {"preferred": "etw", "fallback": "none"},
+  "artifacts": {},
+  "learnable": ["stores", "install_discovery", "process_match", "launcher_images", "settings_files", "knobs", "benchmark"]
+}

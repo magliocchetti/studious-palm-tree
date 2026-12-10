@@ -52,5 +52,14 @@
   ]
  },
  "findings": [],
- "findings_truncated": false
+ "findings_truncated": false,
+ "promotion": {
+  "promoted_at": "2026-12-10T10:17:33Z",
+  "destination": "<repo>\\third_party\\GPUOpen-Tools__isa_spec_manager",
+  "forced": false,
+  "justification": null,
+  "high_findings_at_promotion": 0,
+  "tree_sha256_verified": "ddea28898fdfc684f68227fd966a492065b6358f836c81441ed314a430641f6d",
+  "neutralized_agent_files": []
+ }
 }

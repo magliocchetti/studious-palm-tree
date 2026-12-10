@@ -1,0 +1,1491 @@
+{
+  "alpha": 0.05,
+  "best": {
+    "config_id": "c01",
+    "delta": [
+      [
+        "render_scale",
+        0.5
+      ]
+    ],
+    "evidence": {
+      "config_id": "c01",
+      "hodges_lehmann": {
+        "confidence": 0.9375,
+        "hi": 48.78794018891887,
+        "interval_meets_policy": true,
+        "lo": 48.70202633548571,
+        "order_statistic_c": 2,
+        "shift": 48.7419600258395
+      },
+      "holm_p": 0.03125,
+      "pairs": 6,
+      "sign_flip_p": 0.03125,
+      "significant": true,
+      "verdict": "better"
+    },
+    "reason": "significantly better than the baseline (Holm-adjusted p 0.0312)"
+  },
+  "cdf_note": "app-cadence frame time (ms) per cumulative fraction: per-quantile median over the valid runs",
+  "ci_policy": "largest_at_most_0.95",
+  "comparisons": [
+    {
+      "config_id": "c01",
+      "hodges_lehmann": {
+        "confidence": 0.9375,
+        "hi": 48.78794018891887,
+        "interval_meets_policy": true,
+        "lo": 48.70202633548571,
+        "order_statistic_c": 2,
+        "shift": 48.7419600258395
+      },
+      "holm_p": 0.03125,
+      "pairs": 6,
+      "sign_flip_p": 0.03125,
+      "significant": true,
+      "verdict": "better"
+    }
+  ],
+  "configs": [
+    {
+      "baseline": true,
+      "delta": [
+        [
+          "render_scale",
+          1.0
+        ]
+      ],
+      "display_latency_p99_median_ms": null,
+      "id": "c00",
+      "objective_median": 65.00313345446398,
+      "runs": 6,
+      "tie_break_median": null,
+      "valid_runs": 6
+    },
+    {
+      "baseline": false,
+      "delta": [
+        [
+          "render_scale",
+          0.5
+        ]
+      ],
+      "display_latency_p99_median_ms": null,
+      "id": "c01",
+      "objective_median": 113.73696072155703,
+      "runs": 6,
+      "tie_break_median": null,
+      "valid_runs": 6
+    }
+  ],
+  "drift": {
+    "flagged": false,
+    "rho_calibration": -0.11826247919781652,
+    "rho_residuals": 0.1958041958041958
+  },
+  "frame_time_cdf": {
+    "c00": [
+      [
+        0.0,
+        12.60065
+      ],
+      [
+        0.01,
+        12.625350000000001
+      ],
+      [
+        0.02,
+        12.651
+      ],
+      [
+        0.03,
+        12.675
+      ],
+      [
+        0.04,
+        12.699650000000002
+      ],
+      [
+        0.05,
+        12.7257
+      ],
+      [
+        0.06,
+        12.757100000000001
+      ],
+      [
+        0.07,
+        12.792000000000002
+      ],
+      [
+        0.08,
+        12.820900000000002
+      ],
+      [
+        0.09,
+        12.850200000000001
+      ],
+      [
+        0.1,
+        12.8766
+      ],
+      [
+        0.11,
+        12.90915
+      ],
+      [
+        0.12,
+        12.933800000000002
+      ],
+      [
+        0.13,
+        12.961
+      ],
+      [
+        0.14,
+        12.986150000000002
+      ],
+      [
+        0.15,
+        13.017900000000001
+      ],
+      [
+        0.16,
+        13.041
+      ],
+      [
+        0.17,
+        13.074000000000002
+      ],
+      [
+        0.18,
+        13.09885
+      ],
+      [
+        0.19,
+        13.12615
+      ],
+      [
+        0.2,
+        13.1522
+      ],
+      [
+        0.21,
+        13.17955
+      ],
+      [
+        0.22,
+        13.210550000000001
+      ],
+      [
+        0.23,
+        13.238199999999999
+      ],
+      [
+        0.24,
+        13.266100000000002
+      ],
+      [
+        0.25,
+        13.2912
+      ],
+      [
+        0.26,
+        13.3214
+      ],
+      [
+        0.27,
+        13.345650000000001
+      ],
+      [
+        0.28,
+        13.3749
+      ],
+      [
+        0.29,
+        13.40355
+      ],
+      [
+        0.3,
+        13.435750000000002
+      ],
+      [
+        0.31,
+        13.4622
+      ],
+      [
+        0.32,
+        13.485700000000001
+      ],
+      [
+        0.33,
+        13.504750000000001
+      ],
+      [
+        0.34,
+        13.529500000000002
+      ],
+      [
+        0.35,
+        13.558900000000001
+      ],
+      [
+        0.36,
+        13.5916
+      ],
+      [
+        0.37,
+        13.6232
+      ],
+      [
+        0.38,
+        13.6556
+      ],
+      [
+        0.39,
+        13.68515
+      ],
+      [
+        0.4,
+        13.70925
+      ],
+      [
+        0.41,
+        13.744299999999999
+      ],
+      [
+        0.42,
+        13.7658
+      ],
+      [
+        0.43,
+        13.7924
+      ],
+      [
+        0.44,
+        13.8216
+      ],
+      [
+        0.45,
+        13.854800000000001
+      ],
+      [
+        0.46,
+        13.884350000000001
+      ],
+      [
+        0.47,
+        13.90945
+      ],
+      [
+        0.48,
+        13.938500000000001
+      ],
+      [
+        0.49,
+        13.96295
+      ],
+      [
+        0.5,
+        13.988050000000001
+      ],
+      [
+        0.51,
+        14.01455
+      ],
+      [
+        0.52,
+        14.03955
+      ],
+      [
+        0.53,
+        14.069
+      ],
+      [
+        0.54,
+        14.104400000000002
+      ],
+      [
+        0.55,
+        14.1315
+      ],
+      [
+        0.56,
+        14.155100000000001
+      ],
+      [
+        0.57,
+        14.189350000000001
+      ],
+      [
+        0.58,
+        14.218150000000001
+      ],
+      [
+        0.59,
+        14.24755
+      ],
+      [
+        0.6,
+        14.2764
+      ],
+      [
+        0.61,
+        14.310950000000002
+      ],
+      [
+        0.62,
+        14.334800000000001
+      ],
+      [
+        0.63,
+        14.35745
+      ],
+      [
+        0.64,
+        14.382950000000001
+      ],
+      [
+        0.65,
+        14.40985
+      ],
+      [
+        0.66,
+        14.438550000000001
+      ],
+      [
+        0.67,
+        14.4665
+      ],
+      [
+        0.68,
+        14.48875
+      ],
+      [
+        0.69,
+        14.510450000000002
+      ],
+      [
+        0.7,
+        14.53885
+      ],
+      [
+        0.71,
+        14.56375
+      ],
+      [
+        0.72,
+        14.58965
+      ],
+      [
+        0.73,
+        14.61635
+      ],
+      [
+        0.74,
+        14.6508
+      ],
+      [
+        0.75,
+        14.68435
+      ],
+      [
+        0.76,
+        14.71425
+      ],
+      [
+        0.77,
+        14.742
+      ],
+      [
+        0.78,
+        14.768699999999999
+      ],
+      [
+        0.79,
+        14.80015
+      ],
+      [
+        0.8,
+        14.8297
+      ],
+      [
+        0.81,
+        14.8498
+      ],
+      [
+        0.82,
+        14.8812
+      ],
+      [
+        0.83,
+        14.9076
+      ],
+      [
+        0.84,
+        14.935500000000001
+      ],
+      [
+        0.85,
+        14.9639
+      ],
+      [
+        0.86,
+        14.997300000000001
+      ],
+      [
+        0.87,
+        15.024750000000001
+      ],
+      [
+        0.88,
+        15.056250000000002
+      ],
+      [
+        0.89,
+        15.09495
+      ],
+      [
+        0.9,
+        15.119150000000001
+      ],
+      [
+        0.91,
+        15.1469
+      ],
+      [
+        0.92,
+        15.175
+      ],
+      [
+        0.93,
+        15.20265
+      ],
+      [
+        0.94,
+        15.2349
+      ],
+      [
+        0.95,
+        15.26635
+      ],
+      [
+        0.96,
+        15.295200000000001
+      ],
+      [
+        0.97,
+        15.3218
+      ],
+      [
+        0.98,
+        15.343250000000001
+      ],
+      [
+        0.99,
+        15.365200000000002
+      ],
+      [
+        1.0,
+        15.3998
+      ]
+    ],
+    "c01": [
+      [
+        0.0,
+        7.2011
+      ],
+      [
+        0.01,
+        7.2158
+      ],
+      [
+        0.02,
+        7.23095
+      ],
+      [
+        0.03,
+        7.248850000000001
+      ],
+      [
+        0.04,
+        7.263450000000001
+      ],
+      [
+        0.05,
+        7.28035
+      ],
+      [
+        0.06,
+        7.29725
+      ],
+      [
+        0.07,
+        7.312900000000001
+      ],
+      [
+        0.08,
+        7.3285
+      ],
+      [
+        0.09,
+        7.343300000000001
+      ],
+      [
+        0.1,
+        7.3614500000000005
+      ],
+      [
+        0.11,
+        7.376200000000001
+      ],
+      [
+        0.12,
+        7.3921
+      ],
+      [
+        0.13,
+        7.409800000000001
+      ],
+      [
+        0.14,
+        7.4274000000000004
+      ],
+      [
+        0.15,
+        7.442
+      ],
+      [
+        0.16,
+        7.4557
+      ],
+      [
+        0.17,
+        7.4718
+      ],
+      [
+        0.18,
+        7.4907
+      ],
+      [
+        0.19,
+        7.505050000000001
+      ],
+      [
+        0.2,
+        7.5246
+      ],
+      [
+        0.21,
+        7.5390500000000005
+      ],
+      [
+        0.22,
+        7.553800000000001
+      ],
+      [
+        0.23,
+        7.57035
+      ],
+      [
+        0.24,
+        7.58455
+      ],
+      [
+        0.25,
+        7.5994
+      ],
+      [
+        0.26,
+        7.6141000000000005
+      ],
+      [
+        0.27,
+        7.6313
+      ],
+      [
+        0.28,
+        7.6478
+      ],
+      [
+        0.29,
+        7.663400000000001
+      ],
+      [
+        0.3,
+        7.68295
+      ],
+      [
+        0.31,
+        7.7014000000000005
+      ],
+      [
+        0.32,
+        7.71585
+      ],
+      [
+        0.33,
+        7.7309
+      ],
+      [
+        0.34,
+        7.748
+      ],
+      [
+        0.35,
+        7.761550000000001
+      ],
+      [
+        0.36,
+        7.77655
+      ],
+      [
+        0.37,
+        7.7912
+      ],
+      [
+        0.38,
+        7.8119
+      ],
+      [
+        0.39,
+        7.82835
+      ],
+      [
+        0.4,
+        7.8439000000000005
+      ],
+      [
+        0.41,
+        7.857600000000001
+      ],
+      [
+        0.42,
+        7.8713500000000005
+      ],
+      [
+        0.43,
+        7.89025
+      ],
+      [
+        0.44,
+        7.90575
+      ],
+      [
+        0.45,
+        7.91905
+      ],
+      [
+        0.46,
+        7.9342500000000005
+      ],
+      [
+        0.47,
+        7.94975
+      ],
+      [
+        0.48,
+        7.9677500000000006
+      ],
+      [
+        0.49,
+        7.9831
+      ],
+      [
+        0.5,
+        8.00255
+      ],
+      [
+        0.51,
+        8.016
+      ],
+      [
+        0.52,
+        8.03245
+      ],
+      [
+        0.53,
+        8.0464
+      ],
+      [
+        0.54,
+        8.05885
+      ],
+      [
+        0.55,
+        8.072000000000001
+      ],
+      [
+        0.56,
+        8.08885
+      ],
+      [
+        0.57,
+        8.11195
+      ],
+      [
+        0.58,
+        8.12605
+      ],
+      [
+        0.59,
+        8.138300000000001
+      ],
+      [
+        0.6,
+        8.1577
+      ],
+      [
+        0.61,
+        8.172699999999999
+      ],
+      [
+        0.62,
+        8.191550000000001
+      ],
+      [
+        0.63,
+        8.2101
+      ],
+      [
+        0.64,
+        8.224
+      ],
+      [
+        0.65,
+        8.239550000000001
+      ],
+      [
+        0.66,
+        8.2559
+      ],
+      [
+        0.67,
+        8.2764
+      ],
+      [
+        0.68,
+        8.293700000000001
+      ],
+      [
+        0.69,
+        8.3094
+      ],
+      [
+        0.7,
+        8.32575
+      ],
+      [
+        0.71,
+        8.341999999999999
+      ],
+      [
+        0.72,
+        8.3558
+      ],
+      [
+        0.73,
+        8.37085
+      ],
+      [
+        0.74,
+        8.38485
+      ],
+      [
+        0.75,
+        8.40165
+      ],
+      [
+        0.76,
+        8.4117
+      ],
+      [
+        0.77,
+        8.42655
+      ],
+      [
+        0.78,
+        8.44295
+      ],
+      [
+        0.79,
+        8.4573
+      ],
+      [
+        0.8,
+        8.475950000000001
+      ],
+      [
+        0.81,
+        8.49285
+      ],
+      [
+        0.82,
+        8.50755
+      ],
+      [
+        0.83,
+        8.52335
+      ],
+      [
+        0.84,
+        8.5379
+      ],
+      [
+        0.85,
+        8.5583
+      ],
+      [
+        0.86,
+        8.574950000000001
+      ],
+      [
+        0.87,
+        8.58705
+      ],
+      [
+        0.88,
+        8.60045
+      ],
+      [
+        0.89,
+        8.615200000000002
+      ],
+      [
+        0.9,
+        8.631
+      ],
+      [
+        0.91,
+        8.644750000000002
+      ],
+      [
+        0.92,
+        8.66445
+      ],
+      [
+        0.93,
+        8.6852
+      ],
+      [
+        0.94,
+        8.7
+      ],
+      [
+        0.95,
+        8.7178
+      ],
+      [
+        0.96,
+        8.73455
+      ],
+      [
+        0.97,
+        8.7502
+      ],
+      [
+        0.98,
+        8.76825
+      ],
+      [
+        0.99,
+        8.78265
+      ],
+      [
+        1.0,
+        8.7986
+      ]
+    ]
+  },
+  "game": "refrender",
+  "indistinguishable": [],
+  "latency_limit_ms": null,
+  "noise_floor": {
+    "app_p99_ms": 13.171700000000001,
+    "display_hitch_rate": null,
+    "display_p99_ms": null,
+    "foreign_cpu_s": 1.0,
+    "valid": true
+  },
+  "objective": "smoothness",
+  "plan": {
+    "awaiting_final": false,
+    "budget_min": 600.0,
+    "configs": [
+      {
+        "baseline": true,
+        "delta": [
+          [
+            "render_scale",
+            1.0
+          ]
+        ],
+        "id": "c00"
+      },
+      {
+        "baseline": false,
+        "delta": [
+          [
+            "render_scale",
+            0.5
+          ]
+        ],
+        "id": "c01"
+      }
+    ],
+    "kind": "ofat",
+    "minutes_per_run": 2.0,
+    "reps": 6,
+    "runs": [
+      {
+        "block": 0,
+        "config_id": "null",
+        "index": 0,
+        "phase": "null"
+      },
+      {
+        "block": 0,
+        "config_id": "c01",
+        "index": 1,
+        "phase": "paired"
+      },
+      {
+        "block": 0,
+        "config_id": "c00",
+        "index": 2,
+        "phase": "paired"
+      },
+      {
+        "block": 1,
+        "config_id": "c00",
+        "index": 3,
+        "phase": "paired"
+      },
+      {
+        "block": 1,
+        "config_id": "c01",
+        "index": 4,
+        "phase": "paired"
+      },
+      {
+        "block": 2,
+        "config_id": "c01",
+        "index": 5,
+        "phase": "paired"
+      },
+      {
+        "block": 2,
+        "config_id": "c00",
+        "index": 6,
+        "phase": "paired"
+      },
+      {
+        "block": 3,
+        "config_id": "c01",
+        "index": 7,
+        "phase": "paired"
+      },
+      {
+        "block": 3,
+        "config_id": "c00",
+        "index": 8,
+        "phase": "paired"
+      },
+      {
+        "block": 4,
+        "config_id": "c01",
+        "index": 9,
+        "phase": "paired"
+      },
+      {
+        "block": 4,
+        "config_id": "c00",
+        "index": 10,
+        "phase": "paired"
+      },
+      {
+        "block": 5,
+        "config_id": "c00",
+        "index": 11,
+        "phase": "paired"
+      },
+      {
+        "block": 5,
+        "config_id": "c01",
+        "index": 12,
+        "phase": "paired"
+      }
+    ],
+    "seed": 20261210
+  },
+  "power": {
+    "blocks": 6,
+    "can_reach_alpha": true,
+    "candidates": 1,
+    "min_holm_p": 0.03125,
+    "min_sign_flip_p": 0.03125
+  },
+  "ranking": [
+    {
+      "config_id": "c01",
+      "median_oriented_objective": 113.73696072155703,
+      "median_tie_break": null
+    },
+    {
+      "config_id": "c00",
+      "median_oriented_objective": 65.00313345446398,
+      "median_tie_break": null
+    }
+  ],
+  "reproducibility": {
+    "driver": "1.2.3.4",
+    "environment_hash": "c9790ba1265506ca9c7d4149d673133c29e02d4b6e8c15cd820e22cb1e47d8bf",
+    "git_commit": "0000000000000000000000000000000000000000",
+    "measured_overheads": "unmeasured until the campaign measures them (capture: M2, telemetry: M3)",
+    "notes": [
+      "RAPL PP1 and IGCL GPU energy disagree at near-idle (research); neither is reported as GPU power until the campaign cross-validates them under load (M6)",
+      "barrier correctness of the stand-in is UNVERIFIED until the D3D12 debug layer is available (OA-5)"
+    ],
+    "os_build": "10.0.1.0",
+    "presentmon_commit": "fake-presentmon",
+    "seed": 20261210
+  },
+  "runs": [
+    {
+      "block": 0,
+      "calibration_ns": 2e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "null",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 0,
+      "metrics": {
+        "app_avg_fps": 83.4271345399749,
+        "app_low_1pct": {
+          "fps": 75.83713361636231,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 13.171700000000001,
+        "bound_class": "mixed",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.1438401644592663,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 75.83713361636231,
+      "objective_defined": true,
+      "phase": "null",
+      "run_dir": "run_000",
+      "valid": true
+    },
+    {
+      "block": 0,
+      "calibration_ns": 2.01e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c01",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 1,
+      "metrics": {
+        "app_avg_fps": 124.93073605487622,
+        "app_low_1pct": {
+          "fps": 113.71044771593611,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 8.7873,
+        "bound_class": "gpu_bound",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.0960560141019533,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 113.71044771593611,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_001",
+      "valid": true
+    },
+    {
+      "block": 0,
+      "calibration_ns": 2.02e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c00",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 2,
+      "metrics": {
+        "app_avg_fps": 71.47832701866507,
+        "app_low_1pct": {
+          "fps": 65.00002476191418,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 15.364500000000001,
+        "bound_class": "gpu_bound",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.16788591710338255,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 65.00002476191418,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_002",
+      "valid": true
+    },
+    {
+      "block": 1,
+      "calibration_ns": 2e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c00",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 3,
+      "metrics": {
+        "app_avg_fps": 71.42836433347028,
+        "app_low_1pct": {
+          "fps": 65.02051242356218,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 15.3632,
+        "bound_class": "gpu_bound",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.1680038309671272,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 65.02051242356218,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_003",
+      "valid": true
+    },
+    {
+      "block": 1,
+      "calibration_ns": 2.01e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c01",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 4,
+      "metrics": {
+        "app_avg_fps": 124.94643717674968,
+        "app_low_1pct": {
+          "fps": 113.71414214051167,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 8.7874,
+        "bound_class": "mixed",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.09603781629347309,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 113.71414214051167,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_004",
+      "valid": true
+    },
+    {
+      "block": 2,
+      "calibration_ns": 2.02e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c01",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 5,
+      "metrics": {
+        "app_avg_fps": 125.00457079600227,
+        "app_low_1pct": {
+          "fps": 113.78993078321066,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 8.782300000000001,
+        "bound_class": "mixed",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.09599812710814674,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 113.78993078321066,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_005",
+      "valid": true
+    },
+    {
+      "block": 2,
+      "calibration_ns": 2e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c00",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 6,
+      "metrics": {
+        "app_avg_fps": 71.45712242263329,
+        "app_low_1pct": {
+          "fps": 64.97657439786825,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 15.3755,
+        "bound_class": "gpu_bound",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.16793952434492618,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 64.97657439786825,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_006",
+      "valid": true
+    },
+    {
+      "block": 3,
+      "calibration_ns": 2.01e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c01",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 7,
+      "metrics": {
+        "app_avg_fps": 125.034331574118,
+        "app_low_1pct": {
+          "fps": 113.73230988696632,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 8.7829,
+        "bound_class": "gpu_bound",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.09597484973797046,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 113.73230988696632,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_007",
+      "valid": true
+    },
+    {
+      "block": 3,
+      "calibration_ns": 2.02e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c00",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 8,
+      "metrics": {
+        "app_avg_fps": 71.37546488627235,
+        "app_low_1pct": {
+          "fps": 65.00624214701378,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 15.3659,
+        "bound_class": "gpu_bound",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.16812440152453548,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 65.00624214701378,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_008",
+      "valid": true
+    },
+    {
+      "block": 4,
+      "calibration_ns": 2e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c01",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 9,
+      "metrics": {
+        "app_avg_fps": 125.25192853061712,
+        "app_low_1pct": {
+          "fps": 113.77260756522828,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 8.7824,
+        "bound_class": "gpu_bound",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.09580696922343973,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 113.77260756522828,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_009",
+      "valid": true
+    },
+    {
+      "block": 4,
+      "calibration_ns": 2.01e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c00",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 10,
+      "metrics": {
+        "app_avg_fps": 71.53996645494742,
+        "app_low_1pct": {
+          "fps": 65.01475525350183,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 15.362900000000002,
+        "bound_class": "gpu_bound",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.16774735226298237,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 65.01475525350183,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_010",
+      "valid": true
+    },
+    {
+      "block": 5,
+      "calibration_ns": 2.02e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c00",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 11,
+      "metrics": {
+        "app_avg_fps": 71.50876364257078,
+        "app_low_1pct": {
+          "fps": 64.97908756365241,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 15.3816,
+        "bound_class": "mixed",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.16781098999523583,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 64.97908756365241,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_011",
+      "valid": true
+    },
+    {
+      "block": 5,
+      "calibration_ns": 2e+08,
+      "calibration_pkg_j": 2.4000000000000004,
+      "capture_source": "inproc",
+      "config_id": "c01",
+      "foreign_cpu_s": 1.0,
+      "gates": {
+        "failures": [],
+        "tags": [],
+        "valid": true
+      },
+      "index": 12,
+      "metrics": {
+        "app_avg_fps": 125.0202808030554,
+        "app_low_1pct": {
+          "fps": 113.74161155614773,
+          "sufficient": true,
+          "tail_frames": 21
+        },
+        "app_p99_ms": 8.781,
+        "bound_class": "mixed",
+        "display_hitch_rate": null,
+        "display_latency_p99_ms": null,
+        "joules_per_app_frame": 0.09598328575512148,
+        "pkg_avg_w": 12.0
+      },
+      "objective": 113.74161155614773,
+      "objective_defined": true,
+      "phase": "paired",
+      "run_dir": "run_012",
+      "valid": true
+    }
+  ],
+  "schema": 1,
+  "summary": {
+    "all_invalid": false,
+    "runs": 12,
+    "valid_runs": 12
+  },
+  "tool": "vi_tune"
+}

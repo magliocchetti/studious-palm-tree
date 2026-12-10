@@ -1,8 +1,26 @@
 # STATE — read this first
 
-_Last updated: 2026-12-10 (Phase 0 complete; Phase 1 design complete; **Phase 1 waves 0 and 1
-complete**, waves 2–5 not started). Owner direction: **Option 3 — both tracks**; public portfolio
-release when complete (see `docs/SCOPE_AND_LEGAL.md` → "Before the repository goes public")._
+_Last updated: 2026-12-10 (Phase 0 complete; Phase 1 design complete; **Phase 1 waves 0–2
+complete**; owner decision: finalize today — waves 3–4, campaign code, cleanup, quiet measurement
+run, docs — then park the project until GTA VI's official PC release). Project name:
+**studious-palm-tree**. Public portfolio release planned (see `docs/SCOPE_AND_LEGAL.md`)._
+
+## Phase 1 wave 2 — COMPLETE ✅ (2026-12-10)
+
+Integration evidence (clean `build/release`, `--clean-first`, 770 build steps): **0 compiler/linker
+warnings** · **ctest: 97 tests, 0 failed** — skipped only `test_capture_live` (OA-4) and
+`test_refrender_gbv` (OA-5), both gated by design · **`check_must_run --wave W2 --cumulative
+--gate OA-1 --gate OA-3`: 96 required, 96 passed, 0 offenders** · pytest **471 passed, 1 skipped** ·
+`build_corpus.py --check` OK. Run in two memory-aware lanes; each component then had an independent
+adversarial review (26 defects found and fixed).
+
+| Component | Delivered | Review |
+|---|---|---|
+| `refrender_core` (B3/A) | In-tree D3D12 stand-in renderer (`refrender.exe`): strict settings schema + `--dump-settings-schema` (vi_tune's runtime contract), deterministic simulation and image (headless hash identical across processes, barrier models and cold PSO caches), GPU timestamps mapped to QPC, upload-heap frame ring, PSO cold mode, feature registry with the wave-3 XeSS/XeLL/XeFG/DirectStorage seams, PresentMon markers, `frames_inproc.csv` + `summary.json` | 7 defects fixed (incl. undefined behaviour on `--max-seconds inf`, and seam changes XeSS-FG needs) |
+| `tune_core` (A) | Tuning engine: game manifests (`config/games/`), XML/JSON settings editing with byte-exact round trips, settings transactions through the undo journal, orchestrator with injected backends, OFAT/grid/halving planners, Hodges–Lehmann + exact intervals + Holm, learn-mode diffs, reports | 7 defects fixed (incl. a power-mode change applied without its dry-run preview, and silently dropped knobs) |
+| `hw_probe_p1` | `hw_probe --only phase1`: capture privilege, telemetry sources, environment, procctl facts, and SM 6.10 checks by execution (`[WaveSize(32)]` honoured; `GroupSharedLimit` 49,152 B verified, 64 KiB rejected; `-denorm` modes) | 2 defects fixed |
+| `b2_decoder` (B2) | RDNA2 decoder generated from AMD's ISA XML: all **1,453** gfx1030 corpus instructions decode exactly like llvm-objdump-18; 4,338 table rows agree with AMD's `isa_spec_manager`; hardened code-object/MessagePack parsing; fuzz tests | 10 defects fixed (incl. a crafted-file memory amplification) |
+| integration | `isa_spec_manager` promoted (owner closed it in VS Code); THIRD_PARTY_NOTICES updated (PresentMon provider, AMD ISA tables, test-only oracle + tinyxml2); wave-2 notes for later waves in `docs/PHASE1_DESIGN.md`; RUNBOOK | — |
 
 ## Phase 1 wave 1 — COMPLETE ✅ (2026-12-10)
 
@@ -88,15 +106,9 @@ passed an independent adversarial review (bugs found → fixed → re-tested).
 5. **Investigate:** single-thread AVX2 FMA measured 47 GFLOPS on a P-core vs 84 on an LP-E core —
    P-core likely clock-limited during the probe (memory load was 95%); re-run `hw_probe` with apps closed.
 6. Before public release: license, neutral rename, history sweep, CI (checklist in `docs/SCOPE_AND_LEGAL.md`).
-7. **Promote `isa_spec_manager` before wave 2** (no need to close VS Code): VS Code's Git integration
-   watches `third_party/_quarantine/GPUOpen-Tools__isa_spec_manager/.git`, so Windows refuses the
-   atomic rename (verified; the refusal rolled back cleanly). In VS Code's Source Control view,
-   right-click that repository → *Close Repository*, then run
-   `.venv/Scripts/python.exe -I security/audit_repo.py promote GPUOpen-Tools__isa_spec_manager`.
-   Optional: stop VS Code scanning `third_party/` for nested repos (project-local, git-ignored
-   `.vscode/settings.json`) — only with the owner's OK.
+7. ~~Promote `isa_spec_manager`~~ — **done 2026-12-10** (owner closed the repo in VS Code).
 
-## Phase 1 design — COMPLETE ✅ (waves 0–1 implemented; waves 2–5 pending)
+## Phase 1 design — COMPLETE ✅ (waves 0–2 implemented; finishing waves 3–5 on 2026-12-10)
 
 **`docs/PHASE1_DESIGN.md`** (machine-readable: `docs/research/2026-12-09_phase1_design.json`):
 6 sourced research topics → design draft → independent adversarial critique (7 blocking issues,
@@ -143,17 +155,15 @@ Digest: `docs/research/PHASE1_RESEARCH_DIGEST.md` · full sourced findings (197)
 
 ## Next — what `CONTINUE` does
 
-**Nothing is running.** Waves 0 and 1 are committed and pushed; work stopped after wave 1 (rule R8).
-The old branch `wip/phase1-wave1` is superseded by the wave-1 commit on `main` (it can be deleted).
-`CONTINUE` = **Phase 1 wave 2** of `docs/PHASE1_DESIGN.md`: `refrender_core` (in-tree D3D12 stand-in
-renderer, Track A's validation target), `tune_core` (sweep/optimizer orchestration over capture +
-telemetry + procctl), `b2_decoder` (RDNA2 decoder from the AMD ISA XML, checked against the gfx1030
-corpus), `hw_probe_p1` (probe extensions). Entry gates: OA-3 satisfied (AMD XML fetched); the
-`b2_decoder` oracle needs `isa_spec_manager` **promoted first** (open issue 7: close that repo in
-VS Code's Source Control view, then `audit_repo.py promote GPUOpen-Tools__isa_spec_manager`);
-OA-5 (Graphics Tools) is recommended before wave-2 sign-off. Read the wave-0 and wave-1
-integration notes at the top of the design first. Run two components at a time (light build mode)
-unless the machine has plenty of free memory. Wave-2 gate: `check_must_run --wave W2 --cumulative`.
+**Owner decision (2026-12-10): finish everything that can be done now, then park the project until
+GTA VI's official PC release.** In progress the same day, without per-wave stops: waves 3 + 4
+(`tune_cli`, `refrender_features`, `b2_ir`, `b1_bridge`, `a_validation`, `b2_backend`) and the
+campaign code; a behaviour-preserving cleanup pass over the whole codebase; a quiet-machine
+measurement run on the stand-in renderer (owner leaves the laptop idle on AC); a documentation
+pass (organize, remove obsolete files, rename to studious-palm-tree) with `LICENSE` (Apache-2.0),
+`NOTICE`, `CITATION.cff` and `docs/GTA6_PC_RELEASE_PLAYBOOK.md`. Owner choices: no admin steps
+today (OA-4/OA-5 tests stay gated and documented); GTA V is owned but not installed (no rehearsal).
+If interrupted, `CONTINUE` resumes from the first unfinished item of that list.
 Each wave follows design rule R8: implement (parallel, disjoint owned paths) → independent
 adversarial review → integrate (`devenv.py build release`, 0 warnings, full ctest + JUnit,
 `check_must_run`, pytest) → update STATE.md → commit + push → report → **STOP** until the next

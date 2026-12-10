@@ -1,0 +1,246 @@
+{
+  "awaiting_final": false,
+  "budget_min": 100.0,
+  "configs": [
+    {
+      "baseline": true,
+      "delta": [
+        [
+          "render_scale",
+          1.0
+        ],
+        [
+          "shading_iterations",
+          32
+        ]
+      ],
+      "id": "c00"
+    },
+    {
+      "baseline": false,
+      "delta": [
+        [
+          "render_scale",
+          0.5
+        ],
+        [
+          "shading_iterations",
+          0
+        ]
+      ],
+      "id": "c01"
+    },
+    {
+      "baseline": false,
+      "delta": [
+        [
+          "render_scale",
+          0.5
+        ],
+        [
+          "shading_iterations",
+          32
+        ]
+      ],
+      "id": "c02"
+    },
+    {
+      "baseline": false,
+      "delta": [
+        [
+          "render_scale",
+          0.5
+        ],
+        [
+          "shading_iterations",
+          64
+        ]
+      ],
+      "id": "c03"
+    },
+    {
+      "baseline": false,
+      "delta": [
+        [
+          "render_scale",
+          1.0
+        ],
+        [
+          "shading_iterations",
+          0
+        ]
+      ],
+      "id": "c04"
+    },
+    {
+      "baseline": false,
+      "delta": [
+        [
+          "render_scale",
+          1.0
+        ],
+        [
+          "shading_iterations",
+          64
+        ]
+      ],
+      "id": "c05"
+    }
+  ],
+  "kind": "halving",
+  "minutes_per_run": 1.0,
+  "reps": 6,
+  "runs": [
+    {
+      "block": 0,
+      "config_id": "null",
+      "index": 0,
+      "phase": "null"
+    },
+    {
+      "block": 0,
+      "config_id": "c02",
+      "index": 1,
+      "phase": "screen"
+    },
+    {
+      "block": 0,
+      "config_id": "c05",
+      "index": 2,
+      "phase": "screen"
+    },
+    {
+      "block": 0,
+      "config_id": "c00",
+      "index": 3,
+      "phase": "screen"
+    },
+    {
+      "block": 0,
+      "config_id": "c01",
+      "index": 4,
+      "phase": "screen"
+    },
+    {
+      "block": 0,
+      "config_id": "c03",
+      "index": 5,
+      "phase": "screen"
+    },
+    {
+      "block": 0,
+      "config_id": "c04",
+      "index": 6,
+      "phase": "screen"
+    },
+    {
+      "block": 0,
+      "config_id": "c00",
+      "index": 7,
+      "phase": "paired"
+    },
+    {
+      "block": 0,
+      "config_id": "c05",
+      "index": 8,
+      "phase": "paired"
+    },
+    {
+      "block": 0,
+      "config_id": "c01",
+      "index": 9,
+      "phase": "paired"
+    },
+    {
+      "block": 1,
+      "config_id": "c00",
+      "index": 10,
+      "phase": "paired"
+    },
+    {
+      "block": 1,
+      "config_id": "c01",
+      "index": 11,
+      "phase": "paired"
+    },
+    {
+      "block": 1,
+      "config_id": "c05",
+      "index": 12,
+      "phase": "paired"
+    },
+    {
+      "block": 2,
+      "config_id": "c05",
+      "index": 13,
+      "phase": "paired"
+    },
+    {
+      "block": 2,
+      "config_id": "c01",
+      "index": 14,
+      "phase": "paired"
+    },
+    {
+      "block": 2,
+      "config_id": "c00",
+      "index": 15,
+      "phase": "paired"
+    },
+    {
+      "block": 3,
+      "config_id": "c00",
+      "index": 16,
+      "phase": "paired"
+    },
+    {
+      "block": 3,
+      "config_id": "c05",
+      "index": 17,
+      "phase": "paired"
+    },
+    {
+      "block": 3,
+      "config_id": "c01",
+      "index": 18,
+      "phase": "paired"
+    },
+    {
+      "block": 4,
+      "config_id": "c00",
+      "index": 19,
+      "phase": "paired"
+    },
+    {
+      "block": 4,
+      "config_id": "c01",
+      "index": 20,
+      "phase": "paired"
+    },
+    {
+      "block": 4,
+      "config_id": "c05",
+      "index": 21,
+      "phase": "paired"
+    },
+    {
+      "block": 5,
+      "config_id": "c05",
+      "index": 22,
+      "phase": "paired"
+    },
+    {
+      "block": 5,
+      "config_id": "c00",
+      "index": 23,
+      "phase": "paired"
+    },
+    {
+      "block": 5,
+      "config_id": "c01",
+      "index": 24,
+      "phase": "paired"
+    }
+  ],
+  "seed": 11
+}

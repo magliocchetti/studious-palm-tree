@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "gtav_legacy",
+  "display_name": "Grand Theft Auto V Legacy (PC)",
+  "d3d_api": "",
+  "notes": [
+    "SKELETON: it ships only facts with a cited source; learn mode fills the rest on this machine (gtav_legacy.local.json, git-ignored).",
+    "Legacy supports DirectX 10, 10.1 and 11 (Rockstar Support, 'Grand Theft Auto V PC System Requirements', https://support.rockstargames.com/articles/lMQXeP2Z1mN3g9oZiBZFR): the API in use is a game setting, so d3d_api is left empty.",
+    "Rockstar documents the settings file as Documents\\Rockstar Games\\GTAV\\settings.xml (Error Code 17 article), while PCGamingWiki writes the folder as 'GTA V': both are listed; only the Rockstar-documented one is snapshotted, and neither is written until learn mode observes a knob.",
+    "Rockstar documents -benchmark, -benchmarkFrameTimes, -benchmarkIterations and -benchmarkPass in commandline.txt or Steam launch options ('Full list of command line parameters for Grand Theft Auto V on PC', https://support.rockstargames.com/articles/2VjbVziQCiTiiVhDbmnexc). vi_tune never writes into the game directory: the owner sets launch options in the platform launcher.",
+    "Story Mode can run without BattlEye since Title Update 1.69 (-nobattleye; Rockstar TU 1.69 notes, https://support.rockstargames.com/articles/eUgRHVRSN2V9gimBT32YX); the owner sets it, never vi_tune."
+  ],
+  "stores": {
+    "steam": {
+      "app_id": "271590",
+      "provenance": "documented",
+      "source": "https://steamcommunity.com/app/271590 (research 2026-12-09)"
+    }
+  },
+  "install_discovery": [
+    {
+      "kind": "steam_app",
+      "value": "271590",
+      "provenance": "documented",
+      "source": "https://steamcommunity.com/app/271590"
+    }
+  ],
+  "process_match": {
+    "image_names": [],
+    "provenance": "unverified",
+    "source": "no official source names the executable; learn mode observes it",
+    "fallback": "none"
+  },
+  "launcher_images": [],
+  "anti_cheat": {
+    "vendor": "BattlEye",
+    "kernel": true,
+    "forbidden_in_game_dir": ["d3d9.dll", "dxgi.dll", "dsound.dll"],
+    "max_tier": "T2",
+    "provenance": "documented",
+    "source": "Title Update 1.69 integrated BattlEye for GTA Online on PC (https://support.rockstargames.com/articles/eUgRHVRSN2V9gimBT32YX); the BattlEye FAQ warns against these DLLs in the game directory (https://www.battleye.com/support/faq/). kernel: true is the conservative assumption (stricter policy)."
+  },
+  "settings_files": [
+    {
+      "role": "primary",
+      "format": "xml_value_attr",
+      "path": "{KNOWNFOLDER:Documents}/Rockstar Games/GTAV/settings.xml",
+      "provenance": "documented",
+      "source": "Rockstar Support, 'Rockstar Games Error Code 17' (settings reset procedure, https://support.rockstargames.com/articles/4YCEXeZHZXBkQuzdTJcqLB)"
+    },
+    {
+      "role": "primary_alt",
+      "format": "xml_value_attr",
+      "path": "{KNOWNFOLDER:Documents}/Rockstar Games/GTA V/settings.xml",
+      "provenance": "unverified",
+      "source": "PCGamingWiki 'Grand Theft Auto V' configuration file location (community; conflicts with Rockstar's 'GTAV')"
+    }
+  ],
+  "knobs": {},
+  "knobs_from": null,
+  "launch_modes": {
+    "manual": {
+      "kind": "manual",
+      "default": true,
+      "note": "the owner presses Play in the platform launcher and enters Story Mode"
+    },
+    "online": {
+      "kind": "forbidden_for_sweeps",
+      "reason": "GTA Online runs under BattlEye and requires blank launch arguments (Rockstar BattlEye troubleshooting article): never measured by vi_tune"
+    }
+  },
+  "benchmark": {
+    "kind": "none",
+    "measure_unit": "seconds",
+    "null_workload": null,
+    "result_parser": "",
+    "timeout_s": 900,
+    "note": "the documented -benchmark flags are owner-set launch options; until a run's output format is observed on this machine, runs measure a fixed time window"
+  },
+  "capture": {"preferred": "etw", "fallback": "none"},
+  "artifacts": {},
+  "learnable": ["stores", "install_discovery", "process_match", "launcher_images", "settings_files", "knobs", "benchmark"]
+}

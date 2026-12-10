@@ -1,0 +1,31 @@
+{
+  "schema": "vi.gpu_xlat.llvm_mnemonic_aliases/1",
+  "description": "Reviewed mapping from llvm-objdump-18 (--mcpu=gfx1030) mnemonics to the AMD ISA XML instruction names that vi::gpu_xlat::format() prints. test_decoder_corpus maps every LLVM mnemonic of tests/gpu_corpus/out/*.s through this table: a 'names' entry first, otherwise the first matching suffix rule. A suffix rule also constrains the encoding the decoder chose (families / variants, empty = any). Every entry carries a reason; a 'names' entry that no corpus line uses fails the test, so stale entries cannot accumulate.",
+  "suffixes": [
+    {
+      "suffix": "_e32",
+      "families": ["VOP1", "VOP2", "VOPC"],
+      "variants": ["Base", "Literal"],
+      "reason": "LLVM appends _e32 to the 32-bit VOP1/VOP2/VOPC encoding of an instruction that also has a VOP3 form (a trailing literal dword keeps the _e32 name); the AMD XML names the instruction once and lists the encodings separately."
+    },
+    {
+      "suffix": "_e64",
+      "families": ["VOP3"],
+      "variants": ["Base", "Literal"],
+      "reason": "LLVM appends _e64 to the VOP3 promotion of a VOP1/VOP2/VOPC instruction; in the AMD XML it is the same instruction in the ENC_VOP3 / VOP3_SDST_ENC encoding."
+    },
+    {
+      "suffix": "_sdwa",
+      "families": ["VOP1", "VOP2", "VOPC"],
+      "variants": ["Sdwa"],
+      "reason": "LLVM appends _sdwa when SRC0 selects the SDWA second dword; the AMD XML models it as the *_VOP_SDWA* encoding of the same instruction."
+    },
+    {
+      "suffix": "_dpp",
+      "families": ["VOP1", "VOP2", "VOPC"],
+      "variants": ["Dpp8", "Dpp16"],
+      "reason": "LLVM appends _dpp when SRC0 selects a DPP8 or DPP16 second dword; the AMD XML models them as the *_VOP_DPP8 / *_VOP_DPP16 encodings of the same instruction. No corpus instruction uses DPP."
+    }
+  ],
+  "names": []
+}
