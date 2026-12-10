@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cctype>
 
-#include "vi/recomp/mini_json.h"
+#include "vi/core/json_read.h"
 #include "vi/recomp/compat.h"
 
 namespace vi::recomp {
@@ -238,30 +238,36 @@ HostFeatures HostFeatures::detect() {
 
 namespace {
 
-void collect_names(const mjson::Node& n, HostFeatures& out, int depth) {
-  using T = mjson::Node::Type;
+// Walks the accepted document forms (see compat.h): a string array, an object with a nested feature list under
+// "features" / "host_isa" / "isa" / "host_features" (first key found wins), or a {"name": bool} map.
+void collect_names(const json::Value& n, HostFeatures& out, int depth) {
   if (depth > 4) return;
-  if (n.type == T::Array) {
-    for (const auto& e : n.arr)
-      if (e.type == T::String) out.add(e.str);
+  if (const json::Array* arr = n.as_array()) {
+    for (const auto& e : *arr)
+      if (const std::string* s = e.as_string()) out.add(*s);
     return;
   }
-  if (n.type != T::Object) return;
+  const json::Object* obj = n.as_object();
+  if (!obj) return;
   for (const char* key : {"features", "host_isa", "isa", "host_features"}) {
-    if (const mjson::Node* sub = n.get(key)) {
+    if (const json::Value* sub = n.find(key)) {
       collect_names(*sub, out, depth + 1);
       return;
     }
   }
-  for (const auto& [k, v] : n.obj)
-    if (v.type == T::Bool && v.boolean) out.add(k);
+  for (const auto& [k, v] : *obj)
+    if (v.as_bool().value_or(false)) out.add(k);
 }
 
 }  // namespace
 
 Result<HostFeatures> HostFeatures::from_json_text(std::string_view text) {
-  auto doc = mjson::parse(text);
-  if (!doc) return std::unexpected(doc.error());
+  // Strict RFC 8259 (vi/core/json_read.h): default depth limit 64 and duplicate keys rejected. A leading UTF-8
+  // BOM is tolerated because Windows PowerShell 5.1 `Out-File` writes one.
+  json::ParseOptions opt;
+  opt.allow_bom = true;
+  auto doc = json::parse(text, opt);
+  if (!doc) return make_error("host feature JSON: " + doc.error().message, doc.error().offset);
   HostFeatures h;
   collect_names(*doc, h, 0);
   if (h.names_.empty()) return make_error("host feature JSON contains no feature names");

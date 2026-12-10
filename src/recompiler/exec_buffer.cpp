@@ -21,6 +21,7 @@ ExecBuffer::ExecBuffer(ExecBuffer&& o) noexcept
     : base_(std::exchange(o.base_, nullptr)),
       capacity_(std::exchange(o.capacity_, 0)),
       used_(std::exchange(o.used_, 0)),
+      rx_bytes_(std::exchange(o.rx_bytes_, 0)),
       sealed_(std::exchange(o.sealed_, false)) {}
 
 ExecBuffer& ExecBuffer::operator=(ExecBuffer&& o) noexcept {
@@ -29,6 +30,7 @@ ExecBuffer& ExecBuffer::operator=(ExecBuffer&& o) noexcept {
     base_ = std::exchange(o.base_, nullptr);
     capacity_ = std::exchange(o.capacity_, 0);
     used_ = std::exchange(o.used_, 0);
+    rx_bytes_ = std::exchange(o.rx_bytes_, 0);
     sealed_ = std::exchange(o.sealed_, false);
   }
   return *this;
@@ -37,7 +39,7 @@ ExecBuffer& ExecBuffer::operator=(ExecBuffer&& o) noexcept {
 void ExecBuffer::release() {
   if (base_) VirtualFree(base_, 0, MEM_RELEASE);
   base_ = nullptr;
-  capacity_ = used_ = 0;
+  capacity_ = used_ = rx_bytes_ = 0;
   sealed_ = false;
 }
 
@@ -52,13 +54,27 @@ size_t ExecBuffer::append(std::span<const uint8_t> bytes, size_t align) {
   return off;
 }
 
-bool ExecBuffer::seal() {
-  if (!base_ || sealed_) return false;
+bool ExecBuffer::seal() { return seal_code(capacity_); }
+
+bool ExecBuffer::seal_code(size_t exec_bytes) {
+  if (!base_ || sealed_ || exec_bytes == 0) return false;
+  SYSTEM_INFO si{};
+  GetSystemInfo(&si);
+  const size_t page = si.dwPageSize ? si.dwPageSize : 4096;
+  size_t rx = (exec_bytes + page - 1) / page * page;
+  if (rx > capacity_) rx = capacity_;
   DWORD old = 0;
-  if (!VirtualProtect(base_, capacity_, PAGE_EXECUTE_READ, &old)) return false;
-  FlushInstructionCache(GetCurrentProcess(), base_, capacity_);
+  if (!VirtualProtect(base_, rx, PAGE_EXECUTE_READ, &old)) return false;
+  FlushInstructionCache(GetCurrentProcess(), base_, rx);
+  rx_bytes_ = rx;
   sealed_ = true;
   return true;
+}
+
+uint8_t* ExecBuffer::writable(size_t offset, size_t n) {
+  if (!base_ || offset > capacity_ || n > capacity_ - offset) return nullptr;
+  if (sealed_ && offset < rx_bytes_) return nullptr;
+  return base_ + offset;
 }
 
 }  // namespace vi::recomp

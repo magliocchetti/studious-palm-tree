@@ -12,10 +12,10 @@
 #include <string>
 #include <vector>
 
+#include "vi/core/json_read.h"
 #include "vi/core/test.h"
 #include "vi/recomp/image.h"
 #include "vi/recomp/lifted_rt.h"
-#include "vi/recomp/mini_json.h"
 
 using namespace vi::lrt;
 
@@ -223,21 +223,37 @@ VI_TEST(lift_diff_native_vs_lifted) {
 VI_TEST(lift_diff_report_consistent) {
   auto bytes = vi::recomp::read_file_bytes(VI_LIFT_REPORT_PATH);
   VI_REQUIRE(bytes.has_value());
-  auto doc = vi::recomp::mjson::parse(std::string_view(reinterpret_cast<const char*>(bytes->data()), bytes->size()));
+  auto doc = vi::json::parse(std::string_view(reinterpret_cast<const char*>(bytes->data()), bytes->size()));
   VI_REQUIRE(doc.has_value());
-  const auto* fns = doc->get("functions");
-  VI_REQUIRE(fns && fns->arr.size() == vi_lifted_function_count);
+  const vi::json::Value* fns = doc->find("functions");
+  VI_REQUIRE(fns && fns->as_array() && fns->as_array()->size() == vi_lifted_function_count);
+  // Typed field access: a missing key or a wrong type fails the test instead of dereferencing null.
+  auto str = [](const vi::json::Value& o, const char* k) -> std::string {
+    const vi::json::Value* v = o.find(k);
+    VI_REQUIRE(v && v->as_string());
+    return *v->as_string();
+  };
+  auto flag = [](const vi::json::Value& o, const char* k) -> bool {
+    const vi::json::Value* v = o.find(k);
+    VI_REQUIRE(v && v->as_bool());
+    return *v->as_bool();
+  };
   size_t lifted = 0;
   for (size_t i = 0; i < vi_lifted_function_count; ++i) {
-    const auto& o = fns->arr[i];
-    VI_CHECK_EQ(o.get("name")->str, std::string(vi_lifted_functions[i].name));
-    const bool l = o.get("lifted")->boolean;
+    const vi::json::Value& o = (*fns->as_array())[i];
+    VI_CHECK_EQ(str(o, "name"), std::string(vi_lifted_functions[i].name));
+    const bool l = flag(o, "lifted");
     VI_CHECK_EQ(l, vi_lifted_functions[i].fn != nullptr);
     lifted += l;
-    if (!l) VI_CHECK(o.get("diagnostic") && !o.get("diagnostic")->str.empty());
+    if (!l) VI_CHECK(!str(o, "diagnostic").empty());
   }
-  VI_CHECK_EQ(static_cast<double>(lifted), doc->get("functions_lifted")->number);
+  const vi::json::Value* nl = doc->find("functions_lifted");
+  VI_REQUIRE(nl && nl->as_uint64());
+  VI_CHECK_EQ(static_cast<uint64_t>(lifted), *nl->as_uint64());
   // When the dense switch lifts, it must have gone through jump-table -> switch lowering.
-  for (const auto& o : fns->arr)
-    if (o.get("name")->str == "guest_dense_switch" && o.get("lifted")->boolean) VI_CHECK(o.get("jump_tables")->number >= 1);
+  for (const auto& o : *fns->as_array())
+    if (str(o, "name") == "guest_dense_switch" && flag(o, "lifted")) {
+      const vi::json::Value* jt = o.find("jump_tables");
+      VI_CHECK(jt && jt->as_uint64().value_or(0) >= 1);
+    }
 }

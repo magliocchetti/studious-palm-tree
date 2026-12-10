@@ -1,8 +1,31 @@
 # STATE — read this first
 
-_Last updated: 2026-12-09 (Phase 0 complete; Phase 1 design complete; **Phase 1 wave 0 complete**,
-waves 1–5 not started). Owner direction: **Option 3 — both tracks**; public portfolio release when
-complete (see `docs/SCOPE_AND_LEGAL.md` → "Before the repository goes public")._
+_Last updated: 2026-12-10 (Phase 0 complete; Phase 1 design complete; **Phase 1 waves 0 and 1
+complete**, waves 2–5 not started). Owner direction: **Option 3 — both tracks**; public portfolio
+release when complete (see `docs/SCOPE_AND_LEGAL.md` → "Before the repository goes public")._
+
+## Phase 1 wave 1 — COMPLETE ✅ (2026-12-10)
+
+Integration evidence (clean `build/release`, `--clean-first`, 548 build steps): **0 compiler/linker
+warnings** (only the known devenv MSVC-overlay notice) · **ctest: 71 tests, 0 failed** — the only
+skip is `test_capture_live`, gated on OA-4 by design · **`check_must_run --wave W1 --cumulative
+--gate OA-1`: 70 required, 70 passed, 0 offenders** · pytest **307 passed, 1 skipped** ·
+`build_corpus.py --check` OK · `pm_subset_lock.py --check`: 58 files match. The wave was resumed
+from the interrupted WIP (`wip/phase1-wave1`, now superseded by this commit) and run two components
+at a time to keep the laptop usable; each component then had an independent adversarial review.
+
+| Component | Delivered | Review |
+|---|---|---|
+| `capture` (A) | ETW frame-time capture built on a hash-locked PresentMon v2.6.1 subset (`vi_capture` lib + CLI), privilege probe, stale-session sweep, CSV/summary output. Gold replay of the 6 PresentMon ETLs reproduces the console CSVs (1,448 rows × 32 columns; re-check: 0 of 46,336 cells off by > 1e-4). Demo: `vi_capture --etl test_case_0.etl` → 357 records, 0 events lost. Live capture waits for OA-4 | 5 defects fixed (lock-guard bypass, tolerance hiding off-by-one-tick errors, `start()` exception safety, …) |
+| `telemetry` (A) | Unelevated sampler: EMI energy, IGCL (Authenticode-checked `ControlLib.dll`, unit-checked items), PDH (GPU engines, CPU actual frequency), battery, effective power mode, environment fingerprint (HAGS, displays, Defender window); window summaries with validity rules; `vi_telemetry_probe` | 9 defects fixed (IGCL unit checks, sampler exception safety, PDH counter-path test, …) |
+| `procctl` (A) | Limited-rights process control: tiered access (dangerous rights statically forbidden), apply/restore through the undo journal (journal-before-change, PID-reuse guard), direct launch with P-core default CPU sets, background shaper, read-only power-mode guard (set path opt-in), elevation policy, exit watcher | 5 defects fixed (incl. a test that opened every process on the machine) |
+| `b1_patcher` (B) | Patch planner + x86-64 emitter (Zydis-cross-checked) + MASM CPU-state harness; RCP/RSQRT, SSE4a EXTRQ/INSERTQ, RDTSC/CPUID, MOVNTSD/SS replacements; `vi_recomp patch-plan` (demo: guest_dll → 11 sites, 6 trampolines). 20 replacement classes × 1000 random states: 0 mismatches. `mini_json` retired in favour of `vi::json::parse` | 4 defects fixed (planner host-feature rule, re-encoding round-trip, unmasked-MXCSR coverage, …) |
+| integration | `THIRD_PARTY_NOTICES.md` (PresentMon, Zydis/Zycore — MIT); `test_capture_frames` added to W1; wave-1 notes for later waves in `docs/PHASE1_DESIGN.md`; RUNBOOK PresentMon-bump procedure | — |
+
+Measured on this machine during wave 1 (details in the design's wave-1 notes): IGCL exposes 0
+temperature sensors and 0 power domains; HAGS is enabled; **3 displays are attached** (60 Hz primary
++ two at 100 Hz, which explains Phase 0's 100 Hz DWM timing); a grandchild process inherits only
+memory priority from its parent.
 
 ## Phase 1 wave 0 — COMPLETE ✅ (2026-12-09)
 
@@ -37,7 +60,7 @@ passed an independent adversarial review (bugs found → fixed → re-tested).
 | Runtime | `src/runtime` | ✅ 7 test exes | topology/CPU sets, CPUID host ISA, thread policy (CPU sets/QoS/MMCSS), lock-free job system, guest memory (placeholders, fixed views, code caves), CPU bench |
 | GPU core | `src/gpu` | ✅ 5 test exes | D3D12 device (Agility 1.621 exe-local), full caps dump, UMA allocator + frame ring, build-time DXC shaders, PSO library cache, microbench; pixel-exact triangle test |
 | GPU extensions | `src/gpu_ext` | ✅ 5 test exes | XeSS 3.0.2 SR/FG/XeLL probe, DirectStorage 1.4 (GDeflate+Zstd codec roundtrip), DXCore NPU, flip-model frame-pacing harness |
-| Recompiler | `src/recompiler`, `vi_recomp.exe` | ✅ 9 test exes + 7 CLI tests | ELF64/PE32+ loaders (fuzzed), Zydis decoder, CFG + jump tables, AMD-only/hazard compat scanner, SSE4a EXTRQ/INSERTQ VEH emulation verified on this Intel CPU, x86-64→C++ lifter with differential tests (455 real ntdll functions lifted, 7 diff-tested with 0 mismatches) |
+| Recompiler | `src/recompiler`, `vi_recomp.exe` | ✅ 9 test exes + 7 CLI tests | ELF64/PE32+ loaders (fuzzed), Zydis decoder, CFG + jump tables, AMD-only/hazard compat scanner, SSE4a EXTRQ/INSERTQ VEH emulation verified on this Intel CPU, x86-64→C++ lifter with differential tests (455 real ntdll functions lifted on 2026-12-09, 7 diff-tested with 0 mismatches; OS-build dependent — re-measured in wave 1: 266 of 2,430 export roots, identical between wave-0 and wave-1 builds) |
 | Hardware probe | `tools/hw_probe` | ✅ | `config/hardware_profile.json` → `docs/HARDWARE_PROFILE.md` |
 | Ingestion & security tools | `tools/ingest_dump`, `tools/ingest_ref_docs`, `security/audit_repo.py` | ✅ | pytest suite; provenance gate refuses confidential SDK docs |
 | Reference library | `third_party/_quarantine` (24 repos), `docs/vendor` (4 PDFs) | ✅ audited | `security/DEPENDENCY_AUDIT.md` §4, `docs/KNOWLEDGE_INDEX.md` |
@@ -73,7 +96,7 @@ passed an independent adversarial review (bugs found → fixed → re-tested).
    Optional: stop VS Code scanning `third_party/` for nested repos (project-local, git-ignored
    `.vscode/settings.json`) — only with the owner's OK.
 
-## Phase 1 design — COMPLETE ✅ (wave 0 implemented; waves 1–5 pending)
+## Phase 1 design — COMPLETE ✅ (waves 0–1 implemented; waves 2–5 pending)
 
 **`docs/PHASE1_DESIGN.md`** (machine-readable: `docs/research/2026-12-09_phase1_design.json`):
 6 sourced research topics → design draft → independent adversarial critique (7 blocking issues,
@@ -120,18 +143,17 @@ Digest: `docs/research/PHASE1_RESEARCH_DIGEST.md` · full sourced findings (197)
 
 ## Next — what `CONTINUE` does
 
-**Nothing is running.** Wave 0 is committed and pushed. **Wave 1 was started and then stopped by
-the owner mid-implementation (2026-12-09, machine overloaded)**: the partial, unbuilt-as-a-whole,
-unreviewed work of all four components is preserved on branch **`wip/phase1-wave1`** (commit
-`c192000`, pushed); `main` is unchanged at wave 0. To resume: `git checkout wip/phase1-wave1` (or
-merge it into a fresh work branch), then re-run wave 1's implement → review → integrate loop on top
-of the partial files (implementers must first read what is already there). Consider running the four
-components two at a time to keep the laptop responsive (each builds the whole tree).
-`CONTINUE` = **Phase 1 wave 1** of `docs/PHASE1_DESIGN.md`: `capture` (vendored PresentData +
-metrics from the promoted PresentMon v2.6.1 — mind the v2.6.1 API notes), `telemetry` (IGCL, PDH,
-EMI, battery — all unelevated), `procctl` (limited-rights process knobs, statically forbidden
-dangerous access rights), `b1_patcher` (owns `src/recompiler/**`; retires `mini_json`). Entry gate
-OA-1 is satisfied. Wave-1 gate: `check_must_run --wave W1 --cumulative`.
+**Nothing is running.** Waves 0 and 1 are committed and pushed; work stopped after wave 1 (rule R8).
+The old branch `wip/phase1-wave1` is superseded by the wave-1 commit on `main` (it can be deleted).
+`CONTINUE` = **Phase 1 wave 2** of `docs/PHASE1_DESIGN.md`: `refrender_core` (in-tree D3D12 stand-in
+renderer, Track A's validation target), `tune_core` (sweep/optimizer orchestration over capture +
+telemetry + procctl), `b2_decoder` (RDNA2 decoder from the AMD ISA XML, checked against the gfx1030
+corpus), `hw_probe_p1` (probe extensions). Entry gates: OA-3 satisfied (AMD XML fetched); the
+`b2_decoder` oracle needs `isa_spec_manager` **promoted first** (open issue 7: close that repo in
+VS Code's Source Control view, then `audit_repo.py promote GPUOpen-Tools__isa_spec_manager`);
+OA-5 (Graphics Tools) is recommended before wave-2 sign-off. Read the wave-0 and wave-1
+integration notes at the top of the design first. Run two components at a time (light build mode)
+unless the machine has plenty of free memory. Wave-2 gate: `check_must_run --wave W2 --cumulative`.
 Each wave follows design rule R8: implement (parallel, disjoint owned paths) → independent
 adversarial review → integrate (`devenv.py build release`, 0 warnings, full ctest + JUnit,
 `check_must_run`, pytest) → update STATE.md → commit + push → report → **STOP** until the next

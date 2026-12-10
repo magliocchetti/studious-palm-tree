@@ -1,6 +1,6 @@
 # PHASE 1 DESIGN — `vi_tune` (Track A) + console-translation playground (Track B)
 
-> **Status:** produced 2026-12-09 by workflow run `wf_eff1ac98-39a` (6 sourced research topics → design draft → independent adversarial critique → revised design). Implemented one wave per owner **CONTINUE**, stopping after every wave. **Wave 0: DONE** (2026-12-09, see "Wave-0 integration notes" below and `STATE.md`). Waves 1–5: not started.
+> **Status:** produced 2026-12-09 by workflow run `wf_eff1ac98-39a` (6 sourced research topics → design draft → independent adversarial critique → revised design). Implemented one wave per owner **CONTINUE**, stopping after every wave. **Waves 0–1: DONE** (2026-12-09 and 2026-12-10; see the wave-0 and wave-1 integration notes below and `STATE.md`). Waves 2–5: not started.
 
 > **Editor's note on the owner's message.** The owner's "THE DESIGN IS OK, THE IMPLEMENTATION WAVES NO" meant *finish the design, do not start implementing yet*. The revising agent read it as *rework the wave plan*. The reworked plan is kept because it fixes real build-order defects the critic found (see §1), and its gate OA-0 already requires the owner's CONTINUE before wave 0.
 
@@ -57,6 +57,56 @@ tests + `test_gpu_corpus_refs`). Known limit: a test exe whose cases partly pass
 **Citation fix:** the `b2_corpus` spec cites `research.json:530` / `DIGEST:251` for the `-nogpulib`
 library-call claim; the claim is at `docs/research/2026-12-09_phase1_research.json:888` /
 `PHASE1_RESEARCH_DIGEST.md:419` (the shim comment is already corrected).
+
+## Wave-1 integration notes — what later waves must know (2026-12-10)
+
+**`capture`** (PresentMon v2.6.1): replaying the 6 gold ETLs reproduces the console's default CSVs
+(1,448 rows × 32 columns; an independent re-check found 0 of 46,336 cells off by more than 1e-4,
+largest difference 9.1e-13). One capture per process (`ERROR_BUSY` otherwise); the stop-drain rule is
+documented in `capture.h`. The stale-session sweep treats only `vi_*.exe` and `test_capture_*.exe`
+as live owners: later in-process users (`hw_probe_p1`, refrender `--capture inproc`, tune tests)
+must run as `vi_*.exe` or extend `vi::capture::is_capture_image_name`, otherwise a sweep stops their
+live `VI-Capture-<pid>` session. Real-time paths (live session, drain on stop, `QueryEtwStatus`
+health, `--pid/--process-name`) are unit-tested but **unexecuted until OA-4**. PresentMon bumps:
+`src/capture/tools/pm_subset_lock.py --update`, review the lock diff, re-run `test_capture_gold_etl`.
+
+**`telemetry`**: `summarize()` marks a window invalid when an available energy/busy source does not
+cover `[qpc_begin, qpc_end]` or a counter decreases — `tune_core` must start the `Sampler` before
+the benchmark window and stop it after. IGCL items are accepted only with the expected
+`ctl_units_t`; a driver reporting other units yields NaN channels. Measured here (ControlLib
+1.2.291.0, embedded Authenticode signature): 0 temperature sensors, 0 power domains; IGCL
+`timeStamp` is uptime-like (~6.8e5 s) despite `igcl_api.h:6480` saying "since 1970"; HAGS supported
+and enabled; **3 displays attached** (60 Hz primary + two at 100 Hz — which explains the 100 Hz DWM
+timing seen in Phase 0); PDH "Processor Frequency" reads a constant 2200 MHz (use *Actual
+Frequency*). The PDH CPU channels were swapped in the interrupted WIP; fixed and pinned by a
+static_assert. Hardening item: the ControlLib Authenticode gate checks chain validity, not signer
+identity.
+
+**`procctl`**: callers pass `SnapshotOptions.detail_pids` (or `query_details=false`) — the default
+opens a query handle on every process, anti-cheat services included. `apply()` makes exactly one
+`OpenProcess` attempt and never escalates; restore writes only fields that differ from the journaled
+"before" and skips exited/reused PIDs. `tune` recovery must call `register_process_state_restorer`
+and `register_power_mode_restorer` before `restore_all()`. Measured: a grandchild inherits only
+memory priority (not default CPU sets, priority class or QoS); Game Mode allocated no CPU sets. The
+power-mode *set* path is opt-in (`VI_TEST_ALLOW_POWER_MODE=1`) and still unverified on build 26340.
+Run the suite **unelevated**: procctl's child-spawning cases skip when elevated.
+
+**`b1_patcher`** — spec deviations kept: EXTRQ/INSERTQ via PEXT/PDEP + LEA (flag-free) instead of
+SHRX/SHLX with a PUSHFQ merge; the CPU-state harness carves 64 KiB from the thread stack (exception
+dispatch checks stack limits); MOVNTSD/MOVNTSS added as an inline rewrite; the planner refuses a
+replacement whose own instructions the host lacks (BMI2, SSE4.1, …). `mini_json` is retired;
+`vi::json::parse` is stricter (duplicate keys and loose numbers rejected, UTF-8 BOM accepted). **For
+`b1_bridge` (wave 3):** (1) restore the guest MXCSR when unwinding through an RCP/RSQRT trampoline
+whose memory operand faults; (2) SEH `__except` and C++ catch continuation targets are unknown to the
+CFG (handler data in `.xdata` is not parsed) and can fall inside a trampoline span — parse them before
+patching MSVC guests that use EH; (3) *(unverified)* under a hypervisor the patched CPUID answers the
+0x40000000+ leaves with zeros. Phase 0's "455 ntdll functions lifted" figure is OS-build dependent:
+on the current build, lifting all ntdll exports gives 266 of 2,430 roots, byte-identical between the
+wave-0 and wave-1 `vi_recomp`.
+
+**Gate:** W1 adds `test_capture_frames` (an extra capture correctness test) to `config/must_run.json`.
+Wave-1 closing gate: `check_must_run --wave W1 --cumulative --gate OA-1` (OA-4-gated
+`test_capture_live` is not required yet).
 
 ## Contents
 

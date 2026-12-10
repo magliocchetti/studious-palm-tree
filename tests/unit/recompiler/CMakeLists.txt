@@ -20,6 +20,21 @@ vi_add_test(test_recomp_sse4a SOURCES test_sse4a.cpp LIBS vi_recomp LABELS unit 
 vi_add_test(test_recomp_lifter_rt SOURCES test_lifter_rt.cpp LIBS vi_recomp LABELS unit recompiler)
 vi_add_test(test_recomp_lifter SOURCES test_lifter.cpp LIBS vi_recomp LABELS unit recompiler)
 
+# ---- compatibility patcher (vi/recomp/patcher.h) + CPU-state harness (cpu_state_x64.asm) ----------------
+# Correctness only. The harness is single-threaded by design (process-wide globals), so each test exe runs its
+# cases sequentially; RUN_SERIAL is not needed because every exe has its own process.
+vi_add_test(test_recomp_patch_equiv SOURCES test_patch_equiv.cpp LIBS vi_recomp LABELS unit recompiler TIMEOUT 300)
+vi_add_test(test_recomp_patch_invariants SOURCES test_patch_invariants.cpp LIBS vi_recomp LABELS unit recompiler
+            TIMEOUT 300)
+# seh_helper.cpp holds the __try/__except wrappers (no C++ objects with destructors in those functions).
+vi_add_test(test_recomp_patch_unmasked SOURCES test_patch_unmasked.cpp seh_helper.cpp LIBS vi_recomp
+            LABELS unit recompiler TIMEOUT 300)
+# INCLUDES src/recompiler: white-box round trip of the internal relocation encoder (x64_emit.h).
+vi_add_test(test_recomp_patch_spans SOURCES test_patch_spans.cpp seh_helper.cpp LIBS vi_recomp LABELS unit recompiler
+            TIMEOUT 300 DEFINITIONS VI_GUEST_DLL_PATH="$<TARGET_FILE:guest_dll>"
+            INCLUDES ${PROJECT_SOURCE_DIR}/src/recompiler)
+add_dependencies(test_recomp_patch_spans guest_dll)
+
 foreach(t test_recomp_pe test_recomp_cfg)
   string(REPLACE "test_recomp_" "" _src ${t})
   vi_add_test(${t} SOURCES test_${_src}.cpp LIBS vi_recomp LABELS unit recompiler)
@@ -64,3 +79,15 @@ set_tests_properties(recomp_cli_bad_input PROPERTIES
 set_tests_properties(recomp_cli_bad_usage PROPERTIES PASS_REGULAR_EXPRESSION "ERROR +lift: unknown function 'no_such_fn'")
 set_tests_properties(recomp_cli_info recomp_cli_disasm recomp_cli_cfg recomp_cli_scan recomp_cli_scan_host_file
   recomp_cli_bad_input recomp_cli_bad_usage PROPERTIES LABELS "unit;recompiler" TIMEOUT 120)
+
+# patch-plan on guest_dll: exits 0 (which includes a successful dry-run emission of every planned trampoline) and
+# its JSON parses with vi::json::parse (checked by an independent reader, recomp_json_check); the same with a
+# --policy file (red-zone guest + explicit CPUID profile), and an invalid policy is rejected with its diagnostic
+# (run_patch_plan.cmake).
+add_executable(recomp_json_check json_check.cpp)
+target_link_libraries(recomp_json_check PRIVATE vi_core)
+add_test(NAME recomp_cli_patch_plan
+  COMMAND ${CMAKE_COMMAND} -DCLI=$<TARGET_FILE:vi_recomp_cli> -DCHECK=$<TARGET_FILE:recomp_json_check>
+          -DIMAGE=$<TARGET_FILE:guest_dll> -DOUT=${_cli_out}/patch_plan.json -DHOST=${_cli_out}/host_features.json
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/run_patch_plan.cmake)
+set_tests_properties(recomp_cli_patch_plan PROPERTIES LABELS "unit;recompiler" TIMEOUT 120)

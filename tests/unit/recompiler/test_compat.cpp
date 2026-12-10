@@ -5,9 +5,9 @@
 #include <string>
 #include <vector>
 
+#include "vi/core/json_read.h"
 #include "vi/core/test.h"
 #include "vi/recomp/compat.h"
-#include "vi/recomp/mini_json.h"
 
 using namespace vi::recomp;
 
@@ -172,13 +172,18 @@ VI_TEST(compat_scan_report_json) {
   VI_CHECK_EQ(r.undecodable_bytes, uint64_t{1});
   VI_CHECK_EQ(r.findings.size(), size_t{5});
   VI_CHECK_EQ(r.findings.front().address, uint64_t{0x401000});
-  auto doc = mjson::parse(scan_to_json(r).dump());
+  auto doc = vi::json::parse(scan_to_json(r).dump());
   VI_REQUIRE(doc.has_value());
-  const mjson::Node* fs = doc->get("findings");
-  VI_REQUIRE(fs && fs->arr.size() == 5);
-  VI_CHECK_EQ(fs->arr[0].get("strategy")->str, std::string("trampoline-patch"));
-  VI_CHECK_EQ(fs->arr[0].get("address")->str, std::string("0x401000"));
-  VI_CHECK(doc->get("summary")->get("by_kind")->get("missing-feature")->number == 2.0);
+  const vi::json::Value* fs = doc->find("findings");
+  VI_REQUIRE(fs && fs->as_array() && fs->as_array()->size() == 5);
+  const vi::json::Value& f0 = (*fs->as_array())[0];
+  VI_REQUIRE(f0.find("strategy") && f0.find("strategy")->as_string() && f0.find("address") &&
+             f0.find("address")->as_string());
+  VI_CHECK_EQ(*f0.find("strategy")->as_string(), std::string("trampoline-patch"));
+  VI_CHECK_EQ(*f0.find("address")->as_string(), std::string("0x401000"));
+  const vi::json::Value* summary = doc->find("summary");
+  VI_REQUIRE(summary && summary->find("by_kind") && summary->find("by_kind")->find("missing-feature"));
+  VI_CHECK(summary->find("by_kind")->find("missing-feature")->as_uint64() == uint64_t{2});
 }
 
 VI_TEST(compat_host_feature_json_forms) {
@@ -224,4 +229,73 @@ VI_TEST(compat_detected_host_is_consistent) {
   // Whatever the machine reports must be self-consistent with the scanner: an instruction needing only
   // detected features yields no missing-feature finding.
   if (h.has("avx2")) VI_CHECK(scan_one({0xC5, 0xF5, 0xFE, 0xC2}, h).empty());
+}
+
+// Approximate reciprocals: they execute on Intel, but the tables differ between vendors (relative error only bounded
+// by 1.5*2^-12, Intel SDM / felixcloutier.com/x86/rcpps), so they are a semantic hazard, not a missing feature.
+// Encodings (Intel SDM Vol. 2B): RCPPS = NP 0F 53 /r, RCPSS = F3 0F 53 /r, RSQRTPS = NP 0F 52 /r,
+// RSQRTSS = F3 0F 52 /r; VRCPPS = VEX.128/256.0F.WIG 53 /r, VRCPSS = VEX.LIG.F3.0F.WIG 53 /r,
+// VRSQRTPS = VEX.128/256.0F.WIG 52 /r, VRSQRTSS = VEX.LIG.F3.0F.WIG 52 /r (2-byte VEX C5: R=1, vvvv inverted).
+VI_TEST(compat_vendor_approx_reciprocal_hazard) {
+  const HostFeatures host = lunar_lake_like();
+  struct Expect {
+    Probe p;
+    ZydisMnemonic mn;
+    Strategy strategy;
+  };
+  const std::vector<Expect> cases = {
+      {{"rcpps xmm0, xmm1", {0x0F, 0x53, 0xC1}}, ZYDIS_MNEMONIC_RCPPS, Strategy::TrapAndEmulate},
+      {{"rcpss xmm0, xmm1", {0xF3, 0x0F, 0x53, 0xC1}}, ZYDIS_MNEMONIC_RCPSS, Strategy::TrapAndEmulate},
+      {{"rsqrtps xmm0, xmm1", {0x0F, 0x52, 0xC1}}, ZYDIS_MNEMONIC_RSQRTPS, Strategy::TrapAndEmulate},
+      {{"rsqrtss xmm0, xmm1", {0xF3, 0x0F, 0x52, 0xC1}}, ZYDIS_MNEMONIC_RSQRTSS, Strategy::TrapAndEmulate},
+      {{"vrcpps xmm0, xmm1", {0xC5, 0xF8, 0x53, 0xC1}}, ZYDIS_MNEMONIC_VRCPPS, Strategy::TrapAndEmulate},
+      {{"vrcpps ymm0, ymm1", {0xC5, 0xFC, 0x53, 0xC1}}, ZYDIS_MNEMONIC_VRCPPS, Strategy::TrapAndEmulate},
+      {{"vrcpss xmm0, xmm1, xmm2", {0xC5, 0xF2, 0x53, 0xC2}}, ZYDIS_MNEMONIC_VRCPSS, Strategy::TrapAndEmulate},
+      {{"vrsqrtps xmm0, xmm1", {0xC5, 0xF8, 0x52, 0xC1}}, ZYDIS_MNEMONIC_VRSQRTPS, Strategy::TrapAndEmulate},
+      {{"vrsqrtps ymm0, ymm1", {0xC5, 0xFC, 0x52, 0xC1}}, ZYDIS_MNEMONIC_VRSQRTPS, Strategy::TrapAndEmulate},
+      {{"vrsqrtss xmm0, xmm1, xmm2", {0xC5, 0xF2, 0x52, 0xC2}}, ZYDIS_MNEMONIC_VRSQRTSS, Strategy::TrapAndEmulate},
+      // >= 5 bytes (memory operands): trampoline-patchable, like every other site (compat.cpp patch_strategy).
+      {{"rcpps xmm0, [rip+0x100]", {0x0F, 0x53, 0x05, 0x00, 0x01, 0x00, 0x00}}, ZYDIS_MNEMONIC_RCPPS,
+       Strategy::TrampolinePatch},
+      {{"rsqrtss xmm9, [rax+0x10]", {0xF3, 0x44, 0x0F, 0x52, 0x48, 0x10}}, ZYDIS_MNEMONIC_RSQRTSS,
+       Strategy::TrampolinePatch},
+      {{"vrcpps ymm8, [rsp+0x20]", {0xC5, 0x7C, 0x53, 0x44, 0x24, 0x20}}, ZYDIS_MNEMONIC_VRCPPS,
+       Strategy::TrampolinePatch},
+  };
+  Decoder dec;
+  for (const auto& c : cases) {
+    Insn in;
+    VI_REQUIRE(dec.decode(c.p.bytes, 0x10000, in));
+    if (in.mnemonic != c.mn || in.length != c.p.bytes.size())
+      std::fprintf(stderr, "    %s decodes as %s (%u bytes)\n", c.p.label, std::string(in.mnemonic_text()).c_str(),
+                   in.length);
+    VI_CHECK(in.mnemonic == c.mn && in.length == c.p.bytes.size());
+    const auto found = scan_one(c.p.bytes, host);
+    VI_REQUIRE(found.size() == 1);  // a hazard only: AVX is present, so no missing-feature finding
+    const Finding& f = found[0];
+    VI_CHECK(f.kind == FindingKind::SemanticHazard);
+    VI_CHECK_EQ(f.feature, std::string("vendor-approx-reciprocal"));
+    VI_CHECK(f.severity == Severity::Warning);
+    VI_CHECK(f.strategy == c.strategy);
+  }
+  // Neighbouring opcodes are not flagged: SQRTPS (0F 51), DIVPS (0F 5E), AVX-512 VRCP14PS is a missing feature.
+  VI_CHECK(scan_one({0x0F, 0x51, 0xC1}, host).empty());
+  VI_CHECK(scan_one({0x0F, 0x5E, 0xC1}, host).empty());
+  const auto rcp14 = scan_one({0x62, 0xF2, 0x7D, 0x48, 0x4C, 0xC1}, host);  // vrcp14ps zmm0, zmm1 (EVEX.512.66.0F38.W0 4C)
+  VI_REQUIRE(!rcp14.empty());
+  VI_CHECK(rcp14[0].kind == FindingKind::MissingFeature && rcp14[0].feature == "avx512f");
+}
+
+// Migration to vi::json::parse (strict RFC 8259): a leading UTF-8 BOM (Windows PowerShell 5.1 Out-File) is accepted,
+// duplicate keys and trailing garbage are rejected, and the error carries the byte offset.
+VI_TEST(compat_host_feature_json_strict_parser) {
+  auto bom = HostFeatures::from_json_text("\xEF\xBB\xBF[\"avx2\", \"sse4.1\"]");
+  VI_REQUIRE(bom.has_value());
+  VI_CHECK(bom->has("avx2") && bom->has("sse4_1"));
+  VI_CHECK(!HostFeatures::from_json_text(R"({"avx2": true, "avx2": false})").has_value());
+  VI_CHECK(!HostFeatures::from_json_text(R"(["avx2"] x)").has_value());
+  auto bad = HostFeatures::from_json_text(R"(["avx2", ])");
+  VI_REQUIRE(!bad.has_value());
+  VI_CHECK_EQ(bad.error().offset, uint64_t{9});  // byte 9 is the "]" that cannot follow ","
+  VI_CHECK(bad.error().message.find("host feature JSON") != std::string::npos);
 }

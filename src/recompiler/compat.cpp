@@ -300,6 +300,23 @@ std::vector<Finding> classify(const Insn& in, const HostFeatures& host) {
       hazard(out, in, "fsgsbase", "FS/GS base access: #UD unless the OS enabled CR4.FSGSBASE; TLS base semantics differ",
              Strategy::TrapAndEmulate, Severity::Warning);
       break;
+    // Approximate reciprocals (Intel SDM Vol. 2B / felixcloutier.com/x86/rcpps, /rcpss, /rsqrtps, /rsqrtss): the
+    // architecture only bounds the relative error (|error| <= 1.5 * 2^-12); the lookup tables are
+    // implementation-specific, so AMD and Intel return different bits for the same input. They run on the host,
+    // but a guest that depends on its CPU's exact approximation (physics, hashing, replays) diverges.
+    case ZYDIS_MNEMONIC_RCPPS:
+    case ZYDIS_MNEMONIC_RCPSS:
+    case ZYDIS_MNEMONIC_RSQRTPS:
+    case ZYDIS_MNEMONIC_RSQRTSS:
+    case ZYDIS_MNEMONIC_VRCPPS:
+    case ZYDIS_MNEMONIC_VRCPSS:
+    case ZYDIS_MNEMONIC_VRSQRTPS:
+    case ZYDIS_MNEMONIC_VRSQRTSS:
+      hazard(out, in, "vendor-approx-reciprocal",
+             "approximate reciprocal / reciprocal square root: vendor-specific tables (relative error <= 1.5*2^-12) "
+             "give results that differ between AMD and Intel",
+             patch_strategy(in), Severity::Warning);
+      break;
     default:
       if ((in.attributes & ZYDIS_ATTRIB_IS_PRIVILEGED) && in.mnemonic != ZYDIS_MNEMONIC_XSETBV)
         hazard(out, in, "privileged", "privileged instruction (#GP at CPL3 on the host)", Strategy::TrapAndEmulate,

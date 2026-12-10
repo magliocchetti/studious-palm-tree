@@ -18,6 +18,11 @@
 //   avx512_ifma avx512_vbmi avx512_vbmi2 avx512_vnni avx512_vp2intersect avx512_vpopcntdq amx_tile
 //   amx_int8 amx_bf16 amx_fp16 clzero rdpru monitorx monitor svm sev_snp invlpgb mcommit lwp 3dnow
 //   3dnowprefetch sgx smx vmx pconfig pt tdx invpcid padlock knc
+// Semantic-hazard classes (Finding::feature when kind == SemanticHazard):
+//   syscall int breakpoint cpuid rdtsc rdtscp rdpid xgetbv xsetbv rdpmc fsgsbase privileged tls_segment
+//   vendor-approx-reciprocal (RCPPS/RCPSS/RSQRTPS/RSQRTSS and their VEX forms VRCPPS/VRCPSS/VRSQRTPS/VRSQRTSS:
+//   they execute on the host but the approximation tables differ between vendors, so results are not
+//   bit-identical to the guest CPU's; vi/recomp/patcher.h replaces them with a deterministic IEEE model)
 #include <cstdint>
 #include <set>
 #include <span>

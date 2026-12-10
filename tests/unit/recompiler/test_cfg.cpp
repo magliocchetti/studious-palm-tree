@@ -7,9 +7,9 @@
 #include <string>
 #include <vector>
 
+#include "vi/core/json_read.h"
 #include "vi/core/test.h"
 #include "vi/recomp/cfg.h"
-#include "vi/recomp/mini_json.h"
 
 using namespace vi::recomp;
 
@@ -205,10 +205,11 @@ VI_TEST(cfg_guest_dll) {
   VI_CHECK(calls_gcd);
   // JSON export is well-formed and complete.
   const std::string js = cfg_to_json(p, img, true).dump();
-  auto doc = mjson::parse(js);
+  auto doc = vi::json::parse(js);
   VI_REQUIRE(doc.has_value());
-  const mjson::Node* fn = doc->get("functions");
-  VI_REQUIRE(fn && fn->type == mjson::Node::Type::Array);
-  VI_CHECK_EQ(fn->arr.size(), static_cast<size_t>(s.functions));
-  VI_CHECK(doc->get("stats") && doc->get("stats")->get("jump_tables"));
+  const vi::json::Value* fn = doc->find("functions");
+  VI_REQUIRE(fn && fn->as_array());
+  VI_CHECK_EQ(fn->as_array()->size(), static_cast<size_t>(s.functions));
+  const vi::json::Value* st = doc->find("stats");
+  VI_CHECK(st && st->find("jump_tables") && st->find("jump_tables")->as_uint64() == s.jump_tables);
 }

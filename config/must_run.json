@@ -9,7 +9,7 @@
       "b2_corpus": "python_tools"
     },
     "W1": {
-      "capture": "4 tests; test_capture_live after OA-4",
+      "capture": "5 tests (incl. test_capture_frames, added at wave-1 integration); test_capture_live after OA-4",
       "telemetry": "8 tests; test_telemetry_igcl_live under OA-1",
       "procctl": "9 tests (the power-mode set path inside test_procctl_power_mode_readonly is env-gated, not a separate test)",
       "b1_patcher": "the 9 Phase 0 recompiler executables + 7 CLI tests + 4 new executables + recomp_cli_patch_plan"
@@ -225,6 +225,10 @@
       {
         "test": "test_capture_live",
         "gate": "OA-4"
+      },
+      {
+        "test": "test_capture_frames",
+        "gate": null
       },
       {
         "test": "test_telemetry_emi_parse",

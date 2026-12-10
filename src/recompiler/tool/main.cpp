@@ -1,4 +1,5 @@
-// vi_recomp CLI: info | disasm | cfg | scan | lift. Machine-readable output is JSON (vi::json).
+// vi_recomp CLI: info | disasm | cfg | scan | lift | patch-plan. Machine-readable output is JSON (vi::json).
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -12,6 +13,7 @@
 #include "vi/recomp/decoder.h"
 #include "vi/recomp/image.h"
 #include "vi/recomp/lifter_c.h"
+#include "vi/recomp/patcher.h"
 
 using namespace vi::recomp;
 
@@ -26,13 +28,14 @@ int usage() {
                "  vi_recomp scan   <file> [--host-features features.json] [--linear] [--out scan.json]\n"
                "  vi_recomp lift   <file> --functions name[,name...] --out lifted.cpp [--report report.json]\n"
                "                   [--no-comments]\n"
+               "  vi_recomp patch-plan <file> [--policy policy.json] [--host-features features.json] --out plan.json\n"
                "Addresses are guest VAs at the preferred image base (decimal or 0x-hex).\n"
-               "Without --host-features, `scan` uses the running machine's CPUID features.\n");
+               "Without --host-features, `scan` and `patch-plan` use the running machine's CPUID features.\n");
   return 2;
 }
 
 struct Args {
-  std::string cmd, file, out, start, host_features, report;
+  std::string cmd, file, out, start, host_features, report, policy;
   std::vector<std::string> roots, functions;
   size_t count = 32;
   bool json = false, insns = false, follow_calls = true, linear = false, comments = true;
@@ -70,6 +73,8 @@ bool parse_args(int argc, char** argv, Args& a) {
       a.roots.push_back(tmp);
     } else if (s == "--host-features") {
       if (!next(a.host_features)) return false;
+    } else if (s == "--policy") {
+      if (!next(a.policy)) return false;
     } else if (s == "--linear") {
       a.linear = true;
     } else if (s == "--functions") {
@@ -173,18 +178,23 @@ int cmd_cfg(const Args& a, const Image& img) {
   return write_text(a.out, cfg_to_json(p, img, a.insns).dump()) ? 0 : 1;
 }
 
+bool load_host(const Args& a, HostFeatures& host) {
+  if (a.host_features.empty()) {
+    host = HostFeatures::detect();
+    return true;
+  }
+  auto h = HostFeatures::from_json_file(a.host_features);
+  if (!h) {
+    VI_ERROR("host features: %s", h.error().message.c_str());
+    return false;
+  }
+  host = std::move(*h);
+  return true;
+}
+
 int cmd_scan(const Args& a, const Image& img) {
   HostFeatures host;
-  if (!a.host_features.empty()) {
-    auto h = HostFeatures::from_json_file(a.host_features);
-    if (!h) {
-      VI_ERROR("host features: %s", h.error().message.c_str());
-      return 1;
-    }
-    host = std::move(*h);
-  } else {
-    host = HostFeatures::detect();
-  }
+  if (!load_host(a, host)) return 1;
   ScanReport r;
   if (a.linear) {
     r = scan_image_linear(img, host);
@@ -233,6 +243,63 @@ int cmd_lift(const Args& a, const Image& img) {
   return 0;
 }
 
+// patch-plan: CFG scan -> PatchPlan JSON, plus a dry-run emission (emit_check) at a hypothetical region placed
+// right after the image, so every planned trampoline is also encoded once.
+int cmd_patch_plan(const Args& a, const Image& img) {
+  if (a.out.empty()) return usage();
+  PatchPolicy policy;
+  if (!a.policy.empty()) {
+    auto bytes = read_file_bytes(a.policy, 16u << 20);
+    if (!bytes) {
+      VI_ERROR("policy: %s", bytes.error().message.c_str());
+      return 1;
+    }
+    auto p = policy_from_json_text(std::string_view(reinterpret_cast<const char*>(bytes->data()), bytes->size()));
+    if (!p) {
+      VI_ERROR("policy: %s (at byte %llu)", p.error().message.c_str(), static_cast<unsigned long long>(p.error().offset));
+      return 1;
+    }
+    policy = std::move(*p);
+  }
+  HostFeatures host;
+  if (!load_host(a, host)) return 1;
+  Program prog = recover_cfg(img);
+  ScanReport scan = scan_program(img, prog, host);
+  PatchPlan plan = plan_patches(img, prog, scan, policy);
+  const PatchCounts c = plan.counts();
+  VI_INFO("patch-plan: %llu sites: %llu trampoline, %llu inline, %llu veh, %llu refused; region %llu bytes",
+          static_cast<unsigned long long>(c.sites), static_cast<unsigned long long>(c.trampoline),
+          static_cast<unsigned long long>(c.inline_rewrite), static_cast<unsigned long long>(c.veh_trap),
+          static_cast<unsigned long long>(c.refused), static_cast<unsigned long long>(plan.region_bytes()));
+
+  vi::json::Value j = vi::json::Value::object();
+  j["image"] = std::string(to_string(img.format));
+  j["image_base"] = hex_addr(img.image_base);
+  j["host_features"] = host.to_json();
+  j["policy"] = policy_to_json(policy);
+  j["instructions_scanned"] = scan.instructions_scanned;
+  j["findings"] = static_cast<uint64_t>(scan.findings.size());
+  j["plan"] = plan.to_json();
+  // Dry run: region at the first 64 KiB boundary after the highest mapped byte (where a loader would put the cave).
+  uint64_t end = img.image_base;
+  for (const auto& sg : img.segments)
+    if (sg.loadable) end = std::max(end, sg.vaddr + sg.vsize);
+  const uint64_t region = (end + 0xFFFF) & ~uint64_t{0xFFFF};
+  vi::json::Value chk = vi::json::Value::object();
+  auto em = emit_patches(img, plan, policy, region, plan.region_bytes());
+  chk["ok"] = em.has_value();
+  if (em) {
+    chk["result"] = emitted_to_json(*em);
+  } else {
+    chk["error"] = em.error().message;
+    chk["at"] = hex_addr(em.error().offset);
+    VI_WARN("patch-plan: dry-run emission failed: %s", em.error().message.c_str());
+  }
+  j["emit_check"] = std::move(chk);
+  if (!write_text(a.out, j.dump())) return 1;
+  return em ? 0 : 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -250,5 +317,6 @@ int main(int argc, char** argv) {
   if (a.cmd == "cfg") return cmd_cfg(a, *img);
   if (a.cmd == "scan") return cmd_scan(a, *img);
   if (a.cmd == "lift") return cmd_lift(a, *img);
+  if (a.cmd == "patch-plan") return cmd_patch_plan(a, *img);
   return usage();
 }

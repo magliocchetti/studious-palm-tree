@@ -59,3 +59,9 @@ measurement on AC power; dependency changes go through `fetch_deps.py` or quaran
 * Driver updates: re-run `hw_probe` and diff `config/hardware_profile.json` (SM level, Work Graphs,
   LinAlg support are driver-dependent).
 * Dependency bumps: edit `config/deps.manifest.json`, run `fetch_deps.py`, review the lock diff.
+* PresentMon bumps (`src/capture`): re-clone the new tag through quarantine → audit → promote, then
+  `.venv/Scripts/python.exe -I src/capture/tools/pm_subset_lock.py --update`, review the
+  `config/pm_subset.lock.json` diff, and re-run `test_capture_gold_etl` (6 gold ETLs vs console CSVs).
+  `pm_subset_lock.py --check` verifies the staged subset without changing anything.
+* Run the test suite **unelevated**: `procctl` child-spawning cases skip when elevated, and the
+  OA-4-gated `test_capture_live` passes only once the account is in *Performance Log Users*.
