@@ -5,7 +5,7 @@ if(NOT TARGET vi::agility_sdk)
   return()
 endif()
 
-# frame_stats.cpp moved to vi_core in Phase 1 wave 0 (vi/core/frame_stats.h); the vi_gpu_ext header re-exports it.
+# Frame-time statistics live in vi_core (vi/core/frame_stats.h); include/vi/gpu_ext/frame_stats.h re-exports them.
 add_library(vi_gpu_ext STATIC
   d3d12_context.cpp
   dstorage_probe.cpp

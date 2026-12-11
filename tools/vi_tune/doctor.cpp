@@ -2,7 +2,7 @@
 // setting, and opens no process beyond what the telemetry environment fingerprint documents (vi/telemetry/environment.h).
 #include <windows.h>
 // After windows.h: EVENT_TRACE_PROPERTIES / QueryAllTracesW (evntrace.h), ID3D12Debug / PFN_D3D12_GET_DEBUG_INTERFACE
-// (d3d12.h:29954).
+// (Windows SDK 10.0.28000.0 um/d3d12.h:29954).
 #include <d3d12.h>
 #include <evntrace.h>
 
@@ -13,7 +13,6 @@
 
 #include "commands.h"
 #include "vi/capture/capture.h"
-#include "vi/core/fs.h"
 #include "vi/core/win.h"
 #include "vi/runtime/probe.h"
 #include "vi/telemetry/environment.h"
@@ -115,8 +114,7 @@ Value journal_state() {
         Value e = Value::object();
         e["id"] = p.id;
         e["kind"] = p.kind;
-        // settings_file keys are absolute paths (they can contain the user name): the file name only.
-        e["what"] = p.kind == "settings_file" ? vi::to_utf8(std::filesystem::path(vi::to_wide(p.key)).filename().wstring()) : p.key;
+        e["what"] = journal_entry_label(p);
         entries.push(std::move(e));
       }
     } catch (const std::exception& ex) {
@@ -313,8 +311,9 @@ int cmd_doctor(Context& ctx, std::span<const std::string> args) {
   doc["etw_sessions"] = std::move(sessions);
 
   Value gt = graphics_tools();
-  gt["oa5_satisfied"] = gt.find("present")->as_bool() == std::optional<bool>(true);
-  if (gt.find("present")->as_bool() == std::optional<bool>(true))
+  const bool debug_layer_present = gt.find("present")->as_bool() == std::optional<bool>(true);
+  gt["oa5_satisfied"] = debug_layer_present;
+  if (debug_layer_present)
     checks.push_back({"graphics_tools", "ok", "Graphics Tools present: the D3D12 debug layer is available", "", {}});
   else
     checks.push_back({"graphics_tools", "warn",
@@ -329,7 +328,8 @@ int cmd_doctor(Context& ctx, std::span<const std::string> args) {
   pm["promoted"] = !ctx.repo_dir.empty() && std::filesystem::is_directory(ctx.repo_dir / "third_party" / "GameTechDev__PresentMon", ec);
   checks.push_back(capture::presentmon_available()
                        ? Check{"presentmon", "ok", "PresentMon subset compiled in (" + std::string(capture::presentmon_commit()).substr(0, 8) + ")", "", {}}
-                       : Check{"presentmon", "block", "this build has no PresentMon subset", "fetch / promote PresentMon (tools/fetch_deps.py), then rebuild", {"etw"}});
+                       : Check{"presentmon", "block", "this build has no PresentMon subset",
+                               std::string(kPresentMonOwnerAction), {"etw"}});
   doc["presentmon"] = std::move(pm);
   Value isa = Value::object();
   size_t xml_files = 0;

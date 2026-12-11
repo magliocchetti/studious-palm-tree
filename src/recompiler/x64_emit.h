@@ -10,7 +10,6 @@
 
 #include <cstdint>
 #include <initializer_list>
-#include <span>
 #include <string>
 #include <vector>
 
@@ -48,7 +47,6 @@ class Asm {
   void op(ZydisMnemonic m, std::initializer_list<Operand> ops);
   // Encodes a prepared request (absolute semantics: relative immediates/RIP displacements are absolute targets).
   void request(ZydisEncoderRequest& req, const char* what);
-  void raw(std::span<const uint8_t> bytes);
 
   Label label();
   void bind(Label l);

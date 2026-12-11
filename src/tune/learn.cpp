@@ -2,13 +2,14 @@
 #include "vi/tune/learn.h"
 
 #include <algorithm>
-#include <cwctype>
 #include <map>
 #include <set>
 
+#include "tune_util.h"
 #include "vi/core/json_read.h"
 #include "vi/core/sha256.h"
 #include "vi/core/win.h"
+#include "vi/tune/json_pointer.h"
 #include "vi/tune/report.h"
 
 namespace vi::tune {
@@ -89,25 +90,7 @@ std::vector<ProcessObservation> ProcessObserver::observe(const ObserveConfig& cf
 
 namespace {
 
-std::wstring lower_ext(const std::filesystem::path& p) {
-  std::wstring e = p.extension().wstring();
-  for (wchar_t& c : e) c = static_cast<wchar_t>(std::towlower(c));
-  return e;
-}
-
 void json_diff(const Value& a, const Value& b, std::vector<std::string>& path, std::vector<JsonChange>& out) {
-  auto ptr = [&] {
-    std::string s;
-    for (const std::string& t : path) {
-      s.push_back('/');
-      for (char c : t) {
-        if (c == '~') s += "~0";
-        else if (c == '/') s += "~1";
-        else s.push_back(c);
-      }
-    }
-    return s;
-  };
   if (a.is_object() && b.is_object()) {
     std::set<std::string> keys;
     for (const auto& [k, v] : *a.as_object()) keys.insert(k);
@@ -117,12 +100,12 @@ void json_diff(const Value& a, const Value& b, std::vector<std::string>& path, s
       const Value* vb = b.find(k);
       path.push_back(k);
       if (va && vb) json_diff(*va, *vb, path, out);
-      else out.push_back({ptr(), va ? va->clone() : Value(), vb ? vb->clone() : Value()});
+      else out.push_back({jptr::format(path), va ? va->clone() : Value(), vb ? vb->clone() : Value()});
       path.pop_back();
     }
     return;
   }
-  if (!(a == b)) out.push_back({ptr(), a.clone(), b.clone()});
+  if (!(a == b)) out.push_back({jptr::format(path), a.clone(), b.clone()});
 }
 
 std::string format_of(const std::optional<std::string>& content) {
@@ -152,7 +135,7 @@ DirSnapshot snapshot_roots(IFileSystem& fs, const std::vector<std::filesystem::p
       if (f.size <= limits.max_file_bytes) {
         if (auto bytes = fs.read(f.path)) {
           s.sha256 = vi::sha256_hex(*bytes);
-          const std::wstring ext = lower_ext(f.path);
+          const std::wstring ext = detail::lower(f.path.extension().wstring());
           if (bytes->size() <= limits.max_content_bytes && (ext == L".xml" || ext == L".json" || ext == L".cfg" || ext == L".ini"))
             s.content = std::move(*bytes);
         }
@@ -221,8 +204,7 @@ const char* kObserved = "observed-on-this-machine";
 const char* kLearnSource = "vi_tune learn mode on this machine";
 
 bool shell_image(const std::wstring& img) {
-  std::wstring l = img;
-  for (wchar_t& c : l) c = static_cast<wchar_t>(std::towlower(c));
+  const std::wstring l = detail::lower(img);
   static const wchar_t* kShell[] = {L"explorer.exe", L"svchost.exe", L"services.exe", L"wininit.exe", L"winlogon.exe",
                                     L"system", L"smss.exe", L"csrss.exe", L"cmd.exe", L"conhost.exe",
                                     L"windowsterminal.exe", L"openconsole.exe", L"powershell.exe", L"pwsh.exe"};
@@ -249,6 +231,34 @@ Value overlay_for_process(const std::string& game_id, const ProcessObservation& 
     if (!shell_image(p.image_name)) launchers.push(vi::to_utf8(p.image_name));
   o["launcher_images"] = std::move(launchers);
   return o;
+}
+
+std::vector<KnownSettingsFile> known_settings_files(const GameManifest& m, const Value& session_overlay) {
+  std::vector<KnownSettingsFile> out;
+  for (const SettingsFile& f : m.settings_files) out.push_back({f.role, f.path});
+  if (const Value* files = session_overlay.find("settings_files"); files && files->as_array())
+    for (const Value& f : *files->as_array()) {
+      const Value* role = f.find("role");
+      const Value* path = f.find("path");
+      if (role && role->as_string() && path && path->as_string())
+        out.push_back({*role->as_string(), *path->as_string()});
+    }
+  return out;
+}
+
+std::optional<std::string> role_of_file(const std::vector<KnownSettingsFile>& known, const std::filesystem::path& file,
+                                        const PathContext& ctx) {
+  auto key = [](const std::filesystem::path& p) {
+    std::error_code ec;
+    const std::filesystem::path a = std::filesystem::absolute(p, ec);
+    return detail::lower((ec ? p : a).lexically_normal().generic_wstring());
+  };
+  const std::wstring want = key(file);
+  for (const KnownSettingsFile& k : known) {
+    // A template that does not expand here (an unavailable placeholder) cannot be shown to be this file.
+    if (auto p = expand_path(k.path, ctx); p && key(*p) == want) return k.role;
+  }
+  return std::nullopt;
 }
 
 std::expected<Value, TuneError> overlay_for_knob(const std::string& game_id, const std::string& knob_name,

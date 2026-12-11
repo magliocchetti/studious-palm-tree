@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <cstdio>
 #include <cstring>
 #include <set>
 
@@ -18,12 +17,7 @@ namespace {
 
 using detail::add_overflows;
 using detail::ByteReader;
-
-std::string fmt(const char* f, unsigned long long a = 0, unsigned long long b = 0) {
-  char buf[256];
-  std::snprintf(buf, sizeof buf, f, a, b);
-  return buf;
-}
+using detail::fmt;
 
 constexpr uint32_t kPeHeaderSegType = 0x50450000;  // pseudo segment type for the mapped PE header
 
@@ -118,11 +112,7 @@ class PeLoader {
   }
 
  private:
-  void warn(std::string s) {
-    // Bounded: a hostile file must not be able to make us accumulate unbounded diagnostics.
-    if (img_.warnings.size() < 256) img_.warnings.push_back(std::move(s));
-    else if (img_.warnings.size() == 256) img_.warnings.push_back("further warnings suppressed");
-  }
+  void warn(std::string s) { detail::push_warning(img_.warnings, std::move(s)); }
 
   // Entries of `elem` bytes that fit between rva and the end of its mapped segment.
   uint64_t fit(uint64_t rva, uint64_t elem) const {
@@ -239,7 +229,7 @@ class PeLoader {
     }
   }
 
-  // Reads one INT/IAT thunk array. `slot_base` is the IAT VA the loader writes.
+  // Reads one INT/IAT thunk array. `iat_rva` is the IAT the loader writes, so each Import's slot is there.
   void read_thunks(uint64_t int_rva, uint64_t iat_rva, const std::string& lib, bool delay) {
     const uint64_t count = std::min<uint64_t>({65536, fit(int_rva, 8), thunk_budget_});
     for (uint64_t k = 0; k < count; ++k, --thunk_budget_) {

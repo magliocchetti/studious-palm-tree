@@ -271,7 +271,7 @@ HRESULT check(ID3D12Device* d, D3D12_FEATURE f, T& data) {
   return d->CheckFeatureSupport(f, &data, sizeof(T));
 }
 
-// Field emitters: B = BOOL, U = UINT, E = enum (readable name), F = flags value.
+// Field emitters: B = BOOL, U = UINT, E = enum (readable name).
 #define VI_B(field) o[#field] = (s.field != FALSE)
 #define VI_U(field) o[#field] = static_cast<uint64_t>(s.field)
 #define VI_E(field) o[#field] = ename(s.field)
@@ -383,10 +383,11 @@ Value query_caps(ID3D12Device* device, IDXGIAdapter1* adapter) {
   {
     const D3D_FEATURE_LEVEL all[] = {D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0,
                                      D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0};
+    const UINT kLevels = static_cast<UINT>(std::size(all));
     HRESULT hr = E_FAIL;
-    for (UINT first = 0; first < 5; ++first) {
+    for (UINT first = 0; first < kLevels; ++first) {
       D3D12_FEATURE_DATA_FEATURE_LEVELS fl{};
-      fl.NumFeatureLevels = 5 - first;
+      fl.NumFeatureLevels = kLevels - first;
       fl.pFeatureLevelsRequested = all + first;
       hr = check(device, D3D12_FEATURE_FEATURE_LEVELS, fl);
       if (SUCCEEDED(hr)) {
@@ -596,7 +597,7 @@ Value query_caps(ID3D12Device* device, IDXGIAdapter1* adapter) {
                VI_U(MaxGroupSharedMemoryPerGroupAS);
                VI_U(MaxGroupSharedMemoryPerGroupMS);
              });
-  // Queue priority support (relevant to later frame-pacing work): direct + compute at HIGH / GLOBAL_REALTIME.
+  // Queue priority support: direct + compute at HIGH / GLOBAL_REALTIME.
   {
     Value& qp = feat["COMMAND_QUEUE_PRIORITY"];
     struct Q {

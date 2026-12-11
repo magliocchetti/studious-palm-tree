@@ -1,7 +1,7 @@
 // frame_gen=on (XeSS-FG proxy swap chain) with xell=on: 240 windowed frames. Every present reports its status
 // (xefgSwapChainGetLastPresentStatus) with framesPresented >= 1, DXGI's last present count (forwarded by the proxy,
 // generated frames included) rises by at least the number of application frames, and frames are really generated.
-// frame_gen=on with xell=off is rejected as invalid settings (exit 4). A last case runs all four wave-3 features
+// frame_gen=on with xell=off is rejected as invalid settings (exit 4). A last case runs all four SDK-backed features
 // together with legacy barriers.
 // The windows are small, shown without activation (they never steal focus) and live a few seconds; the windowed cases
 // need the interactive desktop and skip (exit 77) without it, as when an SDK DLL or a D3D12 device is missing.
@@ -92,7 +92,7 @@ VI_TEST(window_240_frames_with_frame_generation) {
   VI_CHECK(rise >= r.records.size() - 1);
 }
 
-// The full wave-3 stack at once, with the other barrier model: XeSS-SR jitter and upscaling feed XeSS-FG while the
+// Every SDK-backed feature at once, with the other barrier model: XeSS-SR jitter and upscaling feed XeSS-FG while the
 // DirectStorage streamer runs, and every feature reports a clean state.
 VI_TEST(all_features_together_legacy_barriers) {
   require(FeatureKind::PresentPath, "on");

@@ -1,4 +1,4 @@
-# vi_telemetry: unelevated power / clock / utilisation sampler + environment fingerprint (Phase 1 wave 1, Track A).
+# vi_telemetry: unelevated power / clock / utilisation sampler + environment fingerprint.
 # Sources: EMI (RAPL energy), IGCL (GPU energy / clocks / activity), PDH (CPU + GPU engine counters), battery,
 # power-mode notifications. Every source works without elevation (docs/research/2026-12-09_phase1_research.json).
 if(NOT TARGET vi_runtime)

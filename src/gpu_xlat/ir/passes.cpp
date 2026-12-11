@@ -1,6 +1,5 @@
 // IR passes: uniformity analysis, constant propagation with a few peepholes, readfirstlane removal on uniform values,
 // dead-code elimination. None of them changes the CFG (the backend's PC dispatcher mirrors the machine blocks).
-#include <algorithm>
 #include <array>
 #include <vector>
 

@@ -111,8 +111,8 @@ const Value* resolve(const Value& root, std::string_view pointer) {
 std::expected<Value, std::string> set(const Value& root, std::string_view pointer, const Value& value) {
   auto tokens = parse(pointer);
   if (!tokens) return std::unexpected(tokens.error());
-  Value copy = root.clone();  // never edit the caller's document (shared containers)
   if (tokens->empty()) return value.clone();
+  Value copy = root.clone();  // never edit the caller's document (shared containers)
   Value* parent = &copy;
   for (size_t i = 0; i + 1 < tokens->size(); ++i) {
     parent = step_mut(*parent, (*tokens)[i]);

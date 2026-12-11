@@ -1,5 +1,5 @@
 // Buffer copy bandwidth kernel: 16-byte (uint4) grid-stride copy. Adjacent lanes touch adjacent 16-byte
-// chunks, so each SIMD16 wave moves 256 contiguous bytes per iteration (full cache lines).
+// chunks, so each wave moves one contiguous run of 16 bytes per lane per iteration (whole cache lines).
 #include "common.hlsli"
 
 struct Params {

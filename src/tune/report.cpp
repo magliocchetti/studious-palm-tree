@@ -7,6 +7,7 @@
 #include <set>
 #include <sstream>
 
+#include "tune_util.h"
 #include "vi/core/csv.h"
 
 namespace vi::tune {
@@ -14,19 +15,11 @@ namespace vi::tune {
 using json::Value;
 
 namespace {
+using detail::finite_median;
+using detail::get_num;
+using detail::num;
+
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
-
-Value num(double d) { return std::isfinite(d) ? Value(d) : Value(); }
-
-double get_num(const Value& v, std::initializer_list<std::string_view> path) {
-  const Value* cur = &v;
-  for (std::string_view p : path) {
-    cur = cur->find(p);
-    if (!cur) return kNaN;
-  }
-  const auto d = cur->is_number() ? cur->as_double() : std::nullopt;
-  return d ? *d : kNaN;
-}
 
 std::string get_str(const Value& v, std::string_view key) {
   const Value* x = v.find(key);
@@ -41,11 +34,6 @@ uint32_t get_u32(const Value& v, std::string_view key) {
 bool get_bool(const Value& v, std::string_view key) {
   const Value* x = v.find(key);
   return x && x->as_bool() == std::optional<bool>(true);
-}
-
-double median(std::vector<double> v) {
-  v.erase(std::remove_if(v.begin(), v.end(), [](double x) { return !std::isfinite(x); }), v.end());
-  return stats::median(std::move(v));
 }
 
 std::string fmt(double v, int prec = 4) {
@@ -88,7 +76,6 @@ Value ReproInfo::to_json() const {
   notes.push(
       "RAPL PP1 and IGCL GPU energy disagree at near-idle (research); neither is reported as GPU power until the "
       "campaign cross-validates them under load (M6)");
-  notes.push("barrier correctness of the stand-in is UNVERIFIED until the D3D12 debug layer is available (OA-5)");
   o["notes"] = std::move(notes);
   return o;
 }
@@ -187,7 +174,7 @@ Report build_report(const ReportInput& in) {
   for (const ConfigSpec& c : in.plan.configs) {
     auto it = agg.find(c.id);
     if (it == agg.end()) continue;
-    ranking.push_back({c.id, median(it->second.oriented), median(it->second.tie)});
+    ranking.push_back({c.id, finite_median(it->second.oriented), finite_median(it->second.tie)});
   }
   std::sort(ranking.begin(), ranking.end(), [](const Rank& a, const Rank& b) {
     const bool fa = std::isfinite(a.med), fb = std::isfinite(b.med);
@@ -201,7 +188,7 @@ Report build_report(const ReportInput& in) {
     if (!in.latency_limit_ms) return true;
     auto it = agg.find(id);
     if (it == agg.end()) return std::nullopt;
-    const double p99 = median(it->second.latency_p99);
+    const double p99 = finite_median(it->second.latency_p99);
     if (!std::isfinite(p99)) return std::nullopt;
     return p99 <= *in.latency_limit_ms;
   };
@@ -254,6 +241,14 @@ Report build_report(const ReportInput& in) {
   }
   const double rho_res = stats::spearman_rho(order, resid);
   const double rho_cal = stats::spearman_rho(cal_order, cal_ns);
+  const auto drifts = [](double rho) { return std::isfinite(rho) && std::fabs(rho) > 0.5; };
+  const bool drift_flagged = drifts(rho_res) || drifts(rho_cal);
+
+  // ---- statistical power ----
+  // With n paired blocks the smallest sign-flip p is 2 / 2^n; Holm multiplies the smallest p by the number of
+  // candidates, so small sweeps can be unable to reach alpha at all (design risk "statistical power").
+  const double min_sign_flip_p = 2.0 / std::ldexp(1.0, static_cast<int>(in.plan.reps));
+  const double candidates = static_cast<double>(comps.size());
 
   // ---- JSON ----
   Value root = Value::object();
@@ -273,9 +268,9 @@ Report build_report(const ReportInput& in) {
     const ConfigAgg& a = it == agg.end() ? empty : it->second;
     cj["runs"] = a.runs;
     cj["valid_runs"] = a.valid;
-    cj["objective_median"] = num(median(a.raw));
-    cj["tie_break_median"] = num(median(a.tie));
-    cj["display_latency_p99_median_ms"] = num(median(a.latency_p99));
+    cj["objective_median"] = num(finite_median(a.raw));
+    cj["tie_break_median"] = num(finite_median(a.tie));
+    cj["display_latency_p99_median_ms"] = num(finite_median(a.latency_p99));
     configs.push(std::move(cj));
   }
   root["configs"] = std::move(configs);
@@ -320,17 +315,12 @@ Report build_report(const ReportInput& in) {
   root["comparisons"] = std::move(comps_j);
   root["indistinguishable"] = std::move(indist);
   {
-    // With n paired blocks the smallest sign-flip p is 2 / 2^n; Holm multiplies the smallest p by the number of
-    // candidates, so small sweeps can be unable to reach alpha at all (design risk "statistical power").
-    const double n = static_cast<double>(in.plan.reps);
-    const double m = static_cast<double>(comps.size());
-    const double min_p = 2.0 / std::ldexp(1.0, static_cast<int>(n));
     Value pw = Value::object();
     pw["blocks"] = in.plan.reps;
     pw["candidates"] = static_cast<uint64_t>(comps.size());
-    pw["min_sign_flip_p"] = min_p;
-    pw["min_holm_p"] = comps.empty() ? Value() : Value(std::min(1.0, m * min_p));
-    pw["can_reach_alpha"] = comps.empty() ? false : (m * min_p <= in.alpha);
+    pw["min_sign_flip_p"] = min_sign_flip_p;
+    pw["min_holm_p"] = comps.empty() ? Value() : Value(std::min(1.0, candidates * min_sign_flip_p));
+    pw["can_reach_alpha"] = comps.empty() ? false : (candidates * min_sign_flip_p <= in.alpha);
     root["power"] = std::move(pw);
   }
   Value rank_j = Value::array();
@@ -352,7 +342,7 @@ Report build_report(const ReportInput& in) {
   Value drift = Value::object();
   drift["rho_residuals"] = num(rho_res);
   drift["rho_calibration"] = num(rho_cal);
-  drift["flagged"] = (std::isfinite(rho_res) && std::fabs(rho_res) > 0.5) || (std::isfinite(rho_cal) && std::fabs(rho_cal) > 0.5);
+  drift["flagged"] = drift_flagged;
   root["drift"] = std::move(drift);
   Value noise = Value();
   for (const RunView& v : runs) {
@@ -378,7 +368,7 @@ Report build_report(const ReportInput& in) {
         if (i < qs.size()) col.push_back(qs[i]);
       Value p = Value::array();
       p.push(q > 1 ? static_cast<double>(i) / static_cast<double>(q - 1) : 0.0);
-      p.push(num(median(col)));
+      p.push(num(finite_median(col)));
       pts.push(std::move(p));
     }
     cdf[id] = std::move(pts);
@@ -432,7 +422,7 @@ Report build_report(const ReportInput& in) {
   if (!rep.best_config.empty()) md << " - best configuration: **" << rep.best_config << "** (" << best_reason << ")";
   md << "\n- runs: " << measured_runs << " measured, " << valid_runs << " valid; plan " << to_string(in.plan.kind)
      << ", " << in.plan.reps << " paired blocks, seed " << in.plan.seed << "\n";
-  if (!comps.empty() && static_cast<double>(comps.size()) * 2.0 / std::ldexp(1.0, static_cast<int>(in.plan.reps)) > in.alpha)
+  if (!comps.empty() && candidates * min_sign_flip_p > in.alpha)
     md << "- NOTE: with " << in.plan.reps << " blocks and " << comps.size()
        << " candidates no comparison can reach the Holm-adjusted alpha; add blocks or candidates per sweep\n";
   md << "\n## Configurations\n\n| config | delta | runs | valid | median objective |\n|---|---|---|---|---|\n";
@@ -442,7 +432,7 @@ Report build_report(const ReportInput& in) {
     auto it = agg.find(c.id);
     md << "| " << c.id << (c.baseline ? " (baseline)" : "") << " | " << d << " | "
        << (it == agg.end() ? 0u : it->second.runs) << " | " << (it == agg.end() ? 0u : it->second.valid) << " | "
-       << (it == agg.end() ? std::string("n/a") : fmt(median(it->second.raw))) << " |\n";
+       << (it == agg.end() ? std::string("n/a") : fmt(finite_median(it->second.raw))) << " |\n";
   }
   md << "\n## Paired comparisons vs the baseline\n\n| config | pairs | sign-flip p | Holm p | HL shift | interval "
         "(confidence) | verdict |\n|---|---|---|---|---|---|---|\n";
@@ -460,7 +450,7 @@ Report build_report(const ReportInput& in) {
        << (v.valid ? "yes" : "no") << " | " << fmt(v.obj.raw) << " | " << reasons << " |\n";
   }
   md << "\n## Drift\n\nSpearman rho vs run order: residuals " << fmt(rho_res, 3) << ", calibration kernel "
-     << fmt(rho_cal, 3) << ((std::isfinite(rho_res) && std::fabs(rho_res) > 0.5) || (std::isfinite(rho_cal) && std::fabs(rho_cal) > 0.5) ? " - FLAGGED" : "")
+     << fmt(rho_cal, 3) << (drift_flagged ? " - FLAGGED" : "")
      << "\n\n## Reproducibility\n\n- git commit: " << in.repro.git_commit << "\n- PresentMon commit: "
      << in.repro.presentmon_commit << "\n- driver: " << in.repro.driver << "\n- OS build: " << in.repro.os_build
      << "\n- environment hash: " << get_str(*rep.json.find("reproducibility"), "environment_hash") << "\n- seed: " << in.repro.seed

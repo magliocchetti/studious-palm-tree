@@ -114,8 +114,9 @@ VI_TEST(ir_unknown_opcode_indirect_control_flow_refused) {
 VI_TEST(ir_unknown_opcode_loop_to_first_instruction_refused) {
   require_tables();
   code_object::CodeObject co = corpus_object();
-  // The loop reads v5, which nothing writes (this used to recurse until the stack overflowed), or v0, which the
-  // launch state defines in the entry block (this used to lose the loop-carried value).
+  // The entry block is sealed before any block is filled (build.cpp), so it cannot be a loop header. Two reads that
+  // would go wrong: v5, which nothing writes (SSA construction would recurse until the stack overflows), and v0,
+  // which the launch state defines in the entry block (the loop-carried value would be lost).
   for (uint32_t vgpr : {5u, 0u}) {
     expect_refused(co, {cmpx_ne_1(vgpr), kExecnzToPrevious, kSEndpgm}, "S_CBRANCH_EXECNZ", 4,
                    "branch to the kernel's first instruction");

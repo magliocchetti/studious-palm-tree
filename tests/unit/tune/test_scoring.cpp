@@ -75,7 +75,7 @@ VI_TEST(scoring_lows_p99_and_tail_sufficiency) {
   // Nearest rank: P99 = x[ceil(0.99*2000)-1] = x[1979] = 10 ms; P99.9 = x[1997] = 30 ms.
   VI_CHECK(near(s.app.p99_ms, 10.0));
   VI_CHECK(near(s.app.p999_ms, 30.0));
-  // One frame fewer and the 1 % low is no longer sufficient: ceil(19.99) = 20 still; 1900 frames -> 19 < 20.
+  // Below 2000 frames the 1 % low becomes insufficient: 1999 frames still give ceil(19.99) = 20, 1900 give 19 < 20.
   std::vector<double> small(1900, 10.0);
   const RunScore s2 = score(frames(small));
   VI_CHECK_EQ(s2.app_low_1pct.tail_frames, 19u);

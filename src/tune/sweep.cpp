@@ -5,6 +5,8 @@
 #include <cmath>
 #include <sstream>
 
+#include "tune_util.h"
+
 namespace vi::tune {
 
 using json::Value;
@@ -216,14 +218,9 @@ std::expected<OptimizerResult, TuneError> optimizer_result(GameAdapter& adapter,
   const Value* best = report.json.find("best");
   const Value* delta = best ? best->find("delta") : nullptr;
   if (!delta || !delta->as_array()) return std::unexpected(make_error(ExitCode::failure, "report has no best delta"));
-  SettingsDelta d;
-  for (const Value& e : *delta->as_array()) {
-    const json::Array* pair = e.as_array();
-    if (!pair || pair->size() != 2 || !(*pair)[0].as_string())
-      return std::unexpected(make_error(ExitCode::failure, "malformed best delta"));
-    d.emplace_back(*(*pair)[0].as_string(), (*pair)[1].clone());
-  }
-  auto split = split_delta(d, base_proc);
+  const auto d = detail::delta_from_json(*delta->as_array());
+  if (!d) return std::unexpected(make_error(ExitCode::failure, "malformed best delta"));
+  auto split = split_delta(*d, base_proc);
   if (!split) return std::unexpected(make_error(ExitCode::usage, split.error()));
   OptimizerResult r;
   r.config_id = report.best_config;

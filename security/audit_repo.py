@@ -27,9 +27,14 @@ Usage
   audit   : writes security/audit_reports/<name>.json, prints a summary, appends a record to
             security/DEPENDENCY_AUDIT_LOG.jsonl. Exit 1 if any HIGH finding, else 0 (2 = usage).
   promote : only if the latest report has no HIGH findings (or --force --justification "..."; a
-            Defender detection can never be forced) AND the tree is byte-identical to the audited
-            one: renames agent-instruction files to <file>.quarantined-agent-instructions, then moves
-            third_party/_quarantine/<name> -> third_party/<name>. Exit 0 promoted, 1 refused, 2 usage.
+            Defender scan that reported a threat or a scan error can never be forced) AND the tree
+            is byte-identical to the audited one: renames agent-instruction files to
+            <file>.quarantined-agent-instructions, then moves third_party/_quarantine/<name> ->
+            third_party/<name>. Exit 0 promoted, 1 refused, 2 usage.
+
+  Paths in written records and on the console are redacted: the repository root becomes <repo>,
+  an audited directory outside the repository (other than the quarantine directory) <target>,
+  and the user profile directory <home>.
 """
 from __future__ import annotations
 
@@ -50,20 +55,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator
 
-
-def _redact_paths(text: str) -> str:
-    """Replace machine-specific absolute paths (repo root, user profile) in serialized records so
-    committed audit artifacts are publishable and machine-independent."""
-    # Only the repo root is redacted: audited trees live under it, and redacting broader prefixes
-    # (e.g. the user profile) would also rewrite paths that promote/tests read back.
-    root = Path(__file__).resolve().parents[1]
-    for prefix, token in ((root, "<repo>"),):
-        # raw, JSON-escaped, repr()-escaped-then-JSON-escaped (e.g. str(OSError) inside a record), posix
-        for form in (str(prefix).replace("\\", "\\\\\\\\"), str(prefix).replace("\\", "\\\\"), str(prefix),
-                     prefix.as_posix()):
-            text = re.sub(re.escape(form), token, text, flags=re.IGNORECASE)
-    return text
-
 TOOL_VERSION = "1.0.0"
 REPORT_SCHEMA = "vi.audit_repo.report/1"
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,11 +73,75 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 MAX_TEXT_SCAN = 16 * 1024 * 1024     # text beyond this is hashed but not pattern-scanned
 MAX_PER_RULE_PER_FILE = 10
 MAX_REPORTED_FINDINGS = 20_000
+CONSOLE_LIMITS = {HIGH: 60, MEDIUM: 25}  # findings printed per severity; LOW/INFO stay in the report only
 DOC_EXTS = frozenset({".md", ".markdown", ".rst", ".txt", ".html", ".htm", ".adoc"})
 
 
 def utc_now() -> str:
     return _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _home_dirs() -> list[Path]:
+    """The user profile directory as the environment names it (USERPROFILE, HOME), plus its resolved
+    form. Read at call time, never hard-coded; a relative value or a filesystem root is ignored,
+    because redacting it would rewrite every path."""
+    out: list[Path] = []
+    for var in ("USERPROFILE", "HOME"):
+        value = os.environ.get(var, "").strip()
+        if not value:
+            continue
+        p = Path(value)
+        if not p.is_absolute() or p.parent == p:
+            continue
+        for q in (p, p.resolve()):
+            if q not in out:
+                out.append(q)
+    return out
+
+
+def _path_forms(p: Path) -> set[str]:
+    """Every spelling of p that a record or console line can contain: raw and posix, each also
+    JSON-escaped and repr()-escaped-then-JSON-escaped (str(OSError) inside a record)."""
+    forms: set[str] = set()
+    for raw in (str(p), p.as_posix()):
+        forms.update((raw, json.dumps(raw)[1:-1], json.dumps(raw.replace("\\", "\\\\"))[1:-1]))
+    return forms
+
+
+def _redact_paths(text: str, target: Path | None = None) -> str:
+    """Replace machine-specific path prefixes so audit records and console output are publishable
+    and machine-independent: the repository root becomes "<repo>", `target` (the audited directory,
+    passed only when it lies outside the repository, see _redaction_target) becomes "<target>", and
+    the user profile directory becomes "<home>".
+
+    promote compares a report's path with the redacted form of the quarantine directory, so it must
+    redact with this same function. The longest prefix wins (the repository usually lies inside the
+    user profile). A prefix is replaced even when more characters of the same name follow it, so a
+    sibling directory such as "<profile>.old" never shows the user name."""
+    roots: list[tuple[Path, str]] = [(ROOT, "<repo>")]
+    if target is not None:
+        roots.append((target, "<target>"))
+    roots += [(h, "<home>") for h in _home_dirs()]
+    subs: dict[str, tuple[str, str]] = {}
+    for root, token in roots:
+        for form in _path_forms(root):
+            subs.setdefault(form.lower(), (form, token))  # the first root listed wins an identical form
+    for form, token in sorted(subs.values(), key=lambda ft: len(ft[0]), reverse=True):
+        text = re.sub(re.escape(form), token, text, flags=re.IGNORECASE)
+    return text
+
+
+def _redaction_target(audited: Path, quarantine_dir: Path) -> Path | None:
+    """The audited directory, when it is to be redacted as "<target>": a directory outside the
+    repository that is not the quarantine directory. A tree inside the repository keeps its
+    "<repo>/..." path, and a quarantine directory keeps the path promote matches the report by.
+    A filesystem root (the root of a drive such as E:) is never a target: it names no user, and its
+    raw form ends in a separator, which would also match the backslash that starts a JSON escape
+    sequence and corrupt the record."""
+    audited, quarantine_dir = audited.resolve(), quarantine_dir.resolve()
+    if audited == quarantine_dir or audited.parent == audited or audited.is_relative_to(ROOT.resolve()):
+        return None
+    return audited
 
 
 def _configure_stdio() -> None:
@@ -797,7 +852,10 @@ def tree_digest(repo: Path) -> str:
 # Defender
 # =============================================================================================
 def run_defender(exe: Path, target: Path, timeout: int = 3600) -> dict[str, Any]:
-    """MpCmdRun custom scan (exit 0 clean, 2 threat; -DisableRemediation = report only). `.py` = test stand-in."""
+    """MpCmdRun custom scan, report only (-DisableRemediation). Exit 0 = no malware found; 2 = malware
+    found or scan errors. The exit code does not tell the two apart, so both are recorded under the
+    status "threat" (fails closed). Source: Microsoft Learn, "Configure and manage Microsoft Defender
+    Antivirus with the MpCmdRun command-line tool". `.py` = test stand-in."""
     result: dict[str, Any] = {"exe": str(exe), "target": str(target), "exit_code": None}
     if not exe.exists():
         result["status"] = "unavailable"
@@ -908,7 +966,8 @@ def audit_tree(repo: Path, name: str, run_git: bool, defender_exe: Path | None) 
     if defender_exe is not None:
         defender = run_defender(defender_exe, repo)
         if defender["status"] == "threat":
-            findings.add(HIGH, "defender_threat", None, "Microsoft Defender reported a threat in the tree (MpCmdRun exit 2)")
+            findings.add(HIGH, "defender_threat", None,
+                         "Microsoft Defender reported a threat or a scan error for the tree (MpCmdRun exit 2)")
         elif defender["status"] != "clean":
             # MEDIUM: an explicitly requested scan that did not run must be visible (LOW is not printed).
             findings.add(MEDIUM, "defender_incomplete", None,
@@ -932,28 +991,31 @@ def audit_tree(repo: Path, name: str, run_git: bool, defender_exe: Path | None) 
 
 
 def _display(p: Path) -> str:
+    """p relative to the repository root, or redacted (see _redact_paths) when it lies outside."""
     try:
         return p.resolve().relative_to(ROOT).as_posix()
     except ValueError:
-        return str(p)
+        return _redact_paths(str(p))
 
 
-def append_log(log: Path, record: dict[str, Any]) -> None:
+def append_log(log: Path, record: dict[str, Any], target: Path | None = None) -> None:
     log.parent.mkdir(parents=True, exist_ok=True)
     with open(log, "a", encoding="utf-8", newline="\n") as f:  # append-only
-        f.write(_redact_paths(json.dumps(record, ensure_ascii=True, sort_keys=True)) + "\n")
+        f.write(_redact_paths(json.dumps(record, ensure_ascii=True, sort_keys=True), target) + "\n")
 
 
-def write_report(path: Path, report: dict[str, Any]) -> str:
+def write_report(path: Path, report: dict[str, Any], target: Path | None = None) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = _redact_paths(json.dumps(report, indent=1, ensure_ascii=True))
+    data = _redact_paths(json.dumps(report, indent=1, ensure_ascii=True), target)
     tmp = path.with_name(path.name + f".tmp{os.getpid()}")
     tmp.write_text(data, encoding="utf-8", newline="\n")
     os.replace(tmp, path)
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
-def print_summary(report: dict[str, Any], report_path: Path) -> None:
+def print_summary(report: dict[str, Any], report_path: Path, target: Path | None = None) -> None:
+    # The console shows the same redacted paths as the written report.
+    report = json.loads(_redact_paths(json.dumps(report, ensure_ascii=True), target))
     s = report["summary"]
     c = s["counts"]
     g = report["git"]
@@ -970,18 +1032,18 @@ def print_summary(report: dict[str, Any], report_path: Path) -> None:
     shown: Counter[str] = Counter()
     for f in report["findings"]:
         sev = f["severity"]
-        if sev in (LOW, INFO):
+        if sev not in CONSOLE_LIMITS:
             continue
         shown[sev] += 1
-        if shown[sev] > (60 if sev == HIGH else 25):
+        if shown[sev] > CONSOLE_LIMITS[sev]:
             continue
         loc = f"{f['file']}:{f['line']}" if f.get("line") else (f["file"] or "-")
         print(f"   [{sev}] {f['rule']}: {loc}  {f['message']}")
         if f.get("excerpt"):
             print(f"          | {f['excerpt'][:160]}")
-    for sev in (HIGH, MEDIUM):
-        if shown[sev] > (60 if sev == HIGH else 25):
-            print(f"   ... {shown[sev] - (60 if sev == HIGH else 25)} more {sev} findings in the report")
+    for sev, limit in CONSOLE_LIMITS.items():
+        if shown[sev] > limit:
+            print(f"   ... {shown[sev] - limit} more {sev} findings in the report")
     print(f"  report: {_display(report_path)}")
 
 
@@ -990,19 +1052,21 @@ def cmd_audit(args: argparse.Namespace) -> int:
     if not NAME_RE.match(name):
         print(f"audit_repo: invalid name {name!r}", file=sys.stderr)
         return 2
-    repo = Path(args.path).resolve() if args.path else (Path(args.quarantine_root) / name).resolve()
+    quarantine_dir = Path(args.quarantine_root) / name
+    repo = Path(args.path).resolve() if args.path else quarantine_dir.resolve()
     if not repo.is_dir():
-        print(f"audit_repo: repository directory not found: {repo}", file=sys.stderr)
+        print(f"audit_repo: repository directory not found: {_display(repo)}", file=sys.stderr)
         return 2
+    target = _redaction_target(repo, quarantine_dir)
     report = audit_tree(repo, name, not args.no_git, Path(args.defender_exe) if args.defender else None)
     report_path = Path(args.report_dir) / f"{name}.json"
-    digest = write_report(report_path, report)
+    digest = write_report(report_path, report, target)
     append_log(Path(args.log), {
         "ts": report["audited_at"], "event": "audit", "name": name, "path": str(repo),
         "verdict": report["verdict"], "counts": report["summary"]["counts"], "tree_sha256": report["tree_sha256"],
         "git_head": report["git"].get("head_commit"), "remotes": report["git"].get("remotes"),
-        "report": _display(report_path), "report_sha256": digest, "tool_version": TOOL_VERSION})
-    print_summary(report, report_path)
+        "report": _display(report_path), "report_sha256": digest, "tool_version": TOOL_VERSION}, target)
+    print_summary(report, report_path, target)
     return 1 if report["summary"]["counts"][HIGH] else 0
 
 
@@ -1037,24 +1101,25 @@ def cmd_promote(args: argparse.Namespace) -> int:
     def refuse(reason: str, code: int = 1) -> int:
         append_log(log, {"ts": utc_now(), "event": "promote-refused", "name": name, "path": str(src),
                          "reason": reason, "forced": bool(args.force), "tool_version": TOOL_VERSION})
-        print(f"audit_repo: PROMOTION REFUSED for '{name}': {reason}", file=sys.stderr)
+        print(f"audit_repo: PROMOTION REFUSED for '{name}': {_redact_paths(reason)}", file=sys.stderr)
         return code
 
     if not src.is_dir():
-        print(f"audit_repo: not in quarantine: {src}", file=sys.stderr)
+        print(f"audit_repo: not in quarantine: {_display(src)}", file=sys.stderr)
         return 2
     if args.force and not (args.justification or "").strip():
         return refuse("--force requires a non-empty --justification \"...\"", 2)
     if dst.exists():
-        return refuse(f"destination already exists: {dst}")
+        return refuse(f"destination already exists: {_display(dst)}")
     if not report_path.is_file():
         return refuse(f"no audit report at {_display(report_path)} - run the audit first")
     try:
         report = json.loads(report_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as ex:
         return refuse(f"audit report unreadable: {ex}")
-    # write_report() redacts the repo root to "<repo>", so a tree audited inside the repository is
-    # recorded as "<repo>\third_party\_quarantine\<name>": compare against the redacted form too.
+    # write_report() redacts the repo root to "<repo>" and the user profile to "<home>", so a tree
+    # audited inside the repository is recorded as "<repo>\third_party\_quarantine\<name>": compare
+    # against the redacted form too.
     rep_path = str(report.get("path", ""))
     if report.get("schema") != REPORT_SCHEMA or (
             rep_path != _redact_paths(str(src)) and Path(rep_path).resolve() != src):
@@ -1065,7 +1130,8 @@ def cmd_promote(args: argparse.Namespace) -> int:
     # MAX_REPORTED_FINDINGS and the Defender finding is added last, so it can be truncated away.
     if ((report.get("defender") or {}).get("status") == "threat"
             or any(f.get("rule") == "defender_threat" for f in highs)):
-        return refuse("Microsoft Defender reported a threat; this can never be overridden")
+        return refuse("Microsoft Defender reported a threat or a scan error (MpCmdRun exit 2); "
+                      "this can never be overridden")
     if n_high and not args.force:
         for f in highs[:20]:
             print(f"   [HIGH] {f.get('rule')}: {f.get('file')}:{f.get('line')}  {f.get('message')}", file=sys.stderr)

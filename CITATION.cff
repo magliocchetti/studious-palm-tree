@@ -20,9 +20,9 @@ keywords:
   - RDNA2
 abstract: >-
   A Windows toolkit that finds the best game settings for one specific laptop by
-  measuring frame times, power and thermals from outside the game, with paired,
+  measuring frame times and power from outside the game, with paired,
   repeated runs and nonparametric statistics (Hodges-Lehmann shifts with exact
   intervals, Holm correction). It also contains a compact, heavily tested study of
   console-to-PC translation techniques: an x86-64 instruction patcher and an AMD
-  RDNA2 shader decoder, interpreter and DirectX 12 back end, built only from
-  original inputs.
+  RDNA2 shader decoder, interpreter and DirectX 12 back end, built from public
+  specifications and tested on original inputs.

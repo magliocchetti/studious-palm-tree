@@ -55,7 +55,7 @@ VI_TEST(dstorage_pattern_verifier_detects_corruption) {
 
 VI_TEST(dstorage_pattern_unaligned_ranges_are_exact_and_bounded) {
   // The pattern API is public: any offset/length must reproduce the same byte stream and write exactly
-  // n bytes (regression: lengths that were not a multiple of 8 used to overrun the destination).
+  // n bytes, also when n is not a multiple of 8 (a clipped tail word must not overrun the destination).
   constexpr size_t kGuard = 16;
   constexpr uint8_t kCanary = 0xA5;
   std::vector<uint8_t> ref(256);

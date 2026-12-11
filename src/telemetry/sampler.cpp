@@ -1,12 +1,13 @@
 // Sampler: one thread per periodic source + power notifications, all collected into one TelemetryLog.
 //
-// Threads: each source is opened, sampled and closed on its own thread (IGCL's call latency has a ~26 ms p99
-// tail, PDH collects spike to ~31 ms: sharing a thread would distort the other cadences). Every thread is placed
-// on the efficiency core class with EcoQoS: the sampler must stay off the P-cores and cost as little of the shared
-// 17-37 W package budget as possible (it only waits on timers and makes short system calls; the LP-E island has
-// no L3, which these threads do not need). Pacing uses a high-resolution waitable timer waited together with a
-// stop event: no spinning, and stop() never waits a full battery period. All rates are later computed from the
-// SOURCE timestamps, so wake-up jitter does not bias any result.
+// Threads: each source is opened, sampled and closed on its own thread (measured: IGCL's call latency has a ~26 ms
+// p99 tail and PDH collects spike to ~31 ms, docs/research/PHASE1_RESEARCH_DIGEST.md; sharing a thread would distort
+// the other cadences). Every thread is placed on the efficiency core class with EcoQoS: the sampler must stay off the
+// P-cores and cost as little of the shared 17-37 W package budget (docs/KNOWLEDGE_INDEX.md §6.2) as possible
+// (it only waits on timers and makes short system calls; the LP-E island has no L3, which these threads do not
+// need). Pacing uses a high-resolution waitable timer waited together with a stop event: no spinning, and stop()
+// never waits a full battery period. All rates are later computed from the SOURCE timestamps, so wake-up jitter does
+// not bias any result.
 #include <windows.h>
 #include <dxgi1_6.h>
 #include <wrl/client.h>

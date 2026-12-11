@@ -357,7 +357,10 @@ bool PsoCache::save() {
   h.blob_hash = fnv1a64(out.data() + sizeof(FileHeader), size);
   std::memcpy(out.data(), &h, sizeof h);
 
-  // Write-to-temp + atomic replace: a crash mid-write never leaves a truncated cache behind.
+  // Write a temp file, then replace the cache with MoveFileExW. If this process dies while writing, the previous cache
+  // file stays intact. The temp file is neither flushed to disk (no FlushFileBuffers) nor checked when it closes, so a
+  // power loss, an OS crash or a failed final flush can leave a torn cache file; the constructor rejects it (size and
+  // FNV-1a hash checks: InvalidatedCorrupt) and starts with an empty library.
   const std::filesystem::path path = file_path();
   std::filesystem::path tmp = path;
   tmp += L".tmp";

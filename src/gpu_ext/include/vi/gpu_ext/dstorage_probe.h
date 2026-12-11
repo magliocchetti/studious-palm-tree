@@ -28,8 +28,12 @@ struct DStorageProbeOptions {
 };
 
 // `device` may be null: a private device is then created with create_d3d12_context().
-// Output: {"dll", "factory_created", "test_file", "memory", "gpu_buffer", "compression_support", "codec"}
-// Every verification result is reported as "verified": true/false plus "first_mismatch_offset".
+// Output: {"available", "sdk_version_macro", "dll", "dll_present", "has_DStorageCreateCompressionCodec", "factory",
+// "factory_created", "compression_support", "test_file", "open_file", "file_queue", "memory", "gpu_buffer", "codec",
+// "device_error"?, "error"?}. Steps disabled in `opt` are skipped and the probe stops at the first failed step, so
+// later keys can be absent; built without the DirectStorage headers: {"available": false, "reason"}.
+// Each verification is reported as "verified": true/false; all but the codec's CPU round trip also give
+// "first_mismatch_offset" (null when verified).
 json::Value probe_directstorage(ID3D12Device* device, const DStorageProbeOptions& opt = {});
 
 // The probe's test-file content: 64-bit little-endian word i of the file is splitmix64(seed ^ i), so any

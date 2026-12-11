@@ -52,10 +52,9 @@ struct JobSystem::Impl {
 
   struct Pool;
   struct Worker {
-    Worker(Impl* i, Pool* p, uint32_t idx, size_t local_cap) : impl(i), pool(p), index(idx), local(local_cap) {
+    Worker(Pool* p, uint32_t idx, size_t local_cap) : pool(p), index(idx), local(local_cap) {
       rng = 0x9E3779B9u * (idx + 1) + (p->kind == Kind::Background ? 0x5bd1e995u : 0u);
     }
-    Impl* impl;
     Pool* pool;
     uint32_t index;
     MpmcQueue<Job> local;
@@ -102,7 +101,8 @@ struct JobSystem::Impl {
     perf.cpu_sets = pc.cpu_set_ids;
     if (c.reserve_main_core && perf.cpu_sets.size() >= 2) {
       // Reserve the LAST performance CPU set for the main thread: low-numbered processors tend to absorb more
-      // interrupt/DPC work on Windows, which hurts a latency-critical main thread more than a worker.
+      // interrupt/DPC work on Windows (unverified on this machine), which hurts a latency-critical main thread
+      // more than a worker.
       reserved = perf.cpu_sets.back();
       perf.cpu_sets.pop_back();
     }
@@ -117,9 +117,9 @@ struct JobSystem::Impl {
     const int n_perf = c.performance_workers >= 1 ? c.performance_workers : auto_perf;
     const int n_bg = c.background_workers >= 1 ? c.background_workers : auto_bg;
     for (int i = 0; i < n_perf; ++i)
-      perf.workers.push_back(std::make_unique<Worker>(this, &perf, static_cast<uint32_t>(i), c.local_queue_capacity));
+      perf.workers.push_back(std::make_unique<Worker>(&perf, static_cast<uint32_t>(i), c.local_queue_capacity));
     for (int i = 0; i < n_bg; ++i)
-      bg.workers.push_back(std::make_unique<Worker>(this, &bg, static_cast<uint32_t>(i), c.local_queue_capacity));
+      bg.workers.push_back(std::make_unique<Worker>(&bg, static_cast<uint32_t>(i), c.local_queue_capacity));
   }
 
   void start() {

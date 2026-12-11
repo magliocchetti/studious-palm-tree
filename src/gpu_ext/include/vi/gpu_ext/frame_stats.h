@@ -1,7 +1,7 @@
 #pragma once
-// Frame-time statistics now live in vi_core (vi/core/frame_stats.h, namespace vi::stats; definitions and
-// semantics documented there). These using-declarations keep the Phase 0 spelling vi::gpu_ext::* working;
-// unqualified to_json(FrameTimeStats) inside vi::gpu_ext resolves through them and through ADL.
+// Frame-time statistics from vi_core (vi/core/frame_stats.h, namespace vi::stats; definitions and semantics
+// documented there), re-exported as vi::gpu_ext::*. Unqualified to_json(FrameTimeStats) inside vi::gpu_ext
+// resolves through these using-declarations and through ADL.
 #include "vi/core/frame_stats.h"
 
 namespace vi::gpu_ext {

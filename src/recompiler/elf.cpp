@@ -2,6 +2,7 @@
 // Every table read is bounds-checked against the file; structurally broken headers produce an Error,
 // damaged optional tables (sections, symbols, dynamic, relocations) produce warnings + partial data.
 #include <algorithm>
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <optional>
@@ -17,15 +18,10 @@ namespace {
 
 using detail::add_overflows;
 using detail::ByteReader;
+using detail::fmt;
 using detail::mul_overflows;
 
 constexpr uint64_t kMaxTableEntries = 1ull << 22;  // sanity cap on any symbol/relocation table
-
-std::string fmt(const char* f, unsigned long long a, unsigned long long b = 0) {
-  char buf[256];
-  std::snprintf(buf, sizeof buf, f, a, b);
-  return buf;
-}
 
 std::string elf_type_string(uint16_t t) {
   switch (t) {
@@ -102,7 +98,7 @@ class ElfLoader {
     if (eh.ident[elf::EI_CLASS] != elf::ELFCLASS64) return make_error("not an ELFCLASS64 file", elf::EI_CLASS);
     if (eh.ident[elf::EI_DATA] != elf::ELFDATA2LSB) return make_error("not a little-endian ELF file", elf::EI_DATA);
     if (eh.machine != elf::EM_X86_64)
-      return make_error(fmt("e_machine %llu is not EM_X86_64 (62)", eh.machine), 18);
+      return make_error(fmt("e_machine %llu is not EM_X86_64 (62)", eh.machine), offsetof(elf::Ehdr, machine));
     if (eh.ident[elf::EI_VERSION] != elf::EV_CURRENT) warn("e_ident[EI_VERSION] is not EV_CURRENT");
     if (eh.ehsize < sizeof(elf::Ehdr)) warn("e_ehsize smaller than 64");
 
@@ -150,11 +146,7 @@ class ElfLoader {
   }
 
  private:
-  void warn(std::string s) {
-    // Bounded: a hostile file must not be able to make us accumulate unbounded diagnostics.
-    if (img_.warnings.size() < 256) img_.warnings.push_back(std::move(s));
-    else if (img_.warnings.size() == 256) img_.warnings.push_back("further warnings suppressed");
-  }
+  void warn(std::string s) { detail::push_warning(img_.warnings, std::move(s)); }
 
   const elf::Phdr* find_phdr(uint32_t type) const {
     for (const auto& p : phdrs_)
@@ -164,7 +156,8 @@ class ElfLoader {
 
   Result<void> load_program_headers(const elf::Ehdr& eh, uint64_t phnum) {
     if (phnum == 0) return {};
-    if (eh.phentsize < sizeof(elf::Phdr)) return make_error("e_phentsize smaller than sizeof(Elf64_Phdr)", 54);
+    if (eh.phentsize < sizeof(elf::Phdr))
+      return make_error("e_phentsize smaller than sizeof(Elf64_Phdr)", offsetof(elf::Ehdr, phentsize));
     if (mul_overflows(phnum, eh.phentsize) || !r_.in_bounds(eh.phoff, phnum * eh.phentsize))
       return make_error("program header table out of bounds", eh.phoff);
     uint64_t lowest = UINT64_MAX;

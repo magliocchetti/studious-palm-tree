@@ -104,6 +104,20 @@ VI_TEST(ring_wrap_waste_accounting) {
   VI_CHECK_EQ(r.used(), 0ull);
 }
 
+// A frame that begins after every earlier frame was reclaimed restarts at offset 0 instead of continuing after the
+// last allocation. On the GPU path whether that happens depends on how far the GPU got (ring_gpu_reuse_after_fence).
+VI_TEST(ring_restarts_at_zero_when_empty) {
+  LinearRing r(1024, 2);
+  VI_CHECK_EQ(r.allocate(64, 256).value_or(~0ull), 0ull);
+  VI_CHECK_EQ(r.allocate(64, 256).value_or(~0ull), 256ull);
+  r.end_frame(1);
+  VI_CHECK_EQ(r.allocate(64, 256).value_or(~0ull), 512ull);  // frame 1 still in flight: continue after it
+  r.end_frame(2);
+  VI_CHECK_EQ(r.reclaim(2), 2u);
+  VI_CHECK_EQ(r.used(), 0ull);
+  VI_CHECK_EQ(r.allocate(64, 256).value_or(~0ull), 0ull);  // empty ring: restart at 0, not at 768
+}
+
 VI_TEST(ring_randomized_no_overlap) {
   // Deterministic LCG; simulates a CPU producing frames while a "GPU" completes them with lag.
   uint64_t state = 0x1234567ull;
@@ -294,9 +308,11 @@ VI_TEST(ring_gpu_reuse_after_fence) {
   }
 
   std::vector<uint64_t> offsets;
+  std::vector<bool> began_empty;  // per frame: every earlier frame had been reclaimed when it began
   uint32_t max_in_flight = 0;
   for (uint32_t f = 0; f < kFrames; ++f) {
     ring.begin_frame(dev->queue());  // waits for frame f-2 if needed, then reclaims
+    began_empty.push_back(ring.ring().used() == 0);
     CommandContext& c = *ctx[f % kInFlight];
     c.reset();
     ID3D12GraphicsCommandList* cl = c.list();
@@ -329,8 +345,17 @@ VI_TEST(ring_gpu_reuse_after_fence) {
   VI_CHECK_EQ(ring.ring().used(), 0ull);
   VI_CHECK(max_in_flight <= kInFlight);
 
-  // Offsets cycle through the ring: frame f uses the bytes of frame f-2.
-  for (size_t i = kInFlight * kBlocks; i < offsets.size(); ++i) VI_CHECK_EQ(offsets[i], offsets[i - kInFlight * kBlocks]);
+  // Exact placement (LinearRing contract, ring_restarts_at_zero_when_empty). begin_frame leaves at most frame f-1
+  // in flight. If it still is, frame f takes the other half of the ring: the bytes of frame f-2. If the GPU had
+  // already finished it, the ring is empty and frame f restarts at offset 0. Which case occurs depends on how far
+  // the GPU got, so each frame is checked against the case it actually met.
+  constexpr uint64_t kFrameBytes = kBlocks * 256;
+  constexpr uint64_t kRingBytes = kInFlight * kFrameBytes;
+  VI_REQUIRE(began_empty.size() == kFrames && began_empty.front());
+  for (uint32_t f = 0; f < kFrames; ++f) {
+    const uint64_t first = began_empty[f] ? 0 : (offsets[(f - 1) * kBlocks] + kFrameBytes) % kRingBytes;
+    for (uint32_t b = 0; b < kBlocks; ++b) VI_CHECK_EQ(offsets[f * kBlocks + b], first + b * 256);
+  }
 
   const auto got = to_u32(readback_buffer(*dev, out.resource.Get(), 0, kOutWords * 4));
   uint32_t bad = 0;

@@ -1,5 +1,5 @@
-// vi::stats (moved from vi_gpu_ext in Phase 1 wave 0): results must be bit-identical to the pre-move
-// implementation, and tail_sufficient() must flip exactly at its boundaries.
+// vi::stats: results must be bit-identical to the reference implementation below, and tail_sufficient() must
+// flip exactly at its boundaries.
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -13,8 +13,8 @@
 #include "vi/core/frame_stats.h"
 #include "vi/core/test.h"
 
-// The Phase 0 implementation from src/gpu_ext/frame_stats.cpp at commit 4a35df7 (our own code; statements copied
-// verbatim, comments trimmed, namespace renamed), kept as the reference the moved code must reproduce bit for bit.
+// The original implementation, src/gpu_ext/frame_stats.cpp at commit 4a35df7 (our own code; statements copied
+// verbatim, comments trimmed, namespace renamed), kept as the reference vi::stats must reproduce bit for bit.
 namespace legacy {
 
 struct FrameTimeStats {

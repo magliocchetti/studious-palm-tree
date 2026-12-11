@@ -5,6 +5,20 @@ publisher's registry, Authenticode-checked (PE files), Windows-Defender-scanned,
 `config/deps.lock.json`. Third-party source: quarantine → static audit (`security/audit_repo.py`)
 → promote. Nothing from a third-party tree is ever built or executed before promotion.
 
+## 0. State at parking (2026-12-11)
+
+The sections below are a dated record and are kept as written; this summary gives the current state.
+
+* **Fetched dependencies** (§1): unchanged since 2026-12-09; the lock is `config/deps.lock.json`.
+* **Promoted source trees** (build inputs, §5.5): `third_party/GameTechDev__PresentMon` at v2.6.1
+  `95d0312a` and `third_party/GPUOpen-Tools__isa_spec_manager` at `72073654`. Checked 2026-12-11:
+  both HEADs match the audited commits; `git status` in the PresentMon tree shows only the two
+  `Tools/*.exe` deleted under OA-1 and `AGENTS.md` renamed at promotion, and the isa_spec_manager
+  tree is clean. `pm_subset_lock.py --check`: 58 files match.
+* **Quarantine** (§4): 23 reference clones, read-only, never built.
+* **Toolchain incident** (§2): resolved 2026-12-10 (303 identical, 0 corrupt, overlay retired). Still
+  recommended as precautions: a Defender full scan and Windows Memory Diagnostic (owner).
+
 ## 1. Binary/SDK dependencies (`tools/fetch_deps.py`, verified 2026-12-09)
 
 | Artifact | Version | Channel | Digest check | Authenticode (PE files) | Defender |
@@ -17,10 +31,27 @@ publisher's registry, Authenticode-checked (PE files), Windows-Defender-scanned,
 | WinPixEventRuntime | 1.0.240308001 | api.nuget.org | NuGet catalog SHA-512 ✔ | 4/4 Valid — Microsoft | clean |
 | Intel XeSS SDK | 3.0.2 (`XeSS_SDK_3.0.2.zip`) | github.com/intel/xess release | GitHub asset sha256 digest ✔ | 4 runtime DLLs Valid — Intel Corporation; **5 sample `.exe` unsigned → never executed** | clean |
 | Zydis (+Zycore submodule) | v4.1.1 @ `a2278f1d254e` | github.com/zyantific/zydis tag | git tag + commit recorded | n/a (built from source) | clean |
+| AMD machine-readable GPU ISA XML | `AMD_GPU_MR_ISA_XML_2026_08_06.zip` | gpuopen.com | trust-on-first-use sha256 pin (AMD publishes no digest; §5.4) | no PE files | clean |
 | CMake / Ninja | 4.5.1 / 1.13.2 | PyPI (scikit-build, Kitware) into `.venv` | pip hash-checked wheels | — | — |
+| pytest (+ colorama, iniconfig, packaging, pluggy, Pygments) | 9.2.0 | PyPI into `.venv` (test runner only) | install not recorded *(unverified)* | — | — |
 | MSVC STL/CRT headers (reference copy) | 14.51.36244 `CRT.Headers.base` | Microsoft VS 18 channel manifest | SHA-256 from signed manifest ✔ | — | — |
 
+The AMD and pytest rows were added on 2026-12-11 (from §5.4 and `pip list`); the rest is the
+2026-12-09 record.
+
+The Authenticode step (`authenticode_report`) fails closed: the artifact is rejected when PowerShell
+cannot start, exits non-zero, or prints a line without a status and a path. The directory reaches
+PowerShell through an environment variable, so no character in a path can change how the script
+parses, and Windows PowerShell starts without an inherited `PSModulePath`. With a PowerShell 7 module
+path inherited from the calling shell, Windows PowerShell could not load `Get-AuthenticodeSignature`
+and printed an empty status for every file (observed 2026-12-11 on a copy of a system DLL in a scratch
+directory). The table's statuses and signer names come from working signature checks.
+
 ## 2. Toolchain integrity incident — 2026-12-09
+
+**Status: resolved 2026-12-10** (see *Resolution* at the end of this section). Re-checked
+2026-12-11: `security/TOOLCHAIN_INTEGRITY.json` records 303 identical headers and 0 corrupt ones,
+`build/toolchain_overlay/msvc_include/` does not exist, and `devenv.py --print` reports no overlay.
 
 * **Finding:** installed `VC\Tools\MSVC\14.51.36231\include\__msvc_doom_core.hpp` (the STL's fatal-
   error "doom function" header, included unconditionally by `<yvals.h>` and `<utility>`) contains
@@ -62,16 +93,18 @@ publisher's registry, Authenticode-checked (PE files), Windows-Defender-scanned,
 * **Reference-by-URL only (GPL / unlicensed / EULA):** `KytyPS5/KytyPS5`, `boykopovar/AnyPS5`
   (both ship auto-updaters/prebuilt binaries; GPL), `shadps4-emu/shadPS4`, `dexyfex/CodeWalker`
   (no license), `microsoft/GDK` (EULA binds on download, bans RE).
-* **Cloned (permissive / docs), quarantined pending static audit:** see §4.
+* **Cloned (permissive / docs) into quarantine and statically audited:** see §4.
 
 ## 4. Quarantined reference clones — static audit results
 
 `security/audit_repo.py audit <name> --defender` on all 24 shallow clones (2026-12-09). Full
 reports: `security/audit_reports/<name>.json`; append-only log: `security/DEPENDENCY_AUDIT_LOG.jsonl`.
-**Policy decision:** none of these is a build dependency, so all stay in `third_party/_quarantine/`
-as *read-only references* (reading from quarantine is allowed; building/executing is not). A repo is
-promoted (`audit_repo.py promote`, which also neutralizes agent-instruction files) only when it
-becomes a build input. GPL repos are ideas-only (`docs/SCOPE_AND_LEGAL.md`).
+**Policy decision:** a repo stays in `third_party/_quarantine/` as a *read-only reference* (reading
+from quarantine is allowed; building/executing is not) until it becomes a build input; only then is
+it promoted (`audit_repo.py promote`, which also neutralizes agent-instruction files). On 2026-12-09
+none was a build input. Since then two have been promoted: PresentMon v2.6.1 (a fresh clone of the
+release tag; the original dev clone stays in quarantine) and isa_spec_manager (§5.5). GPL repos are
+ideas-only (`docs/SCOPE_AND_LEGAL.md`).
 
 | Repo | HEAD | Verdict | HIGH/MED/LOW | Defender | Notes |
 |---|---|---|---|---|---|
@@ -177,8 +210,9 @@ The Phase 1 research and design cite line numbers from dev `02aa0982`. Over the 
 * Only in dev: `PresentData/CMakeLists.txt` (v2.6.1 has only the `.vcxproj`; same 8 TUs),
   `Provider/CMakeLists.txt` (v2.6.1 has only `Provider.vcxproj`), `mc/AnimationErrorTracker.{h,cpp}`,
   `mc/DisplayFrameQueue.{h,cpp}`. Neither upstream CMakeLists exists in v2.6.1: the design's
-  `vi_pm_presentdata` ("the 8 TUs from PresentData/CMakeLists.txt:1-60", `docs/PHASE1_DESIGN.md:504`)
-  takes the same 8 TUs from `PresentData/PresentData.vcxproj:372-379` instead.
+  `vi_pm_presentdata` ("the 8 TUs from PresentData/CMakeLists.txt:1-60", in the `capture` component
+  of `docs/PHASE1_DESIGN.md`) takes the same 8 TUs from `PresentData/PresentData.vcxproj:372-379`
+  instead.
 * `win/WinAPI.h` (-4 lines): dev guards `WIN32_LEAN_AND_MEAN`/`NOMINMAX` with `#ifndef`; v2.6.1
   defines them unconditionally. Line 4 (`#define _WIN32_WINNT 0x0603`) is the same in both.
 * `PresentData/PresentMonTraceConsumer.{hpp,cpp}` (+3/-12, +32/-175): dev adds `IsEndRundown`,
@@ -262,7 +296,8 @@ The Phase 1 research and design cite line numbers from dev `02aa0982`. Over the 
   confidential, not NDA: MIT permits reading the description and generating decoder tables from it.
   The XML itself is never committed (`third_party/` is git-ignored). Any committed table generated
   from it should carry the AMD copyright line and the MIT notice in `THIRD_PARTY_NOTICES.md`.
-* **Correction handed to the integration step (`docs/KNOWLEDGE_INDEX.md:112`):** that entry's "MIT"
+* **Correction handed to the integration step (the AMD machine-readable ISA entry of
+  `docs/KNOWLEDGE_INDEX.md`; applied, the entry now records the first-hand check):** that entry's "MIT"
   came only from third-party descriptions. Primary source now: the `<Document><License>MIT</License>`
   element (with `<Copyright>Copyright (c) 2026 Advanced Micro Devices, Inc., or its affiliates.`
   and `<Sensitivity>AMD Public Use.`) in every XML of `AMD_GPU_MR_ISA_XML_2026_08_06.zip`
@@ -278,21 +313,25 @@ The Phase 1 research and design cite line numbers from dev `02aa0982`. Over the 
 
 ### 5.5 Promotion blocked (both repos) — handed to the integration step
 
+**Status: resolved; both repos promoted** (PresentMon 2026-12-09, isa_spec_manager 2026-12-10; see
+*Resolution* below). The first part is the record of the refusal. Function names refer to the
+2026-12-09 version of `security/audit_repo.py`, before the fix.
+
 `audit_repo.py promote` was run for both repos (unmodified tool) and **refused** both
 (`promote-refused` entries in `DEPENDENCY_AUDIT_LOG.jsonl`, reason "audit report does not describe
 this quarantine directory"). Two independent causes:
 
-1. **Tool bug.** `cmd_promote` compares `Path(report["path"]).resolve()` with the quarantine directory
-   (`security/audit_repo.py:1054`), but `write_report` stores the path redacted to `<repo>\...`
-   (`:945-951`, `_redact_paths` `:54-63`). The comparison can never succeed for a tree under the
-   repository, so every real promotion refuses. The tests promote from temporary directories outside
-   the repo, which is why they pass.
+1. **Tool bug.** `cmd_promote` compares `Path(report["path"]).resolve()` with the quarantine
+   directory, but `write_report` stores the path redacted to `<repo>\...` (through `_redact_paths`).
+   The comparison can never succeed for a tree under the repository, so every real promotion
+   refuses. The tests promote from temporary directories outside the repo, which is why they pass.
 2. **Directory handles.** The owner's VS Code (Git integration) held directory-watch handles on the
    `.git` folders of 16 quarantine repos, including `GPUOpen-Tools__isa_spec_manager`. NTFS refuses
-   to rename a directory while a descendant is open, so `shutil.move` (`:1076`) would fall back to
-   copy + delete and could leave a half-moved tree with agent files already renamed. (This is also
-   why the dev clone was "renamed" by moving its children into the new directory, with the tree
-   digest checked before and after.) The fresh v2.6.1 clone was not watched when last checked.
+   to rename a directory while a descendant is open, so the `shutil.move` in `cmd_promote` would
+   fall back to copy + delete and could leave a half-moved tree with agent files already renamed.
+   (This is also why the dev clone was "renamed" by moving its children into the new directory,
+   with the tree digest checked before and after.) The fresh v2.6.1 clone was not watched when last
+   checked.
 
 Neither the report nor the tool was altered to get past the check. Promotion follows once the tool
 is fixed and the handles are released (owner: close those repositories in VS Code's Source Control

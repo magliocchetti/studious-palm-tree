@@ -113,7 +113,7 @@ class GuestAddressSpace {
 };
 
 // ---- code caves (rel32 trampolines) ------------------------------------------------------------------------------
-// A rel32 branch/RIP-relative operand reaches next_ip + [-2^31, 2^31-1]. reachable() checks that every byte of
+// A rel32 branch/RIP-relative operand reaches next_ip + [-2^31, 2^31-1]. rel32_reachable() checks that every byte of
 // [to, to+len) is reachable from an instruction ending at next_ip.
 bool rel32_reachable(uint64_t next_ip, uint64_t to, uint64_t len = 1);
 

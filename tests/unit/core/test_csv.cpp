@@ -144,7 +144,7 @@ VI_TEST(csv_writer_column_count_is_enforced) {
 }
 
 // Synthetic fixture in the shape PresentMon writes (UTF-8 BOM, CRLF, header + 2 records). Column names are
-// ones the Phase 1 design cites; values are made up.
+// PresentMon CSV columns (PresentMon/CsvOutput.cpp); values are made up.
 VI_TEST(csv_presentmon_style_bom_fixture) {
   const std::string fixture =
       "\xEF\xBB\xBF"

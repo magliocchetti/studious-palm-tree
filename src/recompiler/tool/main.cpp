@@ -1,7 +1,6 @@
 // vi_recomp CLI: info | disasm | cfg | scan | lift | patch-plan. Machine-readable output is JSON (vi::json).
 #include <algorithm>
 #include <cstdio>
-#include <cstring>
 #include <fstream>
 #include <string>
 #include <string_view>

@@ -191,10 +191,8 @@ class Tokenizer {
   ReadError err_;
 };
 
-}  // namespace
-
-std::expected<Header, ReadError> read_header(std::string_view text) {
-  Tokenizer t(text);
+// The first record of `t`, as the header.
+std::expected<Header, ReadError> next_header(Tokenizer& t) {
   std::vector<std::string> fields;
   size_t line = 0;
   if (!t.next(fields, line)) {
@@ -204,24 +202,27 @@ std::expected<Header, ReadError> read_header(std::string_view text) {
   return Header(std::move(fields));
 }
 
+}  // namespace
+
+std::expected<Header, ReadError> read_header(std::string_view text) {
+  Tokenizer t(text);
+  return next_header(t);
+}
+
 std::expected<size_t, ReadError> read(std::string_view text, const RowCallback& on_row, const ReadOptions& options) {
   Tokenizer t(text);
+  const auto header = next_header(t);
+  if (!header) return std::unexpected(header.error());
   std::vector<std::string> fields;
   size_t line = 0;
-  if (!t.next(fields, line)) {
-    if (t.failed()) return std::unexpected(t.error());
-    return std::unexpected(ReadError{"no header record", 1, 0});
-  }
-  const Header header(std::move(fields));
-  fields = {};
   size_t delivered = 0;
   while (t.next(fields, line)) {
-    if (options.strict_column_count && fields.size() != header.size())
+    if (options.strict_column_count && fields.size() != header->size())
       return std::unexpected(ReadError{"record has " + std::to_string(fields.size()) + " fields, header has " +
-                                           std::to_string(header.size()),
+                                           std::to_string(header->size()),
                                        line, t.record_start()});
     ++delivered;
-    if (on_row && !on_row(Row{header, fields, line})) return delivered;
+    if (on_row && !on_row(Row{*header, fields, line})) return delivered;
   }
   if (t.failed()) return std::unexpected(t.error());
   return delivered;

@@ -1,4 +1,4 @@
-# vi_tune command-line tool (Phase 1 wave 3, docs/PHASE1_DESIGN.md "tune_cli").
+# vi_tune command-line tool (docs/PHASE1_DESIGN.md "tune_cli").
 #   vi_tune_cli  STATIC  every command; tests link it and inject fakes through vi::tune::cli::Context
 #   vi_tune_exe  EXE     main.cpp, OUTPUT_NAME vi_tune: capture's stale-session sweep treats a VI-Capture-<pid> session
 #                        as live only when <pid> runs a vi_*.exe image (src/capture/sessions.cpp is_capture_image_name)

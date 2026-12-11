@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -136,6 +137,54 @@ VI_TEST(fs_atomic_write_failures_clean_up) {
   r = vi::fs::atomic_write(dir / L"no_such_dir" / L"f.txt", std::string_view("x"));  // parent missing
   VI_CHECK(!r.has_value());
   if (!r) VI_CHECK_EQ(r.error().win32, static_cast<uint32_t>(ERROR_PATH_NOT_FOUND));
+  VI_CHECK_EQ(count_tmp_files(dir), size_t{0});
+}
+
+// Another handle without FILE_SHARE_DELETE (what an on-access scanner or an indexer holds for a moment) makes
+// ReplaceFileW fail with one of the two errors atomic_write retries (ERROR_SHARING_VIOLATION for this holder;
+// ERROR_UNABLE_TO_REMOVE_REPLACED was seen from Defender). atomic_write retries until the holder lets go, and gives
+// up with that error, the old content and no temporary file when it never does.
+VI_TEST(fs_atomic_write_waits_for_a_transient_holder) {
+  const std::filesystem::path dir = temp_root() / L"atomic_held";
+  std::filesystem::create_directories(dir);
+  const std::filesystem::path f = dir / L"settings.json";
+  VI_REQUIRE(vi::fs::atomic_write(f, std::string_view("old")).has_value());
+  auto hold = [&] {
+    return CreateFileW(f.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0,
+                       nullptr);
+  };
+
+  // Precondition on this OS: while the handle is open a plain ReplaceFileW fails with an error atomic_write retries.
+  HANDLE h = hold();
+  VI_REQUIRE(h != INVALID_HANDLE_VALUE);
+  const std::filesystem::path probe = dir / L"probe.tmp";
+  VI_REQUIRE(vi::fs::atomic_write(probe, std::string_view("probe")).has_value());
+  const BOOL replaced = ReplaceFileW(f.c_str(), probe.c_str(), nullptr, 0, nullptr, nullptr);
+  const DWORD probe_error = GetLastError();
+  VI_REQUIRE(!replaced);
+  VI_REQUIRE(probe_error == ERROR_SHARING_VIOLATION || probe_error == ERROR_UNABLE_TO_REMOVE_REPLACED);
+  VI_REQUIRE(DeleteFileW(probe.c_str()));
+
+  // A holder that lets go once atomic_write has staged its temporary file (so the first replace meets the handle).
+  std::thread closer([&] {
+    for (int waited_ms = 0; count_tmp_files(dir) == 0 && waited_ms < 5000; ++waited_ms) Sleep(1);
+    Sleep(100);
+    CloseHandle(h);
+  });
+  auto r = vi::fs::atomic_write(f, std::string_view("new"));
+  closer.join();
+  VI_REQUIRE(r.has_value());
+  VI_CHECK_EQ(content(f), std::string("new"));
+  VI_CHECK_EQ(count_tmp_files(dir), size_t{0});
+
+  // A holder that never lets go: the error comes back, the target is unchanged, the temporary file is gone.
+  h = hold();
+  VI_REQUIRE(h != INVALID_HANDLE_VALUE);
+  r = vi::fs::atomic_write(f, std::string_view("never"));
+  CloseHandle(h);
+  VI_REQUIRE(!r.has_value());
+  VI_CHECK_EQ(r.error().win32, static_cast<uint32_t>(probe_error));
+  VI_CHECK_EQ(content(f), std::string("new"));
   VI_CHECK_EQ(count_tmp_files(dir), size_t{0});
 }
 

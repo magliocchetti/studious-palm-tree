@@ -1,6 +1,6 @@
 # PHASE 1 DESIGN — `vi_tune` (Track A) + console-translation playground (Track B)
 
-> **Status:** produced 2026-12-09 by workflow run `wf_eff1ac98-39a` (6 sourced research topics → design draft → independent adversarial critique → revised design). Implemented one wave per owner **CONTINUE**, stopping after every wave. **Waves 0–4: DONE** (2026-12-09 to 2026-12-11; see the wave-0 to wave-3/4 integration notes below and `STATE.md`). Wave 5 (`campaign`) ships as a one-command script the owner runs on a quiet machine.
+> **Status (final, 2026-12-11):** historical design record of studious-palm-tree's Phase 1, produced 2026-12-09 by workflow run `wf_eff1ac98-39a` (6 sourced research topics → design draft → independent adversarial critique → revised design). Implemented wave by wave on the owner's **CONTINUE**; waves 3 and 4 were integrated and committed together. **Waves 0–4: DONE** (2026-12-09 to 2026-12-11); the integration notes below record where the implementation departs from the component specs and override them, and the specs themselves are kept as designed. Wave 5 (`campaign`) ships as a one-command script the owner runs on a quiet machine (`tools/campaign/run_campaign.py`; procedure in `RUNBOOK.md`, wave-5 notes below); its output format is in `docs/measurements/README.md`. The project is now parked until GTA VI's official PC release: current status and evidence in `STATE.md`, release-day steps in `docs/GTA6_PC_RELEASE_PLAYBOOK.md`.
 
 > **Editor's note on the owner's message.** The owner's "THE DESIGN IS OK, THE IMPLEMENTATION WAVES NO" meant *finish the design, do not start implementing yet*. The revising agent read it as *rework the wave plan*. The reworked plan is kept because it fixes real build-order defects the critic found (see §1), and its gate OA-0 already requires the owner's CONTINUE before wave 0.
 
@@ -9,6 +9,21 @@
 > Legacy)…"). OA-9 is therefore satisfied, and the critique appendix's remark that the topic "never
 > ran" is stale for the same reason. The design's rule still holds: GTA V manifests ship only
 > sourced values (marked with provenance) and everything else is filled by learn mode on this machine.
+
+> **Editor's note on names and references (2026-12-11).** This design was written while the
+> project's working title was VI-NATIVE; the project is now studious-palm-tree. Commit `3040149`
+> renamed the code side: `VI_NATIVE_DATA_DIR` became `VI_DATA_DIR`, and the per-user data directory
+> `LocalAppData/VI-Native` became `%LOCALAPPDATA%\studious-palm-tree`; the `vi_` prefix and
+> `vi_tune` keep their names. `docs/RUNBOOK.md` (§1, fix 7) is `RUNBOOK.md` at the repository root.
+> "STATE open issue 1 / 2 / 5" refers to the list in `STATE.md` as of 2026-12-09: 1 = the corrupt
+> MSVC header and Visual Studio repair (OA-10; the owner replaced the header on 2026-12-10 and the
+> overlay is retired), 2 = Graphics Tools (installed 2026-12-10, OA-5), 5 = the P-core vs LP-E FMA
+> anomaly (still open; campaign M1). `STATE.md` now lists open issues by topic, not by number.
+> The integration notes are dated. The wave-1 and wave-2 notes were written before the owner granted
+> OA-4 (Performance Log Users) and OA-5 (Graphics Tools) on 2026-12-10, so their "unexecuted until
+> OA-4" and "waits for OA-4" remarks and the wave-2 probe's "Graphics Tools absent; capture
+> privilege: none" are superseded: the live ETW tests, `tune_e2e_etw` and `test_refrender_gbv`
+> (headless path only, both barrier models) ran in the wave-3/4 integration (`STATE.md`).
 
 Research digest: `docs/research/PHASE1_RESEARCH_DIGEST.md`. Machine-readable design + critique: `docs/research/2026-12-09_phase1_design.json`. Scope rules: `docs/SCOPE_AND_LEGAL.md`.
 
@@ -237,6 +252,38 @@ empirically only); CLZERO and VEX `VRCP/VRSQRT` ymm trampolines are never unwoun
 modes 0–2 are untested. `tune_cli`: only Ctrl+C is shielded from a directly launched title —
 Ctrl+Break or closing the console still reach it. The interpreter counts its step limit in IR
 instructions (default 2^24) and the GPU in dispatcher cases (2^20).
+
+## Wave-5 notes — the campaign script (2026-12-11)
+
+Wave 5 is one stdlib-only command, `.venv/Scripts/python.exe -I tools/campaign/run_campaign.py`
+(about 66 minutes estimated, including the 10-minute idle wait; `--quick` is a smoke test of about
+5 minutes). It runs only the existing tools in `build/release/bin`, starts with a read-only
+preflight that classifies the run as QUIET, NOT QUIET or SMOKE, and writes raw output to the
+git-ignored `runs/campaign/<run id>/`. `--publish` copies the summary to `docs/measurements/` only
+for a quiet, full, complete run on a clean tree with up-to-date binaries. Format, statistics and
+known limits: `docs/measurements/README.md`. Departures from the spec above:
+
+- The script never runs `wsl --shutdown` and never starts `wsl.exe` (M1 calls `host_inventory.py
+  --no-wsl`); the quiet-machine protocol's WSL step is the owner's, and a running WSL 2 VM makes the
+  run NOT QUIET.
+- M2 compares `vi_tune run --capture inproc` with `--capture etw` (vi_tune's own ETW session)
+  instead of a separate `vi_capture.exe`, and reports `vi_tune.exe`'s total CPU time: the LP-E share
+  of capture CPU time is not measurable with the existing tools. M3 runs on an idle desktop.
+- M5 cannot tell whether PresentFrameType or FlipFrameType carried `Intel_XEFG`, because the capture
+  CSV merges the two.
+- M6 calls a source "tracking the load" when its per-level median rises strictly with the shading
+  level (Spearman ρ over replicated levels cannot reach 1).
+- M7's Game Mode flags of a foreground app are `not_measurable`: the campaign never takes the focus.
+  The power-mode question runs only with `--allow-power-mode` (OA-11), never elevated.
+- Every campaign window is non-activating, so `vi_tune`'s foreground gate (`gates.h`) invalidates
+  each run it launches; M10 adds a labelled re-analysis that waives only that gate. A manifest flag
+  such as `benchmark.requires_foreground: false` would make unattended sweeps valid on their own
+  (not implemented).
+- M9 (GTA V Enhanced rehearsal) is never automated (OA-7); it is recorded as skipped with the manual
+  steps (`docs/GTA6_PC_RELEASE_PLAYBOOK.md` §1.3).
+- Tested so far: unit tests with injected runners for every mode, and `--quick` smoke runs on
+  2026-12-11 with work apps open (NOT QUIET, nothing published). Full mode,
+  `--allow-power-mode` and a real console Ctrl+C have not run on this machine.
 
 ## Contents
 
@@ -1316,7 +1363,7 @@ Steps:
 - No settings drift.
 - Environment fingerprint (HAGS, driver, refresh) unchanged since sweep start.
 - Foreign CPU, WSL and Defender heuristics recorded; 'noisy' is flagged against the null baseline.
-- Enough frames for the tail metric: ceil(0.01 n) >= 20, i.e. at least 2000 app frames for a 1% low.
+- Enough frames for the tail metric: ceil(0.01 n) >= 20, i.e. at least 2000 app frames for a 1% low. (As built: n counts frame times and the rule is exact at n >= 1901; `src/tune/include/vi/tune/gates.h`.)
 - FG requested but no Intel_XEFG frame type seen: tag fg_unverified (driver behaviour UNVERIFIED).
 - capture_source recorded (in-process runs have only app-cadence and GPU metrics).
 
@@ -1713,7 +1760,7 @@ QUIET-MACHINE PROTOCOL (each session)
 - Archive vi_tune doctor --json.
 
 MEASUREMENTS
-- M1: full hw_probe re-run. Closes STATE open issue 5 (P-core vs LP-E FMA anomaly). Regenerates config/hardware_profile.json and docs/HARDWARE_PROFILE.md, including the phase1 section.
+- M1: full hw_probe re-run. Closes the FMA anomaly in STATE.md (P-core vs LP-E). Regenerates config/hardware_profile.json and docs/HARDWARE_PROFILE.md, including the phase1 section.
 - M2: capture overhead. refrender with fixed frames, in-process only vs ETW on, 6 paired blocks. Report the change in app-cadence 1% low, the change in PKG W, and vi_capture's LP-E CPU time, with HL intervals.
 - M3: telemetry overhead. EMI-only vs the full sampler, change in PKG W.
 - M4: null-workload noise floor. Minimal refrender scene with vsync, 6 x 3600 frames: hitch rate, pooled 1% low, repeated-vblank gaps. The Phase 0 profile already shows 5 such gaps in 600 frames.
@@ -1773,7 +1820,7 @@ None of its own. The integration step re-runs full ctest and check_must_run for 
 - Documents may be redirected to OneDrive (a C:/Users/<user>/OneDrive/Documents folder exists; whether Known Folder Move is on is UNVERIFIED). Atomic replacement plus cloud sync can produce conflict copies. vi_tune warns and verifies after writing, but cannot prevent sync races.
 - RAPL PP1 and IGCL GPU energy disagree at near-idle. Neither is labelled 'GPU W' until campaign M6 cross-validates them under load.
 - There is no unelevated CPU or GPU temperature source on this machine. Thermal throttling is inferred only from proxies (limit flags, tdp below request, % Performance Limit, passive limit).
-- Graphics Tools are absent, so GPU 'zero validation errors' checks stay vacuous. Enhanced-barrier correctness is UNVERIFIED in every report until OA-5.
+- Graphics Tools are absent, so GPU 'zero validation errors' checks stay vacuous. Enhanced-barrier correctness is UNVERIFIED in every report until OA-5. (OA-5 is done; report.json no longer carries this note.)
 - Wave sizes (up to about 12.5k estimated lines across 4 parallel components) are large for one adversarial review. If review capacity is short, a wave may split along its components without breaking R1-R3, because owned paths are already disjoint.
 
 ## 6. Appendix — adversarial critique of the draft

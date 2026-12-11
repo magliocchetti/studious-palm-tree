@@ -30,6 +30,7 @@
 #include <utility>
 #include <vector>
 
+#include "exe_dir.h"
 #include "vi/core/fs.h"
 #include "vi/core/timer.h"
 #include "vi/core/win.h"
@@ -55,25 +56,12 @@ constexpr uint32_t kRingSlots = 4;  // 16 MiB DEFAULT-heap ring
 constexpr DWORD kDrainTimeoutMs = 10000;
 constexpr uint64_t kNoMismatch = UINT64_MAX;  // dstorage_test_pattern_first_mismatch: "the range matches"
 
-std::filesystem::path exe_dir() {
-  std::wstring buf(MAX_PATH, L'\0');
-  for (;;) {
-    const DWORD n = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
-    if (n == 0) return {};
-    if (n < buf.size()) {
-      buf.resize(n);
-      return std::filesystem::path(buf).parent_path();
-    }
-    buf.resize(buf.size() * 2);
-  }
-}
-
 // Both runtime DLLs next to the executable (vi_copy_runtime_dlls deploys the pinned package's bin/x64). A file check,
 // not a load, so a schema dump runs no vendor code.
 FeatureAvailability dlls_present() {
   for (const wchar_t* dll : {L"dstorage.dll", L"dstoragecore.dll"}) {
     std::error_code ec;
-    if (!std::filesystem::is_regular_file(exe_dir() / dll, ec))
+    if (!std::filesystem::is_regular_file(detail::exe_dir() / dll, ec))
       return {false, vi::to_utf8(dll) + " not found next to the executable"};
   }
   return {};

@@ -1,8 +1,6 @@
 # hw_probe: one-shot machine probe (CPU topology/ISA, D3D12 caps, gpu_ext platform extensions, Phase 1 facts) that
-# writes the raw JSON behind config/hardware_profile.json. Build lines moved verbatim from tools/CMakeLists.txt in
-# Phase 1 wave 0 (only the source path is now relative to this directory); tools/CMakeLists.txt keeps the
-# guarding condition and is frozen after wave 0, so later hw_probe work edits only this file.
-# Phase 1 wave 2 (hw_probe_p1, docs/PHASE1_DESIGN.md): the "phase1" section (phase1.cpp, phase1_gpu.cpp, shaders/).
+# writes the raw JSON behind config/hardware_profile.json. tools/CMakeLists.txt holds only the guarding condition.
+# The "phase1" section (hw_probe_p1, docs/PHASE1_DESIGN.md) is phase1.cpp, phase1_gpu.cpp and shaders/.
 if(NOT TARGET vi_gpu OR NOT VI_DXC_EXE)
   message(WARNING "VI: hw_probe skipped (needs vi_gpu and the pinned DXC)")
   return()
@@ -44,8 +42,8 @@ target_include_directories(hw_probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${HW_PRO
 target_link_libraries(hw_probe PRIVATE vi_runtime vi_gpu vi_gpu_ext vi::agility_sdk)
 vi_gpu_ext_deploy(hw_probe)   # = vi_copy_runtime_dlls + XeSS DLLs the shared glob misses
 
-# Phase 1 wave-1 libraries are linked when their targets exist (src/ is configured before tools/); otherwise the
-# matching phase1 section reports "component absent".
+# The capture / telemetry / procctl libraries are linked when their targets exist (src/ is configured before tools/);
+# otherwise the matching phase1 section reports "component absent".
 foreach(_hwp_comp capture telemetry procctl)
   string(TOUPPER ${_hwp_comp} _hwp_up)
   if(TARGET vi_${_hwp_comp})

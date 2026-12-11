@@ -58,14 +58,14 @@ struct SnapshotLimits {
   size_t max_depth = 4;
   size_t max_files = 4000;
   uint64_t max_file_bytes = uint64_t{64} << 20;     // larger files are listed by size only (no hash)
-  uint64_t max_content_bytes = uint64_t{1} << 20;   // XML / JSON contents kept for attribute diffs
+  uint64_t max_content_bytes = uint64_t{1} << 20;   // text contents kept for attribute / value diffs
 };
 
 struct FileSnap {
   std::filesystem::path path;
   uint64_t size = 0;
   std::string sha256;                   // empty when over max_file_bytes or unreadable
-  std::optional<std::string> content;   // small .xml / .json files only
+  std::optional<std::string> content;   // small .xml / .json / .cfg / .ini files only
 };
 
 struct DirSnapshot {
@@ -98,6 +98,19 @@ std::string templated_path(const std::filesystem::path& p, const PathContext& ct
 // ---- proposed overlays ------------------------------------------------------------------------------------------
 // process_match + launcher_images from an observation.
 json::Value overlay_for_process(const std::string& game_id, const ProcessObservation& obs);
+// Settings files are matched by role when overlays merge (combine_overlays, merge_overlay), so a role names exactly one
+// file in a learn session. The files the session already knows: the manifest's (base + existing overlay) and those in
+// the session's proposed overlay, in that order.
+struct KnownSettingsFile {
+  std::string role;
+  std::string path;  // template
+};
+std::vector<KnownSettingsFile> known_settings_files(const GameManifest& m, const json::Value& session_overlay);
+// The role of the known file that `file` is (same path after template expansion; Windows paths compare
+// case-insensitively), if any. A file with a known role reuses it; a new file must take a role no known file has.
+std::optional<std::string> role_of_file(const std::vector<KnownSettingsFile>& known, const std::filesystem::path& file,
+                                        const PathContext& ctx);
+
 // One knob from a diff in which the owner changed exactly ONE setting: the file becomes settings file `role` and the
 // single changed XML attribute / JSON value becomes knob `knob_name` with values [old, new]. Refused when the diff does
 // not contain exactly one changed value.

@@ -189,9 +189,9 @@ VI_TEST(ir_build_launch_facts) {
     auto info = ir::kernel_info(c.co, c.co.kernels[0]);
     VI_REQUIRE(info.has_value());
     const bool two_d = c.name == "k13_multi_dim";
-    // AMDGPUUsage initial state as decoded from COMPUTE_PGM_RSRC2 and the descriptor (wave-0 notes: 0x409
-    // properties, wave32, IEEE, denormals kept): s[0:3] private segment buffer, s[4:5] kernarg pointer, then the
-    // work-group ids.
+    // AMDGPUUsage initial state as decoded from COMPUTE_PGM_RSRC2 and the descriptor (docs/PHASE1_DESIGN.md wave-0
+    // notes: 0x409 properties, wave32, IEEE, denormals kept): s[0:3] private segment buffer, s[4:5] kernarg pointer,
+    // then the work-group ids.
     VI_CHECK_EQ(info->user_sgpr_count, 6u);
     VI_CHECK(info->private_segment_buffer && info->kernarg_segment_ptr);
     VI_CHECK(info->workgroup_id[0] && info->workgroup_id[1] == two_d && !info->workgroup_id[2]);

@@ -1,4 +1,4 @@
-# HARDWARE PROFILE — Lenovo Yoga Slim 7i 14ILL10 (Core Ultra 7 258V / Arc 140V)
+# HARDWARE PROFILE — Lenovo Yoga Slim 7 14ILL10 (Core Ultra 7 258V / Arc 140V)
 
 Generated from `config/hardware_profile.json` (schema `studious-palm-tree/hardware_profile/1`, probe run 2026-12-09T04:18:58Z, benchmarks on).
 All values are measured on this machine unless the key name says `theoretical`. Regenerate:

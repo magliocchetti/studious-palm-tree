@@ -1,13 +1,12 @@
 // Real implementations of the vi_tune interfaces (vi/tune/interfaces.h) over vi_core, vi_capture, vi_telemetry,
 // vi_procctl and vi_runtime. Unit tests never use these: they inject fakes.
 #include <algorithm>
-#include <atomic>
-#include <cmath>
-#include <cwctype>
+#include <limits>
 #include <map>
 #include <mutex>
 #include <thread>
 
+#include "tune_util.h"
 #include "vi/capture/capture.h"
 #include "vi/core/fs.h"
 #include "vi/core/sha256.h"
@@ -136,11 +135,6 @@ class RealElevation final : public IElevationProbe {
   }
 };
 
-std::wstring lower(std::wstring s) {
-  for (wchar_t& c : s) c = static_cast<wchar_t>(std::towlower(c));
-  return s;
-}
-
 // ---- launcher ---------------------------------------------------------------------------------------------------
 class RealLauncher final : public IProcessLauncher {
  public:
@@ -165,9 +159,9 @@ class RealLauncher final : public IProcessLauncher {
                                                                   std::chrono::milliseconds timeout,
                                                                   bool anti_cheat) override {
     std::vector<std::wstring> names;
-    for (const auto& n : image_names) names.push_back(lower(n));
+    for (const auto& n : image_names) names.push_back(detail::lower(n));
     procctl::Matcher m = [names](const procctl::ProcessInfo& p) {
-      const std::wstring img = lower(p.identity.image_name);
+      const std::wstring img = detail::lower(p.identity.image_name);
       return std::find(names.begin(), names.end(), img) != names.end();
     };
     auto id = procctl::wait_for_process(m, timeout);
@@ -212,6 +206,7 @@ class RealLauncher final : public IProcessLauncher {
   }
   std::expected<std::string, std::string> run_for_stdout(const std::filesystem::path& exe, const std::wstring& args,
                                                          std::chrono::milliseconds timeout) override {
+    constexpr size_t kMaxOutputBytes = size_t{16} << 20;
     SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, FALSE};
     HANDLE rd = nullptr, wr = nullptr;
     if (!CreatePipe(&rd, &wr, &sa, 0)) return std::unexpected(vi::win32_error_string(GetLastError()));
@@ -232,7 +227,7 @@ class RealLauncher final : public IProcessLauncher {
         DWORD got = 0;
         if (!ReadFile(read_end.get(), buf, static_cast<DWORD>(std::min<size_t>(sizeof buf, avail)), &got, nullptr)) break;
         out.append(buf, got);
-        if (out.size() > (size_t{16} << 20)) return std::unexpected("child output exceeds 16 MiB");
+        if (out.size() > kMaxOutputBytes) return std::unexpected("child output exceeds 16 MiB");
         continue;
       }
       if (GetTickCount64() > deadline) return std::unexpected("timed out waiting for the child");  // job kills it
@@ -385,7 +380,7 @@ class RealCaptureFactory final : public ICaptureFactory {
     }
     if (!capture::presentmon_available()) {
       a.reason = "this build has no PresentMon subset";
-      a.owner_action = "fetch / promote PresentMon (tools/fetch_deps.py) and rebuild";
+      a.owner_action = kPresentMonOwnerAction;
       return a;
     }
     const capture::PrivilegeReport p = capture::probe_capture_privilege();
@@ -508,8 +503,9 @@ std::shared_ptr<ITelemetry> real_telemetry() { return std::make_shared<RealTelem
 CalibrationFn real_calibration(uint64_t iterations) {
   return [iterations]() {
     CalibrationSample s;
-    // On a performance-class thread (soft CPU-set affinity from the OS topology, never fixed indices): the P-cores are
-    // the ones that reach the 12 MB L3 and run the game, so their achieved clock is the relevant thermal covariate.
+    // On a performance-class thread (soft CPU-set affinity from the OS topology, never fixed indices): the P-cores
+    // share the 12 MiB L3 (the LP-E cluster's last level is its 4 MiB L2; config/hardware_profile.json llc_level /
+    // llc_bytes) and run the game, so their achieved clock is the relevant thermal covariate.
     std::thread t([&] {
       runtime::ThreadPolicy p;
       p.efficiency_class = runtime::system_topology().performance_class().efficiency_class;

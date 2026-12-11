@@ -239,7 +239,7 @@ VI_TEST(json_typed_accessors) {
   VI_CHECK(v.find("a")->as_object() == nullptr);
 }
 
-// Documents the CURRENT semantics: a plain copy shares arrays/objects (json.h:22-23 shared_ptr storage, and
+// Documents the CURRENT semantics: a plain copy shares arrays/objects (json.h: they are held through shared_ptr, and
 // operator[] mutates in place), clone() does not.
 VI_TEST(json_clone_vs_aliasing_copy) {
   Value a = must_parse(R"({"k":1,"arr":[1,2],"obj":{"x":"y"}})");
@@ -279,7 +279,7 @@ VI_TEST(json_dump_options) {
   v["b"] = 0.1;
   v["a"] = 3.0;
   v["c"] = 123456789.123;
-  // Phase 0 default format (%.6g) is unchanged.
+  // The default format is %.6g.
   VI_CHECK_EQ(v.dump(0), std::string(R"({"b":0.1,"a":3,"c":1.23457e+08})"));
   DumpOptions exact;
   exact.indent = 0;

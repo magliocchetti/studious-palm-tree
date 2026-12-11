@@ -57,6 +57,15 @@ VI_TEST(plan_dry_run_shows_one_change_and_writes_nothing) {
   VI_CHECK(t.out.find("-  \"render_scale\": 1.0") != std::string::npos);
   VI_CHECK(t.out.find("+  \"render_scale\": 0.5") != std::string::npos);
   VI_CHECK(file_sha256(settings) == sha_before);
+
+  // plan is always a dry run: without --dry-run it prints the same and still writes nothing, and the help says so.
+  const Result plain = run_vi_tune(with_games({"plan", "refrender", "--set", "render_scale=0.5"}));
+  VI_REQUIRE(plain.exit_code == 0);
+  VI_CHECK(plain.out == t.out);
+  VI_CHECK(file_sha256(settings) == sha_before);
+  const Result help = run_vi_tune({"--help"});
+  VI_CHECK_EQ(help.exit_code, 0);
+  VI_CHECK(help.out.find("plan is always a dry run: --dry-run is accepted and changes nothing") != std::string::npos);
 }
 
 VI_TEST(plan_rejects_bad_requests) {
@@ -141,4 +150,21 @@ VI_TEST(plan_latency_limit_applies_to_latency_knobs) {
   const Result inproc = run_vi_tune(with_games({"plan", "refrender", "--knob", "max_frame_latency=1,2", "--capture", "inproc"}));
   VI_REQUIRE(inproc.exit_code == 0);
   VI_CHECK(inproc.err.find("measures no DisplayLatency") != std::string::npos);
+}
+
+// `games show` echoes the manifest's benchmark.window: the ETW frame-window rule of a fixed-work benchmark (refrender:
+// app_frame_id), and says that it does not apply to a timed window (gtav_enhanced). Read-only.
+VI_TEST(games_show_echoes_the_benchmark_window) {
+  (void)setup();
+  const Result text = run_vi_tune(with_games({"games", "show", "refrender"}));
+  VI_REQUIRE(text.exit_code == 0);
+  VI_CHECK(text.out.find("  benchmark: cli, measured in frames; ETW frame window: app_frame_id (benchmark.window)") !=
+           std::string::npos);
+  const Result js = run_vi_tune(with_games({"games", "show", "refrender", "--json"}));
+  VI_REQUIRE(js.exit_code == 0);
+  VI_CHECK(*parse_json(js.out).find("benchmark")->find("window")->as_string() == "app_frame_id");
+  const Result timed = run_vi_tune(with_games({"games", "show", "gtav_enhanced"}));
+  VI_REQUIRE(timed.exit_code == 0);
+  VI_CHECK(timed.out.find("  benchmark: none, measured in seconds (a timed window: benchmark.window does not apply)") !=
+           std::string::npos);
 }

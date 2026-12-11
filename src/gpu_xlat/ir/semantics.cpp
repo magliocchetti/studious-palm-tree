@@ -10,9 +10,8 @@ namespace vi::gpu_xlat::ir {
 
 namespace {
 
-// Scalar operand codes (ISA guide §5.2 Scalar ALU Operands, p.32-33).
-constexpr uint16_t kNull = 125;    // "Reads return zero, writes are discarded"
-constexpr uint16_t kSrcScc = 253;  // { zeros, SCC }
+// Scalar operand code SRC_SCC (ISA guide §5.2 Scalar ALU Operands, p.32-33): { zeros, SCC }. NULL is sem::kNull.
+constexpr uint16_t kSrcScc = 253;
 
 std::vector<Semantics> build_table() {
   std::vector<Semantics> all;
@@ -49,7 +48,6 @@ Operands::Operands(const Instruction& inst) {
   }
 }
 
-ValueId c1(Lowering& l, bool v) { return l.emit(Op::Const, Type::I1, {}, v ? 1 : 0); }
 ValueId c32(Lowering& l, uint32_t v) { return l.emit(Op::Const, Type::I32, {}, v); }
 ValueId c64(Lowering& l, uint64_t v) { return l.emit(Op::Const, Type::I64, {}, v); }
 ValueId op1(Lowering& l, Op op, Type t, ValueId a) { return l.emit(op, t, {a}); }

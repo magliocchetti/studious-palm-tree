@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <random>
 
+#include "tune_util.h"
 #include "vi/core/json_read.h"
 #include "vi/tune/stats.h"
 
@@ -31,15 +32,16 @@ std::optional<PlanKind> plan_kind_from_string(std::string_view s) {
 
 namespace {
 
-Value delta_json(const SettingsDelta& d) {
-  Value a = Value::array();
-  for (const auto& [k, v] : d) {
-    Value e = Value::array();
-    e.push(k);
-    e.push(v.clone());
-    a.push(std::move(e));
-  }
-  return a;
+// Random streams of one plan seed, so the phases of a plan never share draws: the paired blocks of a grid / ofat plan,
+// the screening order of a halving plan, and its paired blocks after screening (halving_final).
+constexpr uint64_t kStreamBlocks = 1;
+constexpr uint64_t kStreamScreening = 0x5C2EE7;
+constexpr uint64_t kStreamHalvingBlocks = 2;
+
+std::mt19937_64 plan_rng(uint64_t seed, uint64_t stream) {
+  std::seed_seq seq{static_cast<uint32_t>(seed), static_cast<uint32_t>(seed >> 32), static_cast<uint32_t>(stream),
+                    static_cast<uint32_t>(stream >> 32)};
+  return std::mt19937_64(seq);
 }
 
 std::string config_id(size_t i) {
@@ -60,7 +62,7 @@ Value ConfigSpec::to_json() const {
   Value o = Value::object();
   o["id"] = id;
   o["baseline"] = baseline;
-  o["delta"] = delta_json(delta);
+  o["delta"] = detail::delta_to_json(delta);
   return o;
 }
 
@@ -134,11 +136,9 @@ std::expected<SweepPlan, std::string> SweepPlan::from_json(const Value& v) {
     if (!id || !id->as_string() || !d || !d->as_array()) return std::unexpected("plan: malformed config");
     s.id = *id->as_string();
     if (const Value* b = c.find("baseline")) s.baseline = b->as_bool().value_or(false);
-    for (const Value& e : *d->as_array()) {
-      const json::Array* pair = e.as_array();
-      if (!pair || pair->size() != 2 || !(*pair)[0].as_string()) return std::unexpected("plan: malformed delta");
-      s.delta.emplace_back(*(*pair)[0].as_string(), (*pair)[1].clone());
-    }
+    auto delta = detail::delta_from_json(*d->as_array());
+    if (!delta) return std::unexpected("plan: malformed delta");
+    s.delta = std::move(*delta);
     p.configs.push_back(std::move(s));
   }
   for (const Value& r : *rs->as_array()) {
@@ -160,10 +160,7 @@ std::expected<SweepPlan, std::string> SweepPlan::from_json(const Value& v) {
 
 std::vector<PlannedRun> paired_blocks(const std::vector<std::string>& config_ids, uint32_t reps, uint64_t seed,
                                       uint32_t first_index, uint64_t stream) {
-  // One generator per (seed, stream): the screening and paired phases of a halving plan never share draws.
-  std::seed_seq seq{static_cast<uint32_t>(seed), static_cast<uint32_t>(seed >> 32), static_cast<uint32_t>(stream),
-                    static_cast<uint32_t>(stream >> 32)};
-  std::mt19937_64 rng(seq);
+  std::mt19937_64 rng = plan_rng(seed, stream);
   std::vector<PlannedRun> out;
   uint32_t idx = first_index;
   for (uint32_t b = 0; b < reps; ++b) {
@@ -248,8 +245,7 @@ std::expected<SweepPlan, TuneError> make_plan(const PlanRequest& req) {
   uint32_t next = 0;
   if (req.null_run) p.runs.push_back({next++, "null", 0, "null"});
   if (req.kind == PlanKind::Halving) {
-    std::seed_seq seq{static_cast<uint32_t>(req.seed), static_cast<uint32_t>(req.seed >> 32), 0x5C2EE7u, 0u};
-    std::mt19937_64 rng(seq);
+    std::mt19937_64 rng = plan_rng(req.seed, kStreamScreening);
     const auto perm = stats::random_permutation(rng, static_cast<uint32_t>(ids.size()));
     for (uint32_t i : perm) p.runs.push_back({next++, "screen", 0, ids[i]});
     p.awaiting_final = true;
@@ -259,7 +255,7 @@ std::expected<SweepPlan, TuneError> make_plan(const PlanRequest& req) {
       return usage("halving needs at least " + std::to_string(static_cast<int>(std::ceil(min_total))) +
                    " min; the budget is " + std::to_string(static_cast<int>(req.budget_min)) + " min");
   } else {
-    auto blocks = paired_blocks(ids, req.reps, req.seed, next, 1);
+    auto blocks = paired_blocks(ids, req.reps, req.seed, next, kStreamBlocks);
     p.runs.insert(p.runs.end(), blocks.begin(), blocks.end());
     if (p.estimated_minutes() > req.budget_min)
       return usage("the plan needs " + std::to_string(static_cast<int>(std::ceil(p.estimated_minutes()))) +
@@ -299,7 +295,7 @@ std::expected<std::vector<PlannedRun>, TuneError> halving_final(SweepPlan& plan,
   std::vector<std::string> ids{plan.configs.front().id};
   for (size_t i = 0; i < keep; ++i) ids.push_back(cands[i].first);
   const uint32_t first = plan.runs.empty() ? 0 : plan.runs.back().index + 1;
-  auto runs = paired_blocks(ids, plan.reps, plan.seed, first, 2);
+  auto runs = paired_blocks(ids, plan.reps, plan.seed, first, kStreamHalvingBlocks);
   plan.runs.insert(plan.runs.end(), runs.begin(), runs.end());
   plan.awaiting_final = false;
   return runs;
@@ -378,7 +374,10 @@ std::expected<void, std::string> append_sweep_journal(IFileSystem& fs, const std
     if (!t) return std::unexpected("cannot read the sweep journal: " + t.error());
     text = std::move(*t);
     // A torn last line (crash during an earlier append) is dropped before appending.
-    if (!text.empty() && text.back() != '\n') text.resize(text.rfind('\n') == std::string::npos ? 0 : text.rfind('\n') + 1);
+    if (!text.empty() && text.back() != '\n') {
+      const size_t last_newline = text.rfind('\n');
+      text.resize(last_newline == std::string::npos ? 0 : last_newline + 1);
+    }
   }
   json::DumpOptions o;
   o.indent = 0;

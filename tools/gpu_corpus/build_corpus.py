@@ -79,7 +79,12 @@ SHN_UNDEF = 0                        # ELF.h:1035
 SHN_LORESERVE = 0xFF00               # ELF.h:1036
 SHT_SYMTAB = 2                       # ELF.h:1051
 SHT_DYNSYM = 11                      # ELF.h:1060
+SHT_NOBITS = 8                       # ELF.h:1057
+STT_FUNC = 2                         # System V gABI "Symbol Table"; the type is st_info & 0xF
 ET_NAMES = {ET_REL: "ET_REL", ET_DYN: "ET_DYN"}
+ELF64_EHDR_SIZE = 64                 # sizeof(Elf64_Ehdr)
+ELF64_SHDR = struct.Struct("<IIQQQQIIQQ")  # Elf64_Shdr, 64 bytes
+ELF64_SYM = struct.Struct("<IBBHQQ")       # Elf64_Sym, 24 bytes
 
 # ---- Kernel descriptor. Source: /usr/include/llvm-18/llvm/Support/AMDHSAKernelDescriptor.h
 KD_SIZE = 64                         # struct kernel_descriptor_t, :240-253 (last field ends at 64)
@@ -258,10 +263,7 @@ def sha256_file(path: Path, text: bool) -> str:
 def decode(data: bytes) -> str:
     # wsl.exe reports its own errors in UTF-16LE; Linux tools write UTF-8.
     if data.count(b"\x00") > len(data) // 4:
-        try:
-            return data.decode("utf-16-le", errors="replace")
-        except Exception:  # pragma: no cover - defensive
-            pass
+        return data.decode("utf-16-le", errors="replace")
     return data.decode("utf-8", errors="replace")
 
 
@@ -311,7 +313,7 @@ def _cstr(blob: bytes, off: int) -> str:
 
 def parse_elf(data: bytes) -> ElfInfo:
     """Bounds-checked ELF64 little-endian header, section and symbol-table reader."""
-    if len(data) < 64 or data[:4] != ELF_MAGIC:
+    if len(data) < ELF64_EHDR_SIZE or data[:4] != ELF_MAGIC:
         raise CorpusError("not an ELF file")
     if data[EI_CLASS] != ELFCLASS64 or data[EI_DATA] != ELFDATA2LSB:
         raise CorpusError(f"not ELF64 little-endian (class {data[EI_CLASS]}, data {data[EI_DATA]})")
@@ -322,13 +324,13 @@ def parse_elf(data: bytes) -> ElfInfo:
     info = ElfInfo(data[EI_CLASS], data[EI_DATA], data[EI_OSABI], data[EI_ABIVERSION], e_type, e_machine, e_flags)
     if e_shnum == 0:
         return info
-    if e_shentsize != 64 or e_shoff + e_shnum * 64 > len(data):
+    if e_shentsize != ELF64_SHDR.size or e_shoff + e_shnum * ELF64_SHDR.size > len(data):
         raise CorpusError("section header table outside the file")
     raw = []
     for idx in range(e_shnum):
         (sh_name, sh_type, _flags, sh_addr, sh_offset, sh_size, sh_link, _info, _align,
-         sh_entsize) = struct.unpack_from("<IIQQQQIIQQ", data, e_shoff + idx * 64)
-        if sh_type != 8 and sh_offset + sh_size > len(data):  # 8 = SHT_NOBITS (ELF.h:1057)
+         sh_entsize) = ELF64_SHDR.unpack_from(data, e_shoff + idx * ELF64_SHDR.size)
+        if sh_type != SHT_NOBITS and sh_offset + sh_size > len(data):
             raise CorpusError(f"section {idx} outside the file")
         raw.append((sh_name, sh_type, sh_addr, sh_offset, sh_size, sh_link, sh_entsize))
     if e_shstrndx >= e_shnum:
@@ -340,13 +342,13 @@ def parse_elf(data: bytes) -> ElfInfo:
     for sec in info.sections:
         if sec.sh_type not in (SHT_SYMTAB, SHT_DYNSYM):
             continue
-        if sec.entsize != 24 or sec.link >= len(info.sections):
+        if sec.entsize != ELF64_SYM.size or sec.link >= len(info.sections):
             raise CorpusError(f"malformed symbol table {sec.name}")
         strsec = info.sections[sec.link]
         strtab = data[strsec.offset:strsec.offset + strsec.size]
-        for k in range(sec.size // 24):
-            st_name, st_info, _other, st_shndx, st_value, st_size = struct.unpack_from(
-                "<IBBHQQ", data, sec.offset + k * 24)
+        for k in range(sec.size // ELF64_SYM.size):
+            st_name, st_info, _other, st_shndx, st_value, st_size = ELF64_SYM.unpack_from(
+                data, sec.offset + k * ELF64_SYM.size)
             info.symbols.append(ElfSymbol(k, sec.name, _cstr(strtab, st_name) if st_name else "",
                                           st_info, st_shndx, st_value, st_size))
     return info
@@ -949,7 +951,7 @@ def validate_kernel(spec_k: dict[str, Any], out: KernelOutput, expect_etype: int
         errs.append(f"undefined symbols {und}")
     syms = {s.name: s for s in info.symbols if s.index != 0}
     fn, kd = syms.get(name), syms.get(f"{name}.kd")
-    if fn is None or (fn.info & 0xF) != 2:  # STT_FUNC = 2
+    if fn is None or (fn.info & 0xF) != STT_FUNC:
         errs.append(f"no function symbol {name}")
     if kd is None or kd.size != KD_SIZE:
         errs.append(f"no {KD_SIZE}-byte kernel descriptor symbol {name}.kd")
@@ -1099,8 +1101,8 @@ def build(corpus: Path, wsl: Wsl, probe_only: bool) -> int:
         kernels_out = []
         for k in survivors:
             o = passes[0][k]
-            facts = validate_kernel(spec["kernels"][k], o, etype)
             sk = spec["kernels"][k]
+            facts = validate_kernel(sk, o, etype)
             needed = kernel_probes(sources[k].read_text(encoding="utf-8"))
             entry: dict[str, Any] = {
                 "name": k,

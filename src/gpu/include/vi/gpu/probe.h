@@ -6,9 +6,10 @@
 
 namespace vi::gpu {
 
-// Returns {runtime, adapter, caps, uma_strategy, shader_model_verification, pso_cache_selftest,
-// microbench?}. Never throws: on failure returns {"ok": false, "error": "..."} plus whatever sections
-// were completed.
+// Returns {ok, runtime, adapter, device_feature_level, caps, uma_strategy, shader_model_verification,
+// pso_cache_selftest, microbench?, validation_errors, device_removed_reason}; "ok" is true when the device was not
+// removed. Never throws: on failure returns {"ok": false, "error": "...", "no_hardware_adapter"?} plus whatever
+// sections were completed.
 vi::json::Value probe_gpu(bool run_benchmarks);
 
 }  // namespace vi::gpu

@@ -30,6 +30,7 @@ DEFAULT_INDEX = ROOT / "ref_docs_local" / "index.sqlite"
 CONFIDENTIAL = "licensed-confidential"
 # bm25 column weights: source (unindexed), relpath, title, heading, content
 BM25_WEIGHTS = (0.0, 0.5, 4.0, 3.0, 1.0)
+FTS5_OPERATORS = frozenset({"AND", "OR", "NOT", "NEAR"})
 
 
 def _configure_stdio() -> None:
@@ -42,9 +43,6 @@ def _configure_stdio() -> None:
 
 def _connect_ro(index: Path) -> sqlite3.Connection:
     return sqlite3.connect(f"{index.resolve().as_uri()}?mode=ro", uri=True)
-
-
-FTS5_OPERATORS = frozenset({"AND", "OR", "NOT", "NEAR"})
 
 
 def _quote_terms(q: str) -> str:

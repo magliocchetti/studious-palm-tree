@@ -12,7 +12,6 @@
 #include <thread>
 #include <utility>
 
-#include "vi/core/log.h"
 #include "vi/core/timer.h"
 #include "vi/runtime/thread_policy.h"
 
@@ -337,9 +336,9 @@ class PinnedTeam {
   std::vector<std::atomic<bool>> pinned_;
   std::vector<std::thread> threads_;
   const std::function<void(size_t)>* task_ = nullptr;
-  alignas(64) std::atomic<uint32_t> gen_{0};
-  alignas(64) std::atomic<uint32_t> arrived_{0};
-  alignas(64) std::atomic<uint32_t> finished_{0};
+  alignas(kLine) std::atomic<uint32_t> gen_{0};
+  alignas(kLine) std::atomic<uint32_t> arrived_{0};
+  alignas(kLine) std::atomic<uint32_t> finished_{0};
   std::atomic<size_t> ready_{0};
   std::atomic<bool> quit_{false};
 };
@@ -482,7 +481,7 @@ void bench_pingpong(const Topology& topo, const CpuBenchConfig& cfg, const Budge
     if (p0 && e0) pairs.push_back({"P<->E", p0, e0});
     if (e0 && e1) pairs.push_back({"E<->E", e0, e1});
   }
-  struct alignas(64) Line {
+  struct alignas(kLine) Line {
     std::atomic<uint64_t> v{0};
   };
   auto line = std::make_unique<Line>();

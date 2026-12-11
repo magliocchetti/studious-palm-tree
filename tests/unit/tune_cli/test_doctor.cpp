@@ -1,8 +1,11 @@
 // vi_tune doctor --json: parses, carries every key, and agrees with independent probes of the same facts (Performance
 // Log Users membership, attached monitors, the in-box D3D12 debug layer). Read-only: doctor changes nothing.
+#include <string_view>
+
 #include "cli_test_util.h"
 #include "vi/core/test.h"
 #include "vi/core/undo_journal.h"
+#include "vi/tune/interfaces.h"
 
 using namespace vi;
 using namespace vi::tune::cli_test;
@@ -105,4 +108,15 @@ VI_TEST(doctor_strict_blocks_on_pending_journal_and_missing_privilege) {
   VI_CHECK(p.find("ready")->find("inproc")->as_bool() == std::optional<bool>(false));
   VI_CHECK_EQ(run_vi_tune({"doctor", "--capture", "bogus"}).exit_code, 2);
   (void)fresh_dir("journal");
+}
+
+// The fix-it text for a build without the PresentMon subset (doctor's `presentmon` check and the ETW capture
+// availability share it) names the real intake: quarantine, audit and promotion with security/audit_repo.py, then a
+// CMake configure that checks the subset lock. tools/fetch_deps.py never fetches PresentMon.
+VI_TEST(presentmon_owner_action_names_the_promotion_procedure) {
+  const std::string_view a = vi::tune::kPresentMonOwnerAction;
+  VI_CHECK(a.find("fetch_deps") == std::string_view::npos);
+  for (const char* part : {"third_party/_quarantine", "security/audit_repo.py audit --defender", "promote",
+                           "RUNBOOK.md section 1.1", "config/pm_subset.lock.json", "rebuild"})
+    VI_CHECK(a.find(part) != std::string_view::npos);
 }

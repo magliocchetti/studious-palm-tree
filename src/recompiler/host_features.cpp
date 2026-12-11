@@ -1,7 +1,6 @@
 // HostFeatures: canonical feature-name set + CPUID-based detection of the running machine.
 #include <intrin.h>
 
-#include <algorithm>
 #include <cctype>
 
 #include "vi/core/json_read.h"

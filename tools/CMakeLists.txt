@@ -1,5 +1,5 @@
 # tools/: native executables that aggregate components. Python tools live alongside (not built).
-# Frozen after Phase 1 wave 0: each tool owns its own subdirectory CMakeLists.txt.
+# Only the guarding conditions live here: each tool's build lines are in its own subdirectory CMakeLists.txt.
 if(VI_BUILD_RUNTIME AND VI_BUILD_GPU AND VI_BUILD_GPU_EXT AND TARGET vi::agility_sdk)
   add_subdirectory(hw_probe)
 else()

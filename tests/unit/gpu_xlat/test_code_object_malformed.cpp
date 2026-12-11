@@ -3,6 +3,7 @@
 // symbol / note overflow, missing or wrong entry relocations, MessagePack depth and count bombs - and never crash
 // on randomly corrupted images. Valid synthetic ET_REL and ET_DYN objects parse.
 #include <cstdio>
+#include <optional>
 #include <random>
 #include <string>
 #include <vector>

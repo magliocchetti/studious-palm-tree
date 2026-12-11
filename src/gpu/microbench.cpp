@@ -7,7 +7,6 @@
 #include <functional>
 #include <vector>
 
-#include "vi/core/log.h"
 #include "vi/core/timer.h"
 #include "vi/gpu/device.h"
 #include "vi/gpu/kernels.h"
@@ -17,7 +16,7 @@ namespace {
 
 using vi::json::Value;
 
-constexpr uint32_t kGroup = 256;        // VI_CS_GROUP in shaders/common.hlsli
+constexpr uint32_t kGroup = compute_root::kGroupSize;
 constexpr uint32_t kFmaPerTrip = 128;   // fma_cs.hlsl: 8 chains x 16 unrolled steps
 constexpr uint32_t kTimestampSlots = 2;
 
@@ -258,7 +257,8 @@ Value run_microbench(Device& dev, const MicrobenchOptions& opt) {
     out["empty_dispatch"] = std::move(r);
   }
 
-  // Spec-sheet reference values for context only (not measured, nothing derived from them).
+  // Spec-sheet reference values for context only (not measured, nothing derived from them). Sources: the fact
+  // checks in docs/KNOWLEDGE_INDEX.md, §6.3 "Clock and throughput" and §6.4 "Lunar Lake memory bandwidth".
   Value ref;
   ref["fp32_tflops_spec"] = 3.99;
   ref["fp32_basis"] = "Arc 140V spec: 8 Xe2 cores x 128 FP32 lanes x 2 FLOP/FMA x 1.95 GHz";

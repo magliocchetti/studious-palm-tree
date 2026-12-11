@@ -20,6 +20,7 @@
 #include "vi/core/fs.h"
 #include "vi/core/json_read.h"
 #include "vi/core/win.h"
+#include "vi/refrender/renderer.h"  // kDefaultPostRollFrames only (header-only constant, nothing linked)
 #include "vi/tune/adapter.h"
 #include "vi/tune/inproc_frames.h"
 #include "vi/tune/interfaces.h"
@@ -186,7 +187,7 @@ struct FakeWorld {
   // Starts the fake renderer: --bench-frames N --warmup-frames W [--post-roll-frames P] --out DIR. Writes
   // frames_inproc.csv (the in-process ground truth, measured frames only) and prepares the ETW view; the process "exits"
   // when the fake clock passes exit_qpc. Like refrender.exe it presents P unmeasured frames after the measured ones
-  // (default 4, refrender's kDefaultPostRollFrames) and tags frame f with provider frame id f; like a real capture
+  // (by default refrender's own kDefaultPostRollFrames) and tags frame f with provider frame id f; like a real capture
   // (vi/capture/capture.h stop()) the ETW view lacks the swap chain's first present (it seeds the metrics) and its
   // final displayed present.
   FakeRun start_game(const std::wstring& args) {
@@ -196,7 +197,7 @@ struct FakeWorld {
     r.args = args;
     r.exit_code = exit_code;
     r.settings = read_settings();
-    uint32_t frames = 0, warmup = 0, post_roll = 4;
+    uint32_t frames = 0, warmup = 0, post_roll = vi::refrender::kDefaultPostRollFrames;
     std::wstring out;
     {
       std::vector<std::wstring> tok;

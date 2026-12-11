@@ -174,7 +174,7 @@ std::expected<ProcessState, Error> query_state(const ProcessIdentity& id);
 
 // ---- knobs ------------------------------------------------------------------------------------------------------
 // CPU-set IDs always come from the OS topology classes (vi::runtime::system_topology()), never from fixed indices.
-// No choice is a default: on the 258V, P-only (4 P-cores, the only ones that reach the 12 MB L3) can oversubscribe an
+// No choice is a default: on the 258V, P-only (4 P-cores, the only ones that reach the 12 MiB L3) can oversubscribe an
 // engine with 8+ workers, and E-only puts the game on the LP-E cluster, which has no L3 at all
 // (config/hardware_profile.json). CPU sets are a measured sweep dimension.
 enum class CpuSetChoice : uint8_t { Unset, POnly, EOnly, All, ExplicitIds };  // Unset = clear the process default

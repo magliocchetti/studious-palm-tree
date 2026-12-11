@@ -9,7 +9,6 @@
 #include <vector>
 
 #include "internal.h"
-#include "vi/core/log.h"
 
 namespace vi::procctl {
 

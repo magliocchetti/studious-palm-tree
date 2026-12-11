@@ -70,7 +70,8 @@ VI_TEST(code_object_corpus_descriptor_and_metadata) {
     VI_CHECK_EQ(k.name, name);
     VI_CHECK_EQ(k.kd_symbol, *mk.find("kd_symbol")->as_string());
 
-    // Descriptor vs manifest (b2_corpus) and vs the documented corpus invariants (wave-0 integration notes).
+    // Descriptor vs manifest (b2_corpus) and vs the documented corpus invariants (docs/PHASE1_DESIGN.md, wave-0
+    // integration notes).
     const vi::json::Value* kd = mk.find("kernel_descriptor");
     VI_CHECK_EQ(uint64_t{k.kd.kernel_code_properties}, u(kd->find("kernel_code_properties")));
     VI_CHECK_EQ(uint64_t{k.kd.enable_wavefront_size32}, u(kd->find("enable_wavefront_size32")));

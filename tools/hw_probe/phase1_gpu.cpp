@@ -468,6 +468,9 @@ Value probe_graphics_tools() {
   return s;
 }
 
+// The sections measured on the probe's D3D12 device (graphics_tools runs after that device is gone).
+constexpr const char* kDeviceSections[] = {"d3d12_wave", "groupshared", "float_probes"};
+
 Value section_error(const std::string& msg) {
   Value e = Value::object();
   e["status"] = kStatusError;
@@ -490,14 +493,14 @@ Value probe_phase1_gpu() {
     if (FAILED(removed)) {
       // A removed device invalidates every result of this run.
       const std::string msg = "device removed during the probe: " + gpu::hr_string(removed);
-      for (const char* key : {"d3d12_wave", "groupshared", "float_probes"}) out[key] = section_error(msg);
+      for (const char* key : kDeviceSections) out[key] = section_error(msg);
     }
   } catch (const gpu::NoAdapterError& e) {
-    for (const char* key : {"d3d12_wave", "groupshared", "float_probes"})
+    for (const char* key : kDeviceSections)
       out[key] = section_error(std::string("no hardware adapter: ") + e.what());
   } catch (const std::exception& e) {
     VI_ERROR("phase1 D3D12 probe failed: %s", e.what());
-    for (const char* key : {"d3d12_wave", "groupshared", "float_probes"}) {
+    for (const char* key : kDeviceSections) {
       if (!out.find(key)) out[key] = section_error(e.what());
     }
   }

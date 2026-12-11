@@ -1,19 +1,38 @@
 #pragma once
-// Private helpers: bounds-checked, overflow-safe little-endian reads from untrusted byte buffers.
+// Private loader helpers: bounds-checked, overflow-safe little-endian reads from untrusted byte buffers,
+// plus the bounded warning list the ELF and PE loaders share.
 #include <algorithm>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <limits>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <type_traits>
+#include <vector>
 
 namespace vi::recomp::detail {
 
 inline bool add_overflows(uint64_t a, uint64_t b) { return a > std::numeric_limits<uint64_t>::max() - b; }
 inline bool mul_overflows(uint64_t a, uint64_t b) {
   return b != 0 && a > std::numeric_limits<uint64_t>::max() / b;
+}
+
+// printf-style message with up to two integer arguments.
+inline std::string fmt(const char* f, unsigned long long a = 0, unsigned long long b = 0) {
+  char buf[256];
+  std::snprintf(buf, sizeof buf, f, a, b);
+  return buf;
+}
+
+// Appends a parser warning. Bounded: a hostile file must not be able to make a loader accumulate
+// unbounded diagnostics.
+inline constexpr size_t kMaxWarnings = 256;
+inline void push_warning(std::vector<std::string>& warnings, std::string s) {
+  if (warnings.size() < kMaxWarnings) warnings.push_back(std::move(s));
+  else if (warnings.size() == kMaxWarnings) warnings.push_back("further warnings suppressed");
 }
 
 class ByteReader {

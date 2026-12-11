@@ -245,7 +245,7 @@ std::vector<Finding> classify(const Insn& in, const HostFeatures& host) {
                          std::string(in.isa_ext_text()) + ") which the host lacks; executes as #UD";
     out.push_back(make_finding(in, FindingKind::MissingFeature, f, std::move(reason), missing_feature_strategy(in, f),
                                Severity::Error));
-    break;  // one missing-feature finding per instruction is enough (all features listed in 'reason' chain)
+    break;  // one missing-feature finding per instruction: the first feature the host lacks
   }
 
   switch (in.mnemonic) {

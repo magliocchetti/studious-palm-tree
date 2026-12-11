@@ -25,8 +25,6 @@ void throw_hr(HRESULT hr, const char* expr, const char* file, int line) {
                  hr);
 }
 
-// to_utf8 / to_wide: vi_core (vi/core/win.h), re-exported by d3d12_common.h.
-
 std::string feature_level_string(D3D_FEATURE_LEVEL fl) {
   switch (fl) {
     case D3D_FEATURE_LEVEL_12_2: return "12_2";
@@ -276,7 +274,8 @@ std::unique_ptr<Device> Device::create(const DeviceOptions& options) {
     }
   }
 
-  // DXGI factory (debug flag needs the Graphics Tools optional feature: fall back silently-ish).
+  // DXGI factory. The debug flag needs the Graphics Tools optional feature: without it, warn and fall back to a
+  // regular factory.
   {
     HRESULT hr = E_FAIL;
     if (options.debug_layer) {

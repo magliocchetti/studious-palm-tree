@@ -11,6 +11,7 @@
 #include <mutex>
 #include <random>
 
+#include "exe_dir.h"
 #include "refrender_hlsl_sources.h"  // generated at configure time: kCommonHlsli, kScenePsHlsl
 #include "vi/core/timer.h"
 #include "vi/core/win.h"
@@ -20,20 +21,6 @@ namespace vi::refrender::detail {
 namespace {
 
 using Microsoft::WRL::ComPtr;
-
-std::filesystem::path exe_dir() {
-  std::wstring buf(MAX_PATH, L'\0');
-  for (;;) {
-    const DWORD n = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
-    if (n == 0) return {};
-    if (n < buf.size()) {
-      buf.resize(n);
-      break;
-    }
-    buf.resize(buf.size() * 2);
-  }
-  return std::filesystem::path(buf).parent_path();
-}
 
 struct Dxc {
   vi::UniqueModule module;

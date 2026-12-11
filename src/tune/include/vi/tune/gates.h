@@ -11,7 +11,7 @@
 //   foreground       the target owned the foreground window in >= 99 % of the 10 Hz focus samples
 //   settings_drift   every written settings file still holds the planned bytes after the run
 //   environment      HAGS, graphics driver and refresh rate unchanged since sweep start
-//   tail_frames      enough app frames for the 1 % low: ceil(0.01 n) >= 20, i.e. n >= 2000
+//   tail_frames      enough app frames for the 1 % low: ceil(0.01 n) >= 20 (vi::stats::tail_count), i.e. n >= 1901
 //   frames_missing   a fixed-work benchmark produced fewer measured frames than requested
 //   process_exit     the benchmark process exited by itself with code 0 (direct launches), and did not time out
 // Tags: fg_unverified (frame generation requested, no Intel XeSS-FG frame type seen: driver behaviour UNVERIFIED),
@@ -85,5 +85,10 @@ struct GateResult {
 };
 
 GateResult evaluate_gates(const GateInput& in, const GateConfig& cfg = {});
+
+// The environment gate's comparison: one reason for each gate-relevant field (HAGS, graphics driver, refresh rate) that
+// differs between `start` and `now`; empty when they all match. `vi_tune sweep --resume` applies it to the environment
+// recorded when the sweep started.
+std::vector<std::string> environment_changes(const EnvironmentInfo& start, const EnvironmentInfo& now);
 
 }  // namespace vi::tune

@@ -1,6 +1,6 @@
 // FP32 FMA throughput kernel.
-// Each thread runs 8 independent dependency chains (enough ILP to cover the FMA pipeline latency of an
-// Xe2 vector engine) x 16 unrolled steps per loop trip = 128 FMA = 256 FLOP per trip.
+// Each thread runs 8 independent dependency chains (ILP meant to cover the FMA pipeline latency of an
+// Xe2 vector engine; that latency is unverified) x 16 unrolled steps per loop trip = 128 FMA = 256 FLOP per trip.
 // x <- x * a + b with a = 0.999999, b = 1e-6 converges to 1.0, so values stay finite and normal (no
 // denormal slow paths). The per-thread sum is stored so the work cannot be dead-code eliminated, and the
 // trip count comes from a root constant so it cannot be constant-folded.

@@ -11,8 +11,10 @@ add_executable(tune_txn_crash_child tune_txn_crash_child.cpp)
 target_link_libraries(tune_txn_crash_child PRIVATE vi_tune)
 
 foreach(t xml_editor json_pointer manifest settings_txn orchestrator_golden gates scoring stats planner learn_diff)
+  # src/refrender/include: tune_fakes.h takes kDefaultPostRollFrames from vi/refrender/renderer.h (a header-only
+  # constant: no refrender code is linked, so the tests also build with VI_BUILD_REFRENDER=OFF).
   vi_add_test(test_tune_${t} SOURCES test_${t}.cpp LIBS vi_tune LABELS unit tune TIMEOUT 300
-              INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}
+              INCLUDES ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/refrender/include
               DEFINITIONS VI_TUNE_SOURCE_DIR="${PROJECT_SOURCE_DIR}" VI_TUNE_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
               ENVIRONMENT "VI_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data/${t}")
 endforeach()

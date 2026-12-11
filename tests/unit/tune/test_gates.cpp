@@ -168,6 +168,8 @@ VI_TEST(gates_each_gate_from_crafted_input) {
     GateInput g = clean();
     g.app_frames = 1999;  // ceil(19.99) = 20 tail frames: still enough
     VI_CHECK(evaluate_gates(g).valid);
+    g.app_frames = 1901;  // ceil(19.01) = 20: the smallest n that passes (gates.h)
+    VI_CHECK(evaluate_gates(g).valid);
     g.app_frames = 1900;  // 19 tail frames
     VI_CHECK(fails(g, "tail_frames"));
   }
@@ -317,6 +319,7 @@ VI_TEST(etw_window_is_selected_by_frame_id) {
     r.capture = "etw";
     const json::Value s = h.run(r);
     VI_CHECK(*s.find("capture_source")->as_string() == "etw");
+    VI_CHECK(*s.find("benchmark_window")->as_string() == "app_frame_id");  // the rule is recorded in summary.json
     const fakes::FakeRun& run = h.rig.world.runs.back();
     VI_CHECK_EQ(s.find("frames_measured")->as_uint64().value_or(0), uint64_t{2100});
     VI_CHECK_EQ(window(s, "qpc_begin"), start_of(run, 60));
@@ -331,6 +334,7 @@ VI_TEST(etw_window_is_selected_by_frame_id) {
     RunSpec r = h.spec();
     r.capture = "etw";
     const json::Value s = h.run(r);
+    VI_CHECK(*s.find("benchmark_window")->as_string() == "trailing_frames");
     const fakes::FakeRun& run = h.rig.world.runs.back();
     // The last 2100 captured app frames are 63..2162 (2163, the final present, is not captured): the count is right,
     // the frames are not the measured 60..2159.

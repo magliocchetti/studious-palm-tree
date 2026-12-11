@@ -34,8 +34,8 @@ Operand part(const Operand& o, unsigned k) {
   return p;
 }
 
-// NULL (code 125, ISA guide §5.2 p.32) disables SADDR / SOFFSET.
-bool is_null(const Operand& o) { return o.kind == OperandKind::Special && o.index == 125; }
+// NULL disables SADDR / SOFFSET.
+bool is_null(const Operand& o) { return o.kind == OperandKind::Special && o.index == kNull; }
 
 ValueId add64(Lowering& l, ValueId a, int64_t offset) {
   return offset == 0 ? a : op2(l, Op::Add, I64, a, c64(l, static_cast<uint64_t>(offset)));

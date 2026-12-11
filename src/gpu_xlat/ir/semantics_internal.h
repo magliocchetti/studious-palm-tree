@@ -10,6 +10,10 @@
 
 namespace vi::gpu_xlat::ir::sem {
 
+// Scalar operand code NULL (ISA guide §5.2 Scalar ALU Operands, p.32): "Reads return zero, writes are discarded";
+// as SADDR / SOFFSET it disables the operand.
+inline constexpr uint16_t kNull = 125;
+
 // Non-implicit operands in XML order, split by direction (implicit EXEC / M0 / SCC / memory pseudo-operands are
 // handled by each lowering explicitly).
 struct Operands {
@@ -20,7 +24,6 @@ struct Operands {
   size_t nout = 0;
 };
 
-ValueId c1(Lowering& l, bool v);
 ValueId c32(Lowering& l, uint32_t v);
 ValueId c64(Lowering& l, uint64_t v);
 ValueId op1(Lowering& l, Op op, Type t, ValueId a);

@@ -15,7 +15,7 @@ namespace {
 
 // Recursion bound: each nesting level is one value() plus one array()/object() frame. Callers asking for more
 // than this are clamped so a hostile document cannot exhaust the 1 MiB default thread stack. Measured with
-// MSVC 14.51 x64 at review time: an unoptimized /Od /RTC1 build overflows that stack between 384 and 512 nested
+// MSVC 14.51 x64: an unoptimized /Od /RTC1 build overflows that stack between 384 and 512 nested
 // objects (an /O2 build handles 1024), so 256 keeps a margin of more than 1.5x in every configuration.
 constexpr size_t kHardMaxDepth = 256;
 

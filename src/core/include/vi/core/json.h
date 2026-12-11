@@ -26,7 +26,7 @@ using Array = std::vector<Value>;
 
 struct DumpOptions {
   int indent = 2;  // <= 0: single line, no whitespace
-  // false (default, the Phase 0 format): doubles as printf "%.6g" (6 significant digits).
+  // false (default): doubles as printf "%.6g" (6 significant digits).
   // true: shortest representation that parses back to the identical double (std::to_chars), always with a
   //       '.' or exponent so the value re-parses as a double, never as an integer.
   bool round_trip_doubles = false;

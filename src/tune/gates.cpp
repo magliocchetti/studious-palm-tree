@@ -2,7 +2,6 @@
 #include "vi/tune/gates.h"
 
 #include <algorithm>
-#include <cmath>
 #include <sstream>
 
 #include "vi/core/frame_stats.h"
@@ -93,16 +92,9 @@ GateResult evaluate_gates(const GateInput& in, const GateConfig& cfg) {
     fail("settings_drift", "settings file '" + d.role + "' (" + d.file_name + ") changed during the run" +
                                (d.error.empty() ? "" : ": " + d.error));
   // environment
-  if (in.env_at_sweep_start && in.env_now) {
-    const EnvironmentInfo& a = *in.env_at_sweep_start;
-    const EnvironmentInfo& b = *in.env_now;
-    if (a.hags_enabled != b.hags_enabled) fail("environment", "HAGS state changed since sweep start");
-    if (a.umd_version != b.umd_version)
-      fail("environment", "graphics driver changed since sweep start (" + a.umd_version + " -> " + b.umd_version + ")");
-    if (a.refresh_hz != b.refresh_hz)
-      fail("environment", "refresh rate changed since sweep start (" + std::to_string(a.refresh_hz) + " -> " +
-                              std::to_string(b.refresh_hz) + " Hz)");
-  }
+  if (in.env_at_sweep_start && in.env_now)
+    for (std::string& reason : environment_changes(*in.env_at_sweep_start, *in.env_now))
+      fail("environment", std::move(reason));
   // tail_frames
   if (!vi::stats::tail_sufficient(in.app_frames, cfg.tail_pct, cfg.min_tail_frames))
     fail("tail_frames", std::to_string(in.app_frames) + " app frames: the " + fmt(cfg.tail_pct) + " % low averages " +
@@ -129,6 +121,17 @@ GateResult evaluate_gates(const GateInput& in, const GateConfig& cfg) {
 
   r.valid = r.failures.empty();
   return r;
+}
+
+std::vector<std::string> environment_changes(const EnvironmentInfo& start, const EnvironmentInfo& now) {
+  std::vector<std::string> out;
+  if (start.hags_enabled != now.hags_enabled) out.push_back("HAGS state changed since sweep start");
+  if (start.umd_version != now.umd_version)
+    out.push_back("graphics driver changed since sweep start (" + start.umd_version + " -> " + now.umd_version + ")");
+  if (start.refresh_hz != now.refresh_hz)
+    out.push_back("refresh rate changed since sweep start (" + std::to_string(start.refresh_hz) + " -> " +
+                  std::to_string(now.refresh_hz) + " Hz)");
+  return out;
 }
 
 }  // namespace vi::tune

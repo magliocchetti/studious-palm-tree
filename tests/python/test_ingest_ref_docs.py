@@ -185,10 +185,12 @@ def test_declared_entry_count_precheck(env) -> None:
     assert ird.zip_declared_entries(z) == 9
 
 
-def test_defender_gate_fails_closed(env, fake_defender) -> None:
+def test_defender_gate_fails_closed(env, fake_defender, capsys: pytest.CaptureFixture[str]) -> None:
     z = make_docs_zip(env["tmp"] / "widget-docs.zip")
     threat = fake_defender(2)
     assert ingest(env, "--zip", str(z), "--name", "t", "--defender-exe", str(threat)) == ird.EXIT_DEFENDER
+    # MpCmdRun exit 2 means "malware found" OR "scan errors": the message must not claim a threat outright.
+    assert "THREAT or a scan error (MpCmdRun exit code 2)" in capsys.readouterr().err
     assert threat.with_suffix(".args").read_text(encoding="utf-8").splitlines() == [
         "-Scan", "-ScanType", "3", "-File", str(z.resolve()), "-DisableRemediation"]
     assert ingest(env, "--zip", str(z), "--name", "t", "--defender-exe", str(env["tmp"] / "missing.exe")) == ird.EXIT_DEFENDER

@@ -121,8 +121,11 @@ json::Value summarize(std::span<const FrameRecord> records, const SummaryContext
       if (!r.is_app_frame) continue;
       ++app_frames;
       pso += r.pso_compile_count;
-      if (!r.displayed) ++app_not_displayed;
-      if (r.displayed) latency.push_back(r.ms_display_latency);
+      if (r.displayed) {
+        latency.push_back(r.ms_display_latency);
+      } else {
+        ++app_not_displayed;
+      }
       cpu_busy.push_back(r.ms_cpu_busy);
       gpu_busy.push_back(r.ms_gpu_busy);
     }

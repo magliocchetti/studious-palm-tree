@@ -1,4 +1,4 @@
-# vi_tune CLI tests (Phase 1 wave 3, docs/PHASE1_DESIGN.md "tune_cli"; W3 must-run). Each test gets its own
+# vi_tune CLI tests (docs/PHASE1_DESIGN.md "tune_cli"; must-run from W3). Each test gets its own
 # VI_DATA_DIR in the build tree, so no test touches the real per-user data, Documents or a game.
 #   in-process, fakes only:       elevation_policy, learn_diff (nothing is launched, no process is opened)
 #   the real vi_tune.exe (child): doctor (read-only), plan_dryrun and recover (files in the test data dir only),

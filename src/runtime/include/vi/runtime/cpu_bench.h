@@ -6,8 +6,8 @@
 //                  size; one P-core and one E-core thread. 4 KiB pages, so large sizes include TLB-miss cost.
 //   * int_add    : JIT-generated chain of 64 dependent `add rax, r8` per loop iteration -> adds/ns ~= core GHz.
 //                  The JIT result (rax == 64 * iterations) is verified.
-//   * fma        : AVX2 FMA throughput, 12 independent 8-wide accumulators (enough to cover 4-cycle latency on
-//                  2 FMA pipes), GFLOPS = 2 * 8 * 12 * iterations / time.
+//   * fma        : AVX2 FMA throughput, 12 independent 8-wide accumulators, GFLOPS = 2 * 8 * 12 * iterations / time.
+//                  12 covers a 4-cycle latency on 2 FMA pipes; both figures are unverified for Lion Cove / Skymont.
 //   * bandwidth  : read / write / copy (AVX2, regular temporal stores; copy counts bytes read + written, STREAM
 //                  convention) over `bandwidth_bytes` buffers split across 1 P thread, all P, all E and all threads.
 //   * ping-pong  : one-way core-to-core latency via a shared cache line (round trip / 2) for P<->P, P<->E, E<->E.

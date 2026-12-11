@@ -5,9 +5,11 @@
 
 namespace vi::gpu_ext {
 
-// Output: {"factory", "lists": {attribute -> {count, luids}}, "workload_ml_npu": {...},
-//          "adapters": [{luid, driver_description, hardware_id, is_hardware, is_integrated, memory...,
-//                        attributes{...}, is_npu, npu_reason}], "npu_found", "npu": {...}|null}
+// Output: {"factory", "factory_created", "npu_found", "npu": {...}|null, "lists": {attribute -> {count, luids}},
+//          "workload_ml_npu": {...}, "adapter_count",
+//          "adapters": [{luid, in_lists, driver_description, hardware_id_parts?, hardware_id?, driver_version?,
+//                        is_hardware, is_integrated, is_detachable, *_memory, memory_budget_node0, attributes{...},
+//                        is_npu, npu_reason, intel_ai_boost}]}
 json::Value probe_npu();
 
 }  // namespace vi::gpu_ext

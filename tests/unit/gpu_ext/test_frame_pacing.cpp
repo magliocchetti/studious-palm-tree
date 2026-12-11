@@ -108,8 +108,8 @@ VI_TEST(frame_pacing_short_run_plausibility) {
     VI_CHECK(mx < 2000.0);  // a single interval of seconds would mean the loop stalled, not "slow"
     const double occluded = as_num(p.find("occluded_presents")).value_or(0);
     // Structural, not a perf threshold: every wait follows a Present, so the 1 s waitable timeout can only
-    // fire on a hung/occluded presentation path. Regression: the second phase used to start with a wait
-    // on an empty frame-latency semaphore and always stalled for the full timeout.
+    // fire on a hung/occluded presentation path. This also covers the phase boundary: a phase that started
+    // with a wait on an empty frame-latency semaphore would stall for the full timeout.
     if (occluded == 0) VI_CHECK_EQ(num(p, {"waitable_timeouts"}), 0.0);
     VI_INFO("phase %-16s p50 %.3f ms p99 %.3f ms max %.3f ms avg %.1f fps 1%%low %.1f fps occluded=%.0f", name.c_str(),
             p50, p99, mx, avg, low1, occluded);

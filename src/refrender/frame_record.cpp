@@ -8,6 +8,8 @@ namespace vi::refrender {
 
 namespace {
 
+constexpr int kXellColumns = 7;  // xell_frame_id .. xell_present_end_ns
+
 std::string hr_hex(int32_t hr) {
   char buf[16];
   std::snprintf(buf, sizeof buf, "0x%08X", static_cast<unsigned>(hr));
@@ -85,7 +87,7 @@ std::string frames_to_csv(std::span<const FrameRecord> records) {
           .add(r.xell->present_start_ns)
           .add(r.xell->present_end_ns);
     } else {
-      for (int i = 0; i < 7; ++i) w.add(std::string_view());
+      for (int i = 0; i < kXellColumns; ++i) w.add(std::string_view());
     }
     w.add(r.upscaler).add(r.pso_misses);
     w.end_row();

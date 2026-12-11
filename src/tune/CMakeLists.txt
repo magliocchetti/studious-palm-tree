@@ -1,8 +1,8 @@
-# vi_tune: the orchestrator core of Track A (Phase 1 wave 2, docs/PHASE1_DESIGN.md "tune_core"): game manifests,
-# settings editors + journaled settings transactions, the generic game adapter, learn-mode primitives, the run
-# orchestrator, validity gates, scoring, statistics, the sweep planner and reports. Every external effect sits behind
-# an interface (include/vi/tune/interfaces.h); real_backends.cpp binds them to vi_capture / vi_telemetry / vi_procctl.
-# The vi_tune command-line tool is a separate component (tools/vi_tune, wave 3).
+# vi_tune: the orchestrator core of Track A (docs/PHASE1_DESIGN.md "tune_core"): game manifests, settings editors +
+# journaled settings transactions, the generic game adapter, learn-mode primitives, the run orchestrator, validity
+# gates, scoring, statistics, the sweep planner and reports. Every external effect sits behind an interface
+# (include/vi/tune/interfaces.h); real_backends.cpp binds them to vi_capture / vi_telemetry / vi_procctl.
+# The vi_tune command-line tool is a separate target (tools/vi_tune).
 foreach(_dep vi_capture vi_telemetry vi_procctl vi_runtime)
   if(NOT TARGET ${_dep})
     message(WARNING "vi_tune needs ${_dep} (VI_BUILD_CAPTURE / TELEMETRY / PROCCTL / RUNTIME = ON); component skipped")

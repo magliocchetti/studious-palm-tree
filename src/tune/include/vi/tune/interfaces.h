@@ -182,6 +182,14 @@ struct CaptureAvailability {
   std::string owner_action;  // what the owner can do about it
 };
 
+// Owner action for a build without the PresentMon subset (ETW capture availability and `vi_tune doctor`). PresentMon is
+// a promoted source tree, not a tools/fetch_deps.py download (RUNBOOK.md section 1.1); CMake configure verifies the
+// staged subset against config/pm_subset.lock.json (src/capture/cmake/ViPresentData.cmake).
+inline constexpr std::string_view kPresentMonOwnerAction =
+    "if third_party/GameTechDev__PresentMon is missing, clone PresentMon's pinned tag into "
+    "third_party/_quarantine, then run security/audit_repo.py audit --defender and promote (RUNBOOK.md section 1.1); "
+    "then re-run CMake configure (it checks the subset against config/pm_subset.lock.json) and rebuild";
+
 class ICaptureFactory {
  public:
   virtual ~ICaptureFactory() = default;

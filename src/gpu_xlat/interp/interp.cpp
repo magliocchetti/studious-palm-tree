@@ -83,15 +83,14 @@ struct FloatMode {
 
 uint32_t flush32(uint32_t b) { return (b & 0x7F800000u) == 0 ? b & 0x80000000u : b; }
 uint32_t flush16(uint32_t b) { return (b & 0x7C00u) == 0 ? b & 0x8000u : b; }
-bool is_nan32(uint32_t b) { return (b & 0x7F800000u) == 0x7F800000u && (b & 0x7FFFFFu) != 0; }
-bool is_snan32(uint32_t b) { return is_nan32(b) && (b & 0x400000u) == 0; }
+bool is_snan32(uint32_t b) { return fp::is_nan32(b) && (b & 0x400000u) == 0; }
 
 // V_MIN_F32 / V_MAX_F32 pseudo-code (ISA guide §12.7, p.132-133).
 uint32_t fminmax(uint32_t a, uint32_t b, bool max, bool ieee) {
   if (ieee && is_snan32(a)) return a | 0x400000u;
   if (ieee && is_snan32(b)) return b | 0x400000u;
-  if (is_nan32(a)) return b;
-  if (is_nan32(b)) return a;
+  if (fp::is_nan32(a)) return b;
+  if (fp::is_nan32(b)) return a;
   if (a == 0x00000000u && b == 0x80000000u) return max ? a : b;
   if (a == 0x80000000u && b == 0x00000000u) return max ? b : a;
   const float x = std::bit_cast<float>(a), y = std::bit_cast<float>(b);

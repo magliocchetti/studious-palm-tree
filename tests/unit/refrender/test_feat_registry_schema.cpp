@@ -1,6 +1,6 @@
-// refrender --dump-settings-schema (vi_tune's runtime contract) lists the wave-3 features with their setting mapping
-// and availability: xess_sr (upscaler=xess_sr), xefg (frame_gen=on, requires xell=on), xell (xell=on) and dstorage
-// (streaming=on). A feature is available exactly when its runtime DLLs sit next to the executable, and an
+// refrender --dump-settings-schema (vi_tune's runtime contract) lists the SDK-backed features with their setting
+// mapping and availability: xess_sr (upscaler=xess_sr), xefg (frame_gen=on, requires xell=on), xell (xell=on) and
+// dstorage (streaming=on). A feature is available exactly when its runtime DLLs sit next to the executable, and an
 // unavailable one says why; selecting it then exits 5.
 #include <windows.h>
 

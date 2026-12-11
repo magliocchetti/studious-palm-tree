@@ -112,8 +112,6 @@ class FunctionLifter {
     }
   }
 
-  const std::vector<uint64_t>& callees() const { return callees_; }
-
  private:
   // ---- operand helpers ----
   std::string reg_read(ZydisRegister r) const {
@@ -424,7 +422,6 @@ class FunctionLifter {
       case ZYDIS_MNEMONIC_CALL: {
         if (!d.insn.has_target) throw LiftError{"indirect call"};
         const uint64_t t = d.insn.target;
-        callees_.push_back(t);
         s = "R[4] -= 8; st<64>(R[4], G(" + hexu(d.insn.next()) + ")); " + fname(t) + "(c);";
         break;
       }
@@ -506,7 +503,6 @@ class FunctionLifter {
           o += "    goto " + label(d.insn.target) + ";\n";
           break;
         case Terminator::TailCall:
-          callees_.push_back(d.insn.target);
           o += "    " + fname(d.insn.target) + "(c);  // tail call\n    return;\n";
           break;
         case Terminator::Ret: {
@@ -554,7 +550,6 @@ class FunctionLifter {
   const Function& f_;
   bool comments_;
   const std::vector<uint64_t>& relocs_;
-  std::vector<uint64_t> callees_;
 };
 
 }  // namespace
@@ -604,7 +599,7 @@ Result<LiftResult> lift_functions(const Image& img, const Program& prog, const s
     FunctionLifter fl(img, dec, *f, opt.comments, relocs);
     std::string body, err;
     rep.lifted = fl.run(body, err);
-    // Callees are needed even for rejected functions' reports; collect from the CFG.
+    // Callees come from the CFG, so rejected functions report them too.
     for (const auto& c : f->calls)
       if (c.direct) rep.callees.push_back(c.target);
     for (const auto& [a, t] : f->tail_calls) rep.callees.push_back(t);

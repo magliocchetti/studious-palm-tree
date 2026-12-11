@@ -3,7 +3,6 @@
 // inline constants) and the interpreter (V_CVT_F16_F32 / V_CVT_F32_F16 / V_MUL_F16), and the B2 NaN rule (ir.h) the
 // interpreter applies to FAdd / FSub / FMul / Fma / FFloor; the HLSL backend emits the same rule (vi_nan32 /
 // vi_nan16 in hlsl_emitter.cpp).
-#include <bit>
 #include <cstdint>
 
 namespace vi::gpu_xlat::fp {

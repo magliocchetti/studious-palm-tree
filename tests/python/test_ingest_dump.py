@@ -191,8 +191,8 @@ def _identify(data: bytes) -> dict:
 
 
 def test_hostile_header_fields_degrade_gracefully() -> None:
-    """Regressions: a NULL import-name RVA must not resolve to the DOS header ("MZ"), a dynamic table
-    cut short by EOF keeps the entries read before the cut, and over-deep JSON never aborts."""
+    """A NULL import-name RVA must not resolve to the DOS header ("MZ"), a dynamic table cut short by
+    EOF keeps the entries read before the cut, and over-deep JSON never aborts."""
     pe = bytearray(build_pe64())
     struct.pack_into("<I", pe, 0x400 + 12, 0)  # descriptor 0 (file offset 0x400): Name = 0
     info = _identify(bytes(pe))["pe"]
@@ -260,12 +260,15 @@ def test_verify_ok_mismatch_missing(dump_root: Path, tmp_path: Path, capsys: pyt
     assert load(out)[0]["verify"]["counts"]["ok"] == 1
 
 
-def test_defender_threat_aborts_and_clean_is_recorded(dump_root: Path, tmp_path: Path, fake_defender) -> None:
+def test_defender_threat_aborts_and_clean_is_recorded(dump_root: Path, tmp_path: Path, fake_defender,
+                                                      capsys: pytest.CaptureFixture[str]) -> None:
     out = tmp_path / "analysis"
     threat = fake_defender(2)
     rc = idump.main(["--root", str(dump_root), "--out", str(out), "--defender-exe", str(threat), "--workers", "1"])
     assert rc == 2
     assert not (out / "manifest.json").exists()
+    # MpCmdRun exit 2 means "malware found" OR "scan errors": the message must not claim a threat outright.
+    assert "reported a threat or a scan error" in capsys.readouterr().err
     args = threat.with_suffix(".args").read_text(encoding="utf-8").splitlines()
     assert args == ["-Scan", "-ScanType", "3", "-File", str(dump_root.resolve()), "-DisableRemediation"]
 

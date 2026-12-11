@@ -1,5 +1,5 @@
 #pragma once
-// vi_telemetry: unelevated power / clock / utilisation sampler for the vi_tune track (Phase 1 wave 1).
+// vi_telemetry: unelevated power / clock / utilisation sampler for vi_tune.
 //
 // Every source runs on its own thread, stores QueryPerformanceCounter at call time, the source's OWN timestamp,
 // and RAW cumulative counters or gauges (never only rates). summarize() then integrates energy and busy time
@@ -17,10 +17,11 @@
 // zeros on this machine and MSR drivers (WinRing0) are banned. Throttle proxies only (IGCL limited flags +
 // throttleReasons, tdp vs request, PDH % Performance Limit, thermal-zone % Passive Limit).
 //
-// Hardware note: the package shares one 17-37 W budget between the P-cores, the LP-E island and the Arc 140V, so
-// the sampler itself costs package power. Its threads therefore run on the efficiency class with EcoQoS (they
-// only wait on timers and make short system calls). That overhead is NOT measured here: it is unmeasured until the
-// campaign's M3 run (EMI-only vs the full sampler, change in PKG W; docs/PHASE1_DESIGN.md "campaign").
+// Hardware note: the package shares one 17-37 W budget (Intel ARK; docs/KNOWLEDGE_INDEX.md §6.2 "Power") between the
+// P-cores, the LP-E island and the Arc 140V, so the sampler itself costs package power. Its threads therefore run on
+// the efficiency class with EcoQoS (they only wait on timers and make short system calls). That overhead is NOT
+// measured here: it is unmeasured until the campaign's M3 run (EMI-only vs the full sampler, change in PKG W;
+// docs/PHASE1_DESIGN.md "campaign").
 #include <cmath>
 #include <cstdint>
 #include <expected>

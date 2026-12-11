@@ -1,6 +1,7 @@
 # vi_capture tests (docs/PHASE1_DESIGN.md "capture" (6)). Correctness only, never timing.
 # MUST-RUN (config/must_run.json W1): test_capture_gold_etl, test_capture_privilege, test_capture_shims,
-# test_capture_stale_sessions; test_capture_live after OA-4 (exit 77 while live capture is not permitted).
+# test_capture_stale_sessions, test_capture_frames; test_capture_live after OA-4 (exit 77 while live capture is not
+# permitted).
 if(NOT TARGET vi_capture)
   return()
 endif()
@@ -22,7 +23,6 @@ vi_add_test(test_capture_shims SOURCES test_shims.cpp LIBS vi_capture LABELS uni
 vi_add_test(test_capture_stale_sessions SOURCES test_stale_sessions.cpp LIBS vi_capture LABELS unit capture)
 
 # CSV / windows / summary / drain criterion / start() validation over synthetic records (no ETW, no PresentMon).
-# Not in config/must_run.json (the design lists 5 capture tests); it runs in every build.
 vi_add_test(test_capture_frames SOURCES test_frames.cpp LIBS vi_capture LABELS unit capture
             INCLUDES ${PROJECT_SOURCE_DIR}/src/capture)
 

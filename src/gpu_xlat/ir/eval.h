@@ -1,7 +1,6 @@
 #pragma once
 // Bit-exact evaluation of the pure integer / bit-movement IR operations on one lane. Shared by constant propagation
 // (passes.cpp) and the interpreter, so a folded constant and an interpreted value can never disagree.
-#include <bit>
 #include <cstdint>
 
 #include "vi/gpu_xlat/ir.h"

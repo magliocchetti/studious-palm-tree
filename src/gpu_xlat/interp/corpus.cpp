@@ -1,7 +1,6 @@
 // The gfx1030 corpus contract (tests/gpu_corpus): manifest launch facts, input generators and a one-call run, shared
 // by the interpreter tests and the backend's GPU-vs-interpreter comparison.
 #include <bit>
-#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <limits>

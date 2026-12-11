@@ -203,8 +203,12 @@ def test_defender_threat_can_never_be_forced(layout, fake_defender) -> None:
     assert audit(layout, "flagged", "--defender", "--defender-exe", str(threat)) == 1
     rep = report(layout, "flagged")
     assert "defender_threat" in rules(rep, "HIGH") and rep["defender"]["exit_code"] == 2
+    # MpCmdRun exit 2 means "malware found" OR "scan errors": the text must not claim a threat outright.
+    msg = next(f["message"] for f in rep["findings"] if f["rule"] == "defender_threat")
+    assert "threat or a scan error" in msg
     assert threat.with_suffix(".args").read_text(encoding="utf-8").splitlines()[:4] == ["-Scan", "-ScanType", "3", "-File"]
     assert promote(layout, "flagged", "--force", "--justification", "please") == 1
+    assert "threat or a scan error" in log_records(layout)[-1]["reason"]
     assert (layout["q"] / "flagged").is_dir()
     clean = fake_defender(0)
     assert audit(layout, "flagged", "--defender", "--defender-exe", str(clean)) == 0
@@ -440,12 +444,12 @@ def test_symlinks_are_reported_not_followed(layout) -> None:
 
 
 def test_promote_accepts_report_path_redacted_to_repo_root(layout, monkeypatch) -> None:
-    # Regression (wave 0): write_report() redacts the repo root to "<repo>", so for a tree audited
-    # inside the repository the stored path never equals the real directory. Simulate that by making
-    # the tmp layout the "repo root" for redaction purposes.
+    # write_report() redacts the repo root to "<repo>", so for a tree audited inside the repository
+    # the stored path never equals the real directory. Simulate that by making the tmp layout the
+    # "repo root" for redaction purposes.
     root = layout["tmp"]
 
-    def redact(text: str) -> str:
+    def redact(text: str, target: Path | None = None) -> str:
         for form in (str(root), str(root).replace("\\", "\\\\"), root.as_posix()):
             text = text.replace(form, "<repo>")
         return text
@@ -494,3 +498,84 @@ def test_redact_paths_covers_repr_escaped_paths_inside_json() -> None:
         red = ar._redact_paths(text)
         assert str(root).lower() not in red.lower().replace("\\\\\\\\", "\\").replace("\\\\", "\\"), red
         assert "<repo>" in red
+
+
+def _fake_home(monkeypatch: pytest.MonkeyPatch, home: Path) -> None:
+    for var in ("USERPROFILE", "HOME"):
+        monkeypatch.setenv(var, str(home))
+
+
+def _leaks(text: str, root: Path) -> bool:
+    """True when `root` appears in `text` in any spelling (raw, posix, JSON- or repr-escaped)."""
+    flat = text.lower().replace("\\\\\\\\", "\\").replace("\\\\", "\\")
+    return str(root).lower() in flat or root.as_posix().lower() in flat
+
+
+def test_audit_outside_repo_redacts_the_target_in_report_log_and_console(layout, monkeypatch, capsys,
+                                                                         fake_defender) -> None:
+    """`audit <name> --path <dir>` on a clone outside the repository: the written report, the log
+    record and the console name the clone "<target>", never its absolute path."""
+    _fake_home(monkeypatch, layout["tmp"] / "profile")  # the clone is not under this profile
+    clone = layout["tmp"] / "elsewhere" / "clone"
+    make_clean(clone)
+    capsys.readouterr()
+    assert audit(layout, "outside", "--path", str(clone), "--defender",
+                 "--defender-exe", str(fake_defender(0))) == 0
+    out = capsys.readouterr()
+    text = (layout["reports"] / "outside.json").read_text(encoding="utf-8")
+    rep = json.loads(text)
+    assert rep["path"] == "<target>" and rep["defender"]["target"] == "<target>"
+    assert log_records(layout)[-1]["path"] == "<target>"
+    assert "(<target>)" in out.out
+    for written in (text, layout["log"].read_text(encoding="utf-8"), out.out, out.err):
+        assert not _leaks(written, clone), written
+
+
+def test_user_profile_is_redacted_to_home_and_promote_still_matches(layout, monkeypatch, capsys) -> None:
+    """Everything under the user profile (taken from the environment) is written and printed as
+    "<home>/...", and promote still recognizes the report of its quarantine directory."""
+    _fake_home(monkeypatch, layout["tmp"])
+    make_clean(layout["q"] / "homed")
+    assert audit(layout, "homed") == 0
+    rep = report(layout, "homed")
+    assert rep["path"].startswith("<home>") and rep["path"].endswith("homed")
+    assert log_records(layout)[-1]["report"].startswith("<home>")
+    assert promote(layout, "homed") == 0
+    assert (layout["tp"] / "homed" / "README.md").is_file()
+    rec = log_records(layout)[-1]
+    assert rec["event"] == "promote" and rec["to"].startswith("<home>")
+    # a sibling whose name extends the profile directory's name does not show that name either
+    sibling = layout["tmp"].with_name(layout["tmp"].name + ".old") / "file"
+    assert not _leaks(ar._redact_paths(json.dumps({"p": str(sibling)})), layout["tmp"])
+    out = capsys.readouterr()
+    for written in ((layout["reports"] / "homed.json").read_text(encoding="utf-8"),
+                    layout["log"].read_text(encoding="utf-8"), out.out, out.err):
+        assert not _leaks(written, layout["tmp"]), written
+
+
+def test_promote_console_messages_use_display_paths(layout, monkeypatch, capsys) -> None:
+    _fake_home(monkeypatch, layout["tmp"])
+    assert promote(layout, "missing") == 2
+    err = capsys.readouterr().err
+    assert "not in quarantine: <home>" in err and not _leaks(err, layout["tmp"])
+    make_clean(layout["q"] / "dup")
+    assert audit(layout, "dup") == 0
+    (layout["tp"] / "dup").mkdir()
+    capsys.readouterr()
+    assert promote(layout, "dup") == 1
+    err = capsys.readouterr().err
+    assert "destination already exists: <home>" in err and not _leaks(err, layout["tmp"])
+    assert log_records(layout)[-1]["reason"].startswith("destination already exists: <home>")
+
+
+def test_redaction_target_is_only_an_outside_non_quarantine_directory(tmp_path: Path) -> None:
+    q = tmp_path / "q" / "name"
+    assert ar._redaction_target(q, q) is None                       # the quarantine directory itself
+    assert ar._redaction_target(ar.ROOT / "build" / "x", q) is None  # inside the repository: "<repo>/..."
+    assert ar._redaction_target(tmp_path / "clone", q) == (tmp_path / "clone").resolve()
+    # A filesystem root names no user; redacting its raw form ("E:\") would eat the backslash of a
+    # JSON escape and corrupt the written report.
+    root = Path(tmp_path.resolve().anchor)
+    assert ar._redaction_target(root, q) is None
+    text = json.dumps({"excerpt": f'copy {root.drive}"x" now', "note": f"{root.drive}\nnext"}, indent=1)
+    assert json.loads(ar._redact_paths(text, ar._redaction_target(root, q))) == json.loads(text)

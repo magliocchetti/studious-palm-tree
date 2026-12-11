@@ -47,8 +47,8 @@ struct Services {
 
 // Elevation through `s.elevation`, failing closed (an error counts as elevated).
 bool is_elevated(const Services& s);
-// Registers every vi_tune restorer (settings_file) and the procctl ones (process_state, power_mode) on the journal:
-// call before UndoJournal::restore_all() (wave-1 procctl note).
+// Registers every vi_tune restorer (settings_file) and the procctl ones (process_state, power_mode) on the journal.
+// Call it before UndoJournal::restore_all(): an entry whose kind has no registered restorer stays pending.
 void register_restorers(UndoJournal& journal, std::shared_ptr<IFileSystem> fs,
                         std::shared_ptr<procctl::PowerApi> power_api = procctl::system_power_api());
 

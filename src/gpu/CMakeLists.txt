@@ -29,7 +29,7 @@ set(VI_GPU_SHADER_LIST
 
 set(VI_GPU_SHADER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/shaders)
 set(VI_GPU_SHADER_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated/vi_gpu_shaders)
-# cmake/ViShaders.cmake: the Phase 0 loop, unchanged (generated headers are byte-identical).
+# vi_compile_hlsl: cmake/ViShaders.cmake.
 vi_compile_hlsl(VI_GPU_SHADER_HEADERS
   GEN_DIR ${VI_GPU_SHADER_GEN_DIR}
   SOURCE_DIR ${VI_GPU_SHADER_DIR}

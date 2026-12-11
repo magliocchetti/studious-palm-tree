@@ -828,7 +828,7 @@ def emit(model: Model, type_ids: list[str], source_file: str, digest: str) -> st
         type_rows.append(f"{{{cstr(t)}, {first}, {len(runs)}, {'true' if partitioned else 'false'}}}")
     array("PredefRun", "kPredefined", run_rows)
     array("OperandTypeInfo", "kOperandTypes", type_rows)
-    w(f"static_assert(std::size(kOperandTypes) == kOperandTypeCount);")
+    w("static_assert(std::size(kOperandTypes) == kOperandTypeCount);")
     w("")
     w("constexpr Tables kTables{")
     for name, val in (("architecture", model.architecture), ("source_file", source_file),

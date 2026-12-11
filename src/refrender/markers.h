@@ -29,6 +29,8 @@ class PmMarkers {
   vi::json::Value describe() const;
 
  private:
+  void count_event(unsigned long status);  // one event written; status = the provider's ULONG result
+
   void* ctx_ = nullptr;  // PresentMonProvider*
   bool enabled_ = false;
   uint64_t events_ = 0;

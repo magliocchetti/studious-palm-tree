@@ -1,33 +1,54 @@
-# Scope boundary & legal context
+# Scope boundary and legal context
 
-This file records *why* the project is title-agnostic, so later sessions don't drift.
+This file records what studious-palm-tree may and may not use or do, and why, so that later work
+does not drift. The code is title-agnostic: a game is described by a data manifest in
+`config/games/`, never by code. For example, GTA VI's official PC release needs a new manifest that
+cites its settings path, not a new build of this project.
 
 ## What this project is
 
-A native Windows 11 runtime + x86-64 binary-analysis toolkit, characterized and tuned for one
-machine (Core Ultra 7 258V / Arc 140V / 32 GB UMA). It is general-purpose technology in the same
-category as open-source emulators and compatibility layers: hardware probing, a D3D12/Xe2 backend,
-a hybrid-core job system, guest memory management, ELF/PE loaders, CFG recovery, ISA-compatibility
-patching, a C++ lifter with differential testing, and file-inventory/doc-indexing tools.
+A Windows 11 toolkit characterised and tuned for one machine (Core Ultra 7 258V, Arc 140V, 32 GiB
+of shared memory), with two tracks:
 
-## Revision 2026-12-09: private now, public portfolio release when complete
+- **Track A, `vi_tune`:** measures frame times and power from outside a game (thermal throttling
+  only through proxies: this machine exposes no temperature sensor without admin rights) and finds
+  the best settings for this laptop with paired, repeated runs. It is validated on an in-tree D3D12
+  stand-in renderer and meant for official PC releases the owner owns. How it touches a game is
+  limited on purpose (see "How Track A touches a game" below).
+- **Track B, a console-translation study:** an x86-64 patcher and ISA bridge, and an RDNA2 shader
+  decoder → IR → interpreter → HLSL/DXIL backend. Its test inputs are created in this repository
+  (in-tree PE guests, random CPU states, and 15 original OpenCL kernels compiled with open-source
+  clang for gfx1030), plus this machine's own Windows `kernel32.dll` and `ntdll.dll`, read from
+  disk by the PE-parser and patcher tests. This is general-purpose technology in the same category
+  as open-source emulators and compatibility layers; it translates no console title and contains no
+  console SDK material.
 
-The repo is private today (verified via the GitHub API) and will be made public once the work is
-complete. Everything is therefore written to be publishable at every commit. Rules about *what
-material may be used at all* do not depend on visibility.
+## Visibility and licence
+
+**Revision 2026-12-09: private now, public portfolio release when complete.** The repository was
+private when checked through the GitHub API on 2026-12-09, and it will be made public when the work
+is complete; the owner decides when (checklist at the end). Everything is therefore written to be
+publishable at every commit. Rules about *what material may be used at all* do not depend on
+visibility.
+
+**Licence (chosen 2026-12-11):** code under Apache-2.0 (`LICENSE`, attribution in `NOTICE`);
+documentation and measurement data under CC BY 4.0 (`NOTICE`, `README.md`); citation metadata in
+`CITATION.cff`; third-party components in `THIRD_PARTY_NOTICES.md`.
 
 ### Allowed
+
 1. **GPL/copyleft projects may be read for ideas, never copied.** Publishing would trigger
    copyleft obligations, so KytyPS5, AnyPS5, shadPS4, SharpEmu, Prosperity, WinDurango, XValkyrie
    and Cxbx-Reloaded are architecture references only (cited in docs); all code here is original
-   (planned license: Apache-2.0). Permissive code may be reused with notices kept. Their prebuilt
-   binaries and auto-updaters are never run.
+   and licensed Apache-2.0. Permissive code may be reused with its licence notice kept and recorded
+   in `THIRD_PARTY_NOTICES.md`. Their prebuilt binaries and auto-updaters are never run.
 2. **Title-specific work on games the owner legitimately owns** — e.g. tuning an official PC
    release on this hardware from outside the process. No game assets/data/logos are committed;
    game names appear only as compatibility targets ("works with"), never in the project's branding.
 3. **Unlicensed-but-public code (e.g. CodeWalker)** may be read for understanding; not copied.
 4. **Public `microsoft/GDK`:** the owner's call — downloading it means accepting Microsoft's GDK
-   EULA (which binds on download). Microsoft Learn docs remain the default.
+   EULA (which binds on download). Microsoft Learn docs remain the default; so far the GDK is
+   referenced by URL only (`security/DEPENDENCY_AUDIT.md` §3).
 
 ### Hard lines (unchanged)
 1. **No leaked or pirated game builds** — including the leaked GTA VI Xbox Series build that every
@@ -42,9 +63,24 @@ material may be used at all* do not depend on visibility.
    (SELF, PKG, XVD) and reports them; it contains no decryption code.
 
 Malware scanning ("biohazard-lab" hygiene) is applied to *everything* that enters the machine, but
-it addresses infection risk only — it cannot make unlawfully obtained material usable.
+it addresses infection risk only — it cannot make unlawfully obtained material usable. Reference
+documents indexed with provenance `licensed-confidential` are never read (`CLAUDE.md`).
+
+## How Track A touches a game
+
+The rules below are enforced in code, so a reader can check them rather than trust them.
+
+| Area | Rule | Where it is enforced |
+|---|---|---|
+| Settings | Only the game's own settings files are changed, and only knobs that learn mode observed on this machine (or that the in-tree renderer defines) may be written; a fact from a cited source alone is never writable, and unverified leads are read-only. Every change is journaled before it is made and can be undone (`vi_tune recover`). | provenance rules in `src/tune/include/vi/tune/manifest.h`; manifests in `config/games/`; `src/tune` settings transactions and undo journal |
+| Launch | A title with kernel anti-cheat is never launched directly: the manifest loader rejects a kernel-anti-cheat manifest with a direct launch mode or a process tier above T2. The GTA V manifests use the `manual` mode (the owner presses Play in the platform launcher) and mark GTA Online `forbidden_for_sweeps`. A platform-URI launch never obtains a process handle, and `vi_tune` refuses to launch anything while elevated. Direct launch is only for programs without anti-cheat, such as the stand-in renderer. | `src/tune/include/vi/tune/manifest.h`; `config/games/gtav_*.json`; `src/procctl/include/vi/procctl/launch.h` |
+| Process control | Limited rights only. Anti-cheat titles are capped at tier T2 (query plus `SetProcessDefaultCpuSets`). No tier holds VM read/write/operation, thread-creation, handle-duplication or suspend/resume rights; procctl never enables the debug privilege, never opens threads of other processes, never uses hard affinity or undocumented registry keys. | `src/procctl/include/vi/procctl/procctl.h` (rights checked by `static_assert`) |
+| Measurement | Frame times come from ETW events (Intel's MIT-licensed PresentMon `PresentData` library) and power from OS and driver telemetry without admin rights. Nothing reads or writes game memory, and nothing is injected into a game. | `src/capture`, `src/telemetry` |
+| Other processes | Background shaping and power-mode changes stay off unless the owner opts in for a run or sweep, and a dry-run diff is shown first; system, input and anti-cheat processes are never shaped. | `vi_tune --shape`, `--power-mode`; `src/procctl/include/vi/procctl/shaper.h` |
 
 ## Rejected inputs from the original (LLM-generated) brief
+
+Repository verdicts in full: `docs/KNOWLEDGE_INDEX.md` §4.
 
 | Item | Finding (2026-12-09, GitHub API) |
 |---|---|
@@ -56,18 +92,69 @@ it addresses infection risk only — it cannot make unlawfully obtained material
 
 ## Practical facts that matter regardless of legality
 
-* GTA VI shipped 2026-11-19 on PS5 and Xbox Series X|S only; no PC version announced (a Q1 2027
-  window is press rumor only). An official PC release will outperform any port on this laptop.
-* No public method decrypts retail Xbox Series X|S packages; PS5 dumping requires a jailbroken
-  console on exploitable firmware.
-* This laptop's GPU is ~2.6× weaker in FP32 and ~3.3× lower in memory bandwidth than a PS5
-  (`docs/ARCHITECTURE.md` §2). Even a working translation layer cannot make a 30 fps PS5 workload
-  "ultra-smooth" here.
+As of 2026-12-09; sources in `docs/KNOWLEDGE_INDEX.md` §6.
+
+* GTA VI shipped on 2026-11-19 on PS5 and Xbox Series X|S only. No PC version had been announced
+  (a Q1 2027 window was unconfirmed press reporting). This project waits for the official PC
+  release; it supports no other way of running the game on this laptop.
+* There is no public way to decrypt retail Xbox Series X|S packages, and running PS5 titles outside
+  the console needs decrypted dumps from jailbroken consoles.
+* On paper the PS5 GPU has 2.6× this laptop's FP32 throughput (10.28 vs 3.99 TFLOPS) and 3.3× its
+  memory bandwidth (448 vs 136.5 GB/s); the best FP32 rate measured here is 2.54 TFLOPS
+  (`config/hardware_profile.json`). By these numbers, even a working translation layer could not
+  make a 30 fps PS5 workload run smoothly here at console settings (reasoning, not a measurement).
 
 ## Before the repository goes public (checklist)
-- [ ] Choose the license (recommended Apache-2.0) and add `LICENSE` + `THIRD_PARTY_NOTICES.md`.
-- [ ] Rename the project to neutral branding (no "VI"/"GTA"/Rockstar marks in name, logo or repo).
-- [ ] Commit identity: use the GitHub `noreply` address (rewrite history before first public push).
-- [ ] `git log -p` sweep: no secrets, no local paths with personal data, no vendor PDFs/SDK binaries.
-- [ ] Re-run `security/audit_repo.py --path .` on the repo itself; zero HIGH findings.
-- [ ] CI (GitHub Actions, windows-latest): build + CPU-only tests; GPU tests documented as local-only.
+
+The owner decides when to make the repository public. Status on 2026-12-11:
+
+- [x] **Licence.** Apache-2.0 for code (`LICENSE`, `NOTICE`), CC BY 4.0 for documentation and
+  measurement data (`NOTICE`, `README.md`), `CITATION.cff`, `THIRD_PARTY_NOTICES.md`.
+- [x] **Neutral name.** The repository and the code are named studious-palm-tree (commit
+  `3040149`); no "VI", "GTA" or Rockstar mark in the name, and there is no logo. The `vi_` code
+  prefix and the `VI_*` build options are kept from the working title VI-NATIVE (`README.md`
+  explains this). `README.md` and `NOTICE` state that the project is not affiliated with the
+  trademark owners. Before the flip, `git grep -n -i "vi-native"` should list only historical
+  records and the hash-locked corpus shim `tests/gpu_corpus/vi_amdgcn.h`.
+- [x] **No game assets.** Tracked files include no images or game file formats (`git ls-files`,
+  checked on 2026-12-11); game manifests ship only facts with a cited source, plus leads marked
+  unverified and read-only.
+- [x] **Commit identity.** All 12 commits on all branches use the GitHub `noreply` address as
+  author and committer (`git log --all --format='%ae|%ce'`, checked on 2026-12-11). Keep it for new
+  commits.
+- [ ] **History sweep.** A pattern pre-check of `git log --all -p` on 2026-12-11 found no
+  `C:\Users\...` path other than placeholders, no match for common token and private-key patterns
+  (GitHub tokens, AWS access keys, PEM private keys, Slack tokens), no secret-like file names, and,
+  as the only binary files ever committed, the 15 gfx1030 corpus objects in `tests/gpu_corpus/out/`
+  (built from the repository's own kernels). Still open: a full read of `git log -p` for secrets,
+  personal data, vendor documents and SDK binaries, and a decision on the superseded
+  `wip/phase1-wave1` branch, which is still on the remote.
+- [ ] **Self-audit.** Audit a fresh clone, so that only committed files are scanned (the audit
+  walks the whole directory, which in the working tree includes `third_party/` and `build/`). The
+  tool writes and prints paths redacted: the repository root as `<repo>`, an audited directory
+  outside the repository as `<target>` and the user profile directory as `<home>`, so no absolute
+  user path reaches the report wherever the clone sits. The git-ignored `build/` keeps the clone
+  out of `git status`. The report and log entry it writes under `security/` are the record to
+  commit:
+
+  ```bash
+  git clone --no-local . build/spt-audit
+  .venv/Scripts/python.exe -I security/audit_repo.py audit studious-palm-tree --path build/spt-audit
+  rm -rf build/spt-audit
+  ```
+
+  A trial run on commit `3040149` (2026-12-11, report kept outside the repository) found 71 HIGH,
+  61 MEDIUM and 22 LOW findings in 669 files. Every HIGH finding was expected: 43 are the audit
+  tool's own detection patterns (`security/audit_repo.py`), 8 its test fixtures
+  (`tests/python/test_audit_repo.py`), 1 a rule description in `security/README.md`, 4 quotations
+  of third-party findings in committed reports (`security/audit_reports/`), and 15 the gfx1030
+  corpus objects. The MEDIUM findings include this project's own `CLAUDE.md` (an agent-instruction
+  file). Goal: no HIGH finding without a written explanation.
+- [ ] **CI.** There is no CI configuration yet (no `.github/workflows/`). Plan: GitHub Actions on a
+  Windows runner that fetches dependencies, builds, and runs the tests that need neither the
+  Arc GPU nor live ETW capture; GPU and live-capture tests stay documented as local-only. The ctest
+  labels `gpu` and `live` mark such tests; confirm that every one carries a label before relying
+  on them. Whether hosted Windows runners provide the MSVC toolset `tools/devenv.py` expects is
+  (unverified).
+- [ ] **Make the repository public** — the owner's decision. Afterwards, check that GitHub shows
+  the licence and "Cite this repository".

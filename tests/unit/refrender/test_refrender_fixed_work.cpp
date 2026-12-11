@@ -100,8 +100,8 @@ VI_TEST(outputs_written_and_headless_needs_a_count) {
   VI_CHECK_EQ(u.exit_code, kExitUsage);
 }
 
-// Out-of-range fixed-work options are usage errors before any GPU work. (An unbounded max_seconds used to overflow
-// the QPC tick conversion and "time out" before the first frame.)
+// Out-of-range fixed-work options are usage errors before any GPU work. (An unbounded max_seconds would overflow the
+// QPC tick conversion and "time out" before the first frame.)
 VI_TEST(out_of_range_run_options_are_usage_errors) {
   ensure_test_data_dir();
   auto code = [](RunOptions o) { return run(o).exit_code; };

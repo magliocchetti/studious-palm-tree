@@ -2,9 +2,9 @@
 #include "vi/tune/settings_txn.h"
 
 #include <algorithm>
-#include <cwctype>
 #include <sstream>
 
+#include "tune_util.h"
 #include "vi/core/fs.h"
 #include "vi/core/json_read.h"
 #include "vi/core/log.h"
@@ -21,13 +21,9 @@ namespace {
 
 std::string file_name_of(const std::filesystem::path& p) { return vi::to_utf8(p.filename().wstring()); }
 
-std::wstring lower(std::wstring s) {
-  for (wchar_t& c : s) c = static_cast<wchar_t>(std::towlower(c));
-  return s;
-}
-
+// An image name in the form matching_processes compares: lower case, without a trailing ".exe".
 std::wstring strip_exe(std::wstring s) {
-  s = lower(std::move(s));
+  s = detail::lower(std::move(s));
   if (s.size() > 4 && s.ends_with(L".exe")) s.resize(s.size() - 4);
   return s;
 }

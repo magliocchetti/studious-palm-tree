@@ -19,7 +19,8 @@ struct XessProbeOptions {
 };
 
 // `device` may be null: a private device is then created with create_d3d12_context().
-// Output: {"sdk_layout", "sr": {...}, "fg": {...}, "xell": {...}, "dx11_dll": {...}}
+// Output: {"available", "sdk_dir_dlls": [...], "device_error"?, "sr": {...}, "fg": {...}, "xell": {...}};
+// built without the XeSS SDK headers: {"available": false, "reason"}.
 json::Value probe_xess(ID3D12Device* device, const XessProbeOptions& opt = {});
 
 }  // namespace vi::gpu_ext

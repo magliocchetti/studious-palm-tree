@@ -1,7 +1,7 @@
 // Windowed smoke run (needs the interactive desktop; exits 77 without one): 120 frames through the DXGI present
 // path give 120 CSV rows with strictly increasing qpc_present_begin, and summary.json carries every summary key.
 // The window is small, shown without activation (never steals focus) and lives for about two seconds.
-// A second case drives the frame-generation seams wave 3 relies on (XeSS-FG + XeLL) with test features: the latency
+// A second case drives the frame-generation seams XeSS-FG + XeLL rely on with test features: the latency
 // hook exists before the swap chain and is shut down after the present path, and every present receives a HUD-less
 // colour in the back-buffer format plus the camera, jitter, reset flag and resource state XeSS-FG needs.
 #include <cctype>

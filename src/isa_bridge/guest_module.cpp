@@ -86,7 +86,7 @@ Result<std::vector<uint8_t>> encode_stub(uint64_t info) {
     return make_error("cannot encode an import stub");
   return out;
 }
-constexpr uint64_t kStubSlot = 32;
+constexpr uint64_t kStubSlot = 32;  // bytes reserved per import stub (encode_stub emits at most 10 + 10 + 2)
 
 uint32_t section_protection(uint64_t characteristics) {
   if (characteristics & IMAGE_SCN_MEM_EXECUTE) return PAGE_EXECUTE_READ;

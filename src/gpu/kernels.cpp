@@ -192,7 +192,7 @@ void bind_compute(ID3D12GraphicsCommandList* cl, const RootSignature& rs, ID3D12
 void record_transform(ID3D12GraphicsCommandList* cl, const RootSignature& rs, ID3D12PipelineState* transform_pso,
                       const NullBindings& nulls, uint32_t count, uint32_t mul, uint32_t add, uint32_t mode,
                       D3D12_GPU_VIRTUAL_ADDRESS src, D3D12_GPU_VIRTUAL_ADDRESS dst) {
-  constexpr uint32_t kGroup = 256;              // VI_CS_GROUP
+  constexpr uint32_t kGroup = compute_root::kGroupSize;
   constexpr uint32_t kMaxGroups = D3D12_CS_DISPATCH_MAX_THREAD_GROUPS_PER_DIMENSION;
   constexpr uint32_t kChunk = kGroup * kMaxGroups;
   bool first = true;

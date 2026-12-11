@@ -1,6 +1,7 @@
 # vi_capture: per-frame present timing from ETW through a pinned, hash-verified subset of Intel's PresentMon
 # (MIT) compiled from third_party/GameTechDev__PresentMon (docs/PHASE1_DESIGN.md "capture").
-#   vi_pm_presentdata, vi_pm_metrics   vendored code, compiled from <build>/pm_subset (cmake/ViPresentData.cmake)
+#   vi_pm_presentdata, vi_pm_metrics   vendored code, compiled from <build>/pm_subset
+#                                      (src/capture/cmake/ViPresentData.cmake)
 #   vi_capture_pm_adapter (OBJECT)     our code that includes PresentData / mc headers (pm_adapter/*.cpp)
 #   vi_capture (STATIC)                public API (include/vi/capture), vi_build_flags, no PresentMon types
 #   vi_capture (executable)            the CLI, tool/main.cpp (output name vi_capture.exe)
@@ -20,7 +21,7 @@ add_library(vi_capture STATIC
   summary.cpp)
 target_include_directories(vi_capture PUBLIC include PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 # advapi32: token queries, QueryAllTracesW / ControlTraceW. Import libraries of OS components only.
-# vi_build_flags also arrives through vi_core (PUBLIC); named here because the design lists it.
+# vi_build_flags also arrives through vi_core (PUBLIC); it is listed here as well to keep the flags explicit.
 target_link_libraries(vi_capture PUBLIC vi_core PRIVATE vi_build_flags vi_runtime advapi32)
 
 if(VI_CAPTURE_HAVE_PM)

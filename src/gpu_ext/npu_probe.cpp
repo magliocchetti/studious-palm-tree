@@ -21,6 +21,8 @@ namespace {
 
 using Microsoft::WRL::ComPtr;
 
+constexpr uint32_t kIntelVendorId = 0x8086;  // PCI vendor ID
+
 struct AttrDesc {
   const GUID* guid;
   const char* name;
@@ -261,7 +263,7 @@ json::Value probe_npu() {
     aj["npu_reason"] = hw_npu ? "DXCORE_HARDWARE_TYPE_ATTRIBUTE_NPU"
                        : (ml && !gfx) ? "GENERIC_ML without D3D12_GRAPHICS (compute-only MCDM)"
                                       : "not an NPU";
-    const bool ai_boost = vendor == 0x8086 && desc && desc->find("AI Boost") != std::string::npos;
+    const bool ai_boost = vendor == kIntelVendorId && desc && desc->find("AI Boost") != std::string::npos;
     aj["intel_ai_boost"] = ai_boost;
     if (is_npu && !out.find("npu")->is_object()) {
       out["npu_found"] = true;

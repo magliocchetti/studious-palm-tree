@@ -31,6 +31,7 @@ inline constexpr UINT kSrv = 1;           // root SRV (raw buffer), t0
 inline constexpr UINT kUav = 2;           // root UAV (raw buffer), u0
 inline constexpr UINT kCbv = 3;           // root CBV, b1
 inline constexpr UINT kNumConstants = 8;
+inline constexpr uint32_t kGroupSize = 256;  // threads per group of the 1D kernels: VI_CS_GROUP in common.hlsli
 }  // namespace compute_root
 RootSignature create_compute_root_signature(ID3D12Device* device);
 

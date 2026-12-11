@@ -4,30 +4,14 @@
 #include <stdexcept>
 #include <system_error>
 
+#include "exe_dir.h"
 #include "vi/core/win.h"
 
 namespace vi::refrender::xess_sdk {
 
-namespace {
-
-std::filesystem::path exe_dir() {
-  std::wstring buf(MAX_PATH, L'\0');
-  for (;;) {
-    const DWORD n = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
-    if (n == 0) return {};
-    if (n < buf.size()) {
-      buf.resize(n);
-      return std::filesystem::path(buf).parent_path();
-    }
-    buf.resize(buf.size() * 2);
-  }
-}
-
-}  // namespace
-
 FeatureAvailability dll_next_to_exe(const wchar_t* dll) {
   std::error_code ec;
-  if (std::filesystem::is_regular_file(exe_dir() / dll, ec)) return {};
+  if (std::filesystem::is_regular_file(detail::exe_dir() / dll, ec)) return {};
   return {false, vi::to_utf8(dll) + " not found next to the executable"};
 }
 

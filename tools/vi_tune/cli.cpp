@@ -6,7 +6,6 @@
 #include <sstream>
 
 #include "commands.h"
-#include "vi/core/fs.h"
 #include "vi/core/win.h"
 #include "vi/tune/settings_txn.h"
 
@@ -111,9 +110,10 @@ namespace {
 
 // Retries failed writes and removals. vi::fs::atomic_write replaces through ReplaceFileW, which fails with
 // ERROR_UNABLE_TO_REMOVE_REPLACED (1175) or a sharing violation while another process briefly holds the target open:
-// observed on this machine during sweeps, most likely Defender's real-time scan of the file vi_tune just wrote. Both
-// operations leave the target intact on failure and are idempotent, so retrying is safe; a write that still fails after
-// ~3 s is reported as before.
+// observed on this machine during sweeps, most likely Defender's real-time scan of the file vi_tune just wrote.
+// atomic_write already retries those two errors for about 2 s per call; this layer adds ~3 s of backoff for every
+// error and covers remove(), so a target held throughout gives up after about 20 s. Both operations are idempotent
+// and a failed call leaves nothing that a repeat cannot finish (fs.h lists the cases), so retrying is safe.
 class RetryingFileSystem final : public IFileSystem {
  public:
   RetryingFileSystem(std::shared_ptr<IFileSystem> inner, std::shared_ptr<IClock> clock)
@@ -217,6 +217,12 @@ std::vector<std::string> list_game_ids(Env& e) {
   return ids;
 }
 
+std::string journal_entry_label(const JournalEntry& e) {
+  if (e.kind == kJournalKindSettingsFile)
+    return vi::to_utf8(std::filesystem::path(vi::to_wide(e.key)).filename().wstring());
+  return e.key;
+}
+
 // ---- run specs ----------------------------------------------------------------------------------------------------
 const std::vector<std::string_view> kRunSpecValues = {"launch-mode", "frames", "seconds", "warmup",
                                                       "capture",     "power-mode", "cooldown"};
@@ -265,12 +271,17 @@ std::expected<RunSpec, TuneError> base_spec(const GameManifest& m, const Args& a
   r.proc_knobs = std::move(*pk);
   r.shape_background = a.has("shape");
   if (const std::string* pm = a.value("power-mode")) {
-    for (auto mode : {procctl::PowerMode::BestEfficiency, procctl::PowerMode::Balanced, procctl::PowerMode::BestPerformance})
-      if (*pm == procctl::to_string(mode)) r.power_mode = mode;
+    r.power_mode = parse_power_mode(*pm);
     if (!r.power_mode)
       return std::unexpected(make_error(ExitCode::usage, "--power-mode must be best_efficiency, balanced or best_performance"));
   }
   return r;
+}
+
+std::optional<procctl::PowerMode> parse_power_mode(std::string_view text) {
+  for (auto mode : {procctl::PowerMode::BestEfficiency, procctl::PowerMode::Balanced, procctl::PowerMode::BestPerformance})
+    if (text == procctl::to_string(mode)) return mode;
+  return std::nullopt;
 }
 
 std::expected<SettingsDelta, TuneError> settings_from_args(const GameManifest& m, const Args& a) {
@@ -404,6 +415,11 @@ int cmd_games(Context& ctx, std::span<const std::string> args) {
           << "; process tier cap " << procctl::to_string(m->anti_cheat.max_tier) << "\n";
   for (const LaunchMode& l : m->launch_modes)
     e.out() << "  launch mode " << l.name << ": " << to_string(l.kind) << (l.is_default ? " (default)" : "") << "\n";
+  e.out() << "  benchmark: " << to_string(m->benchmark.kind) << ", measured in " << m->benchmark.measure_unit;
+  if (m->benchmark.kind == BenchmarkKind::Cli && m->benchmark.measure_unit == "frames")
+    e.out() << "; ETW frame window: " << m->benchmark.window << " (benchmark.window)\n";
+  else
+    e.out() << " (a timed window: benchmark.window does not apply)\n";
   for (const SettingsFile& f : m->settings_files)
     e.out() << "  settings file " << f.role << ": " << to_string(f.format) << ", provenance " << to_string(f.provenance) << "\n";
   for (const Knob& k : m->knobs) {
@@ -429,6 +445,7 @@ std::string usage() {
          "  games list | games show <id> [--json]                    manifests, overlays and knob provenance\n"
          "  plan <game> [--set k=v]... [--knob k=v1,v2]... [--plan ofat|grid|halving] [--reps N] [--shape]\n"
          "       [--power-mode M] [--dry-run] [--json]               exact byte diff + sweep plan; applies nothing\n"
+         "       (plan is always a dry run: --dry-run is accepted and changes nothing)\n"
          "  run <game> [--set k=v]... [--proc k=v]... [--frames N | --seconds S] [--warmup N]\n"
          "       [--capture auto|etw|inproc] [--launch-mode L] [--shape] [--power-mode M] [--out DIR] [--json]\n"
          "  sweep <game> --plan ofat|grid|halving --knob k=v1,v2... [--reps N] [--budget-min M]\n"

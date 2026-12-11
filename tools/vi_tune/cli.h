@@ -1,11 +1,11 @@
 #pragma once
-// vi_tune command-line tool (docs/PHASE1_DESIGN.md "tune_cli"; wave-2 integration notes "tune_core -> tune_cli").
+// vi_tune command-line tool (docs/PHASE1_DESIGN.md "tune_cli").
 //
 //   vi_tune [--games-dir DIR] <command> ...   (vi_tune.exe only: DIR replaces config/games)
 //   vi_tune doctor [--json] [--strict] [--capture etw|inproc|auto]
 //   vi_tune games list | games show <id> [--json]
 //   vi_tune plan <game> [--set k=v]... [--knob k=v1,v2]... [--plan ofat|grid|halving] [--reps N] [--shape]
-//                [--power-mode M] [--dry-run] [--json] ...
+//                [--power-mode M] [--dry-run] [--json] ...   (always a dry run: --dry-run is accepted, changes nothing)
 //   vi_tune run <game> [--set k=v]... [--proc k=v]... [--frames N | --seconds S] [--capture auto|etw|inproc] ...
 //   vi_tune sweep <game> --plan ofat|grid|halving --knob k=v1,v2... [--reps N] [--budget-min M]
 //                [--objective smoothness|latency|efficiency|cadence_lock] [--capture auto|etw|inproc] [--frames N]

@@ -13,8 +13,9 @@
 //   PresentPath <- "frame_gen"  (off = plain DXGI present; on = a frame-generation present path)
 //   LatencyHook <- "xell"       (off = null hook; on = a latency SDK)
 //   Streamer    <- "streaming"  (off = null streamer; on = an asset streamer)
-// Wave-2 natives: native_upscaler, dxgi_present, null_latency, null_streamer. Wave 3 adds xess_sr, xefg, xell and
-// dstorage without editing core files; the settings schema picks them up at runtime.
+// The defaults need no SDK (features/native_upscaler.cpp, dxgi_present.cpp, null_latency.cpp, null_streamer.cpp); the
+// SDK-backed xess_sr, xefg, xell and dstorage register the same way, without edits to core files, and the settings
+// schema picks every registration up at run time.
 //
 // Lifecycle (renderer.cpp, setup() and run()), in this order:
 //   device created -> IUpscaler::attach -> IUpscaler::input_extent -> core textures, root signature, PSOs ->

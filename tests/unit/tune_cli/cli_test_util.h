@@ -38,9 +38,12 @@ inline std::string read_text(const std::filesystem::path& p) {
   return r ? *r : std::string();
 }
 
+// vi::fs::atomic_write itself retries a target that another process briefly holds (a scanner or an indexer reading
+// the file the test has just written).
 inline void write_text(const std::filesystem::path& p, std::string_view s) {
   std::filesystem::create_directories(p.parent_path());
-  if (!vi::fs::atomic_write(p, s)) throw std::runtime_error("cannot write a test file");
+  if (const auto w = vi::fs::atomic_write(p, s); !w)
+    throw std::runtime_error("cannot write a test file: " + w.error().message);
 }
 
 inline std::string file_sha256(const std::filesystem::path& p) { return vi::sha256_hex(read_text(p)); }

@@ -36,6 +36,15 @@ std::optional<std::wstring> env(const wchar_t* name) {
 
 std::atomic<uint32_t> g_tmp_counter{0};
 
+// WriteFile takes a DWORD length, so atomic_write() writes in chunks of at most kWriteChunkBytes; read_file() reads
+// through a kReadBufferBytes buffer.
+constexpr size_t kWriteChunkBytes = size_t{1} << 24;  // 16 MiB
+constexpr size_t kReadBufferBytes = size_t{64} << 10;  // 64 KiB
+
+// Replacing a target another process briefly holds: 40 x 50 ms, about 2 s, before the error is returned.
+constexpr int kReplaceAttempts = 40;
+constexpr DWORD kReplaceRetryMs = 50;
+
 }  // namespace
 
 std::expected<std::filesystem::path, Error> known_folder(KnownFolder folder) {
@@ -80,7 +89,7 @@ std::expected<void, Error> atomic_write(const std::filesystem::path& target, std
     if (!f) return std::unexpected(last_error("create " + u8(tmp)));
     size_t off = 0;
     while (off < bytes.size()) {
-      const DWORD chunk = static_cast<DWORD>(std::min<size_t>(bytes.size() - off, size_t{1} << 24));
+      const DWORD chunk = static_cast<DWORD>(std::min<size_t>(bytes.size() - off, kWriteChunkBytes));
       DWORD wrote = 0;
       if (!WriteFile(f.get(), bytes.data() + off, chunk, &wrote, nullptr) || wrote == 0) {
         Error e = last_error("write " + u8(tmp));
@@ -106,8 +115,17 @@ std::expected<void, Error> atomic_write(const std::filesystem::path& target, std
   if (attrs != INVALID_FILE_ATTRIBUTES) {
     // REPLACEFILE_WRITE_THROUGH is documented as "not supported", so no flags: the data was already
     // flushed through above, and ReplaceFileW preserves the target's identity attributes and ACLs.
-    if (ReplaceFileW(target.c_str(), tmp.c_str(), nullptr, 0, nullptr, nullptr)) return {};
-    const DWORD e = GetLastError();
+    // ERROR_UNABLE_TO_REMOVE_REPLACED and ERROR_SHARING_VIOLATION mean another process holds the target without
+    // delete sharing; on this machine that happens for a moment after a write (an on-access scan or an indexer).
+    // ReplaceFileW documents that both files keep their names after these errors, so the call is repeated for up
+    // to kReplaceAttempts x kReplaceRetryMs before the error is returned.
+    DWORD e = ERROR_SUCCESS;
+    for (int attempt = 1;; ++attempt) {
+      if (ReplaceFileW(target.c_str(), tmp.c_str(), nullptr, 0, nullptr, nullptr)) return {};
+      e = GetLastError();
+      if ((e != ERROR_UNABLE_TO_REMOVE_REPLACED && e != ERROR_SHARING_VIOLATION) || attempt == kReplaceAttempts) break;
+      Sleep(kReplaceRetryMs);
+    }
     if (e == ERROR_UNABLE_TO_MOVE_REPLACEMENT) {
       // Documented: without a backup name the replaced file no longer exists and the replacement still has
       // its temporary name. Finish the job with a plain rename.
@@ -140,7 +158,7 @@ std::expected<std::string, Error> read_file(const std::filesystem::path& path, s
   if (static_cast<uint64_t>(size.QuadPart) > max_bytes) return too_large();
   std::string out;
   out.reserve(static_cast<size_t>(size.QuadPart));
-  std::vector<char> buf(size_t{64} << 10);
+  std::vector<char> buf(kReadBufferBytes);
   for (;;) {
     DWORD got = 0;
     if (!ReadFile(f.get(), buf.data(), static_cast<DWORD>(buf.size()), &got, nullptr))

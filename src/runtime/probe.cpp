@@ -9,21 +9,13 @@
 #include <vector>
 
 #include "vi/core/log.h"
+#include "vi/core/win.h"
 #include "vi/runtime/cpuid.h"
 #include "vi/runtime/guest_memory.h"
 #include "vi/runtime/topology.h"
 
 namespace vi::runtime {
 namespace {
-
-std::string narrow(const wchar_t* w) {
-  if (!w) return {};
-  const int n = WideCharToMultiByte(CP_UTF8, 0, w, -1, nullptr, 0, nullptr, nullptr);
-  if (n <= 1) return {};
-  std::string s(static_cast<size_t>(n - 1), '\0');
-  WideCharToMultiByte(CP_UTF8, 0, w, -1, s.data(), n, nullptr, nullptr);
-  return s;
-}
 
 std::string guid_string(const GUID& g) {
   char b[64];
@@ -107,7 +99,7 @@ json::Value probe_power() {
     if (PowerReadFriendlyName(nullptr, scheme, nullptr, nullptr, nullptr, &size) == ERROR_SUCCESS && size >= sizeof(wchar_t)) {
       std::vector<wchar_t> name(size / sizeof(wchar_t) + 1, L'\0');
       if (PowerReadFriendlyName(nullptr, scheme, nullptr, nullptr, reinterpret_cast<UCHAR*>(name.data()), &size) == ERROR_SUCCESS)
-        v["active_scheme_name"] = narrow(name.data());
+        v["active_scheme_name"] = to_utf8(name.data());
     }
     LocalFree(scheme);
   }

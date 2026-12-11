@@ -1,6 +1,6 @@
 // test_procctl_power_mode_readonly: the user-configured power mode is only READ. The get calls succeed or report a
 // Win32 error; describe() (the dry run) never sets anything. The set/restore path runs only when the owner exports
-// VI_TEST_ALLOW_POWER_MODE=1 (nobody does in wave 1), otherwise that case is skipped.
+// VI_TEST_ALLOW_POWER_MODE=1, otherwise that case is skipped.
 #include <cstdio>
 #include <cstdlib>
 #include <memory>

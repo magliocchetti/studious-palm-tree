@@ -1,6 +1,5 @@
-# vi_gpu_xlat - Track B2: RDNA2 decoder + code-object reader (b2_decoder, wave 2); IR / interpreter (b2_ir,
-# wave 3) and DXIL backend (b2_backend, wave 4) extend it through the conventions below without editing this file
-# (docs/PHASE1_DESIGN.md, b2_decoder "CMAKE CONVENTIONS"):
+# vi_gpu_xlat - Track B2: RDNA2 decoder, code-object reader, IR / interpreter and DXIL backend. Components are added
+# by the conventions below, without editing this file (docs/PHASE1_DESIGN.md, b2_decoder "CMAKE CONVENTIONS"):
 #   * vi_gpu_xlat is a STATIC library of every src/gpu_xlat/<dir>/*.cpp except tool/;
 #   * tool/CMakeLists.txt, when it exists, is added as a subdirectory;
 #   * links vi_core and vi_runtime, plus vi_gpu and vi::dxc when those targets exist

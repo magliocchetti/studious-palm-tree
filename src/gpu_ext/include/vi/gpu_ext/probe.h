@@ -7,7 +7,7 @@
 //                         DirectStorage throughput and the 600 + 600 frame pacing run (creates a
 //                         visible, non-activating window).
 //
-// Output: {"schema", "d3d12", "xess", "directstorage", "npu", "frame_pacing"?}
+// Output: {"schema", "benchmarks", "d3d12", "xess", "directstorage", "npu", "frame_pacing"?}
 // Executables calling this must invoke VI_D3D12_AGILITY_SDK_EXPORTS() and vi_copy_runtime_dlls().
 #include "vi/core/json.h"
 #include "vi/gpu_ext/d3d12_context.h"

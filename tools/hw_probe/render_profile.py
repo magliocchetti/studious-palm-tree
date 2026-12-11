@@ -8,9 +8,9 @@ beyond display formatting.
 
 Phase 1 (hw_probe_p1): when the profile has a "phase1" object (hw_probe --only phase1, or a full
 run), its headline facts join the key-facts table and a "Phase 1 probe" section renders the
-displays, wave-size, groupshared and float observations. A profile without "phase1" renders
-exactly as before. PHASE1_* below is the phase1 schema: the ctest hw_probe_phase1_smoke
-(phase1_smoke.py) and tests/python/test_hw_probe_phase1.py both validate against it.
+displays, wave-size, groupshared and float observations; a profile without "phase1" gets neither.
+PHASE1_* below is the phase1 schema: the ctest hw_probe_phase1_smoke (phase1_smoke.py) and
+tests/python/test_hw_probe_phase1.py both validate against it.
 
     render_profile.py [--profile config/hardware_profile.json] [--out docs/HARDWARE_PROFILE.md]
     render_profile.py --profile <json> --check-phase1     # validate the phase1 keys only, write nothing
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # ---------------------------------------------------------------------------------------------- phase1 schema
 # Mirrors tools/hw_probe/phase1.h / phase1.cpp / phase1_gpu.cpp. Dotted paths are required when the
-# section's status is "ok"; a section whose wave-1 library was not linked must say "component absent".
+# section's status is "ok"; a section whose optional library was not linked must say "component absent".
 PHASE1_SCHEMA_ID = "studious-palm-tree/hw_probe_phase1/1"
 STATUS_OK, STATUS_ABSENT, STATUS_ERROR = "ok", "component absent", "error"
 PHASE1_COMPONENTS = ("capture", "telemetry", "procctl")
@@ -35,7 +35,7 @@ _WAVE_SHADER = ("profile", "attribute", "threads", *_KERNEL, "observed_lane_coun
                 "unwritten_threads", "lane_indices_valid")
 _DENORM = ("dxc_option", *_KERNEL, "results", "verdict")
 PHASE1_SECTIONS: dict[str, tuple[str | None, tuple[str, ...]]] = {
-    # section: (wave-1 component that provides it or None, required dotted paths when status == "ok")
+    # section: (optional component that provides it or None, required dotted paths when status == "ok")
     "capture": ("capture", (
         "privilege.level", "privilege.elevated", "privilege.perf_log_users_member", "privilege.admin_deny_only",
         "privilege.query_error", "privilege.owner_action", "presentmon_available", "presentmon_commit",
@@ -351,7 +351,10 @@ def render_phase1(p1: dict, out: list[str]) -> None:
 
 def render(prof: dict) -> str:
     """The whole HARDWARE_PROFILE.md text (deterministic: depends only on `prof`)."""
-    out = ["# HARDWARE PROFILE — Lenovo Yoga Slim 7i 14ILL10 (Core Ultra 7 258V / Arc 140V)",
+    # The model name is the measured Win32_ComputerSystem.SystemFamily when host_inventory recorded it.
+    family = dig(prof, "host_environment.system.SystemFamily")
+    model = family.strip() if isinstance(family, str) and family.strip() else "Yoga Slim 7"
+    out = [f"# HARDWARE PROFILE — Lenovo {fmt(model)} (Core Ultra 7 258V / Arc 140V)",
            "",
            f"Generated from `config/hardware_profile.json` (schema `{prof.get('schema', '?')}`, "
            f"probe run {prof.get('generated_utc', '?')}, benchmarks {'on' if prof.get('benchmarks_run') else 'off'}).",
@@ -394,7 +397,7 @@ def main() -> int:
             print(f"[render_profile] {p}", file=sys.stderr)
         print(f"[render_profile] phase1: {'OK' if not probs else f'{len(probs)} problem(s)'}")
         return 0 if not probs else 1
-    Path(a.out).write_text(render(prof), encoding="utf-8")
+    Path(a.out).write_text(render(prof), encoding="utf-8", newline="\n")  # LF, as .gitattributes stores it
     print(f"[render_profile] wrote {a.out}")
     return 0
 

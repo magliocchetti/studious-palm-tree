@@ -2,8 +2,8 @@
 // BackgroundShaper — OPT-IN (default OFF) de-prioritisation of the owner's OTHER processes while a game runs.
 //
 // Hardware reason (Core Ultra 7 258V): the CPU, the Arc 140V and the NPU share one SoC power budget (17 W base,
-// 37 W maximum turbo: docs/KNOWLEDGE_INDEX.md, Intel ARK), and the 12 MB L3 is reachable only from the 4 P-cores (the
-// LP-E cluster's last-level cache is its 4 MB L2: config/hardware_profile.json, cpu.classes[].llc_bytes). Moving
+// 37 W maximum turbo: docs/KNOWLEDGE_INDEX.md, Intel ARK), and the 12 MiB L3 is reachable only from the 4 P-cores (the
+// LP-E cluster's last-level cache is its 4 MiB L2: config/hardware_profile.json, cpu.classes[].llc_bytes). Moving
 // background work to EcoQoS on the efficiency cores frees package power and P-core/L3 capacity for the game.
 //
 //   plan(target, cfg) -> ShapePlan     NO side effects. The exclusion lists are built from a Toolhelp snapshot alone

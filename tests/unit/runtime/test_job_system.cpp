@@ -24,8 +24,8 @@
 
 using namespace vi::runtime;
 
-// NOTE: jobs run on worker threads, so they never call VI_CHECK directly (the test framework's failure counter is
-// not thread-safe); they record into atomics that the test thread checks afterwards.
+// Jobs run on worker threads, so they never call VI_CHECK / VI_REQUIRE directly (a VI_REQUIRE throw must not escape
+// a worker); they record into atomics that the test thread checks afterwards.
 
 namespace {
 void busy_ns(int64_t ns) {
@@ -402,16 +402,50 @@ VI_TEST(job_shutdown_with_cross_pool_waits_does_not_deadlock) {
 }
 
 VI_TEST(job_queue_full_backpressure) {
+  // Tiny queues under load: every job runs exactly once, whether it was queued or ran inline. How many ran inline
+  // depends on how fast the workers drain, so that count is not asserted here.
+  {
+    JobSystemConfig cfg;
+    cfg.global_queue_capacity = 4;
+    cfg.local_queue_capacity = 2;
+    JobSystem js(cfg);
+    std::atomic<int> n{0};
+    JobCounter c;
+    for (int i = 0; i < 20000; ++i) js.submit([&] { n.fetch_add(1); }, static_cast<JobPriority>(i % 3), &c);
+    js.wait(c);
+    VI_CHECK_EQ(n.load(), 20000);
+  }
+  // Deterministic back-pressure: one worker per pool, both held by a blocking job, so nothing drains the global
+  // queues. Of the jobs submitted from this (non-worker) thread, exactly kCapacity per queue are queued (Critical,
+  // Normal and Background each have their own) and every other one runs inline on this thread.
+  constexpr size_t kCapacity = 4;
+  constexpr int kJobs = 300;
   JobSystemConfig cfg;
-  cfg.global_queue_capacity = 4;
+  cfg.performance_workers = 1;
+  cfg.background_workers = 1;
+  cfg.global_queue_capacity = kCapacity;
   cfg.local_queue_capacity = 2;
   JobSystem js(cfg);
-  std::atomic<int> n{0};
-  JobCounter c;
-  for (int i = 0; i < 20000; ++i) js.submit([&] { n.fetch_add(1); }, static_cast<JobPriority>(i % 3), &c);
+  std::atomic<int> started{0}, n{0};
+  std::atomic<bool> release{false};
+  JobCounter blockers, c;
+  auto block = [&] {
+    started.fetch_add(1);
+    while (!release.load()) std::this_thread::yield();
+  };
+  js.submit(block, JobPriority::Normal, &blockers);
+  js.submit(block, JobPriority::Background, &blockers);
+  for (int waits = 0; started.load() < 2 && waits < 10'000; ++waits) Sleep(1);
+  const bool both_held = started.load() == 2;
+  if (both_held)
+    for (int i = 0; i < kJobs; ++i) js.submit([&] { n.fetch_add(1); }, static_cast<JobPriority>(i % 3), &c);
+  const uint64_t inline_before_release = js.stats().ran_inline_queue_full;
+  release.store(true);
+  js.wait(blockers);
   js.wait(c);
-  VI_CHECK_EQ(n.load(), 20000);
-  VI_CHECK(js.stats().ran_inline_queue_full > 0);
+  VI_REQUIRE(both_held);
+  VI_CHECK_EQ(n.load(), kJobs);
+  VI_CHECK_EQ(inline_before_release, uint64_t{kJobs} - 3 * kCapacity);
 }
 
 VI_TEST(job_worker_policies_and_spill_rules) {

@@ -5,7 +5,10 @@ Complements the C++ hw_probe (which measures CPU/GPU/IO capabilities) with OS, f
 hardware identity, display mode, power state, installed toolchain, security posture and a
 read-only check for a legal GTA V PC installation (recorded only; never modified).
 
-Run: .venv/Scripts/python.exe -I tools/hw_probe/host_inventory.py [--profile config/hardware_profile.json]
+Run: .venv/Scripts/python.exe -I tools/hw_probe/host_inventory.py [--profile config/hardware_profile.json] [--no-wsl]
+
+--no-wsl skips the WSL distribution list (`wsl.exe -l -v`), the only step that runs wsl.exe: automated
+runs (the measurement campaign) never start wsl.exe. The field then records "not probed".
 
 Phase 1: the C++ probe's "phase1" object is only READ here (phase1_crosscheck compares a few of its keys with
 the WMI view); host_inventory never writes or recomputes phase1 keys. Every repo / user-profile path in the
@@ -103,10 +106,23 @@ def phase1_crosscheck(profile: dict, inv: dict) -> dict:
             "mismatches": [c["name"] for c in checks if c["match"] is False]}
 
 
-def main() -> int:
+WSL_NOT_PROBED = {"status": "not probed", "reason": "host_inventory.py --no-wsl"}
+
+
+def wsl_inventory(probe: bool):
+    """`wsl.exe -l -v` output lines, or WSL_NOT_PROBED (wsl.exe is not started) when probe is False."""
+    if not probe:
+        return dict(WSL_NOT_PROBED)
+    return (subprocess.run(["wsl.exe", "-l", "-v"], capture_output=True).stdout.decode("utf-16-le", "ignore")
+            .replace("\x00", "").strip().splitlines())
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default=str(ROOT / "config" / "hardware_profile.json"))
-    args = ap.parse_args()
+    ap.add_argument("--no-wsl", action="store_true",
+                    help="do not start wsl.exe; record the WSL distribution list as not probed")
+    args = ap.parse_args(argv)
     prof_path = Path(args.profile)
     profile = json.loads(prof_path.read_text(encoding="utf-8")) if prof_path.exists() else {}
 
@@ -138,8 +154,7 @@ def main() -> int:
     if isinstance(ov, dict) and "ac" in ov:
         ov["ac_mode"] = names.get(str(ov.get("ac")).lower(), "unknown")
         ov["dc_mode"] = names.get(str(ov.get("dc")).lower(), "unknown")
-    inv["wsl"] = (subprocess.run(["wsl.exe", "-l", "-v"], capture_output=True).stdout.decode("utf-16-le", "ignore")
-                  .replace("\x00", "").strip().splitlines())
+    inv["wsl"] = wsl_inventory(not args.no_wsl)
     # Toolchain (as composed by tools/devenv.py)
     dev = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "devenv.py"), "--print"],
                          capture_output=True, text=True)
@@ -177,7 +192,7 @@ def main() -> int:
     # Publishable + machine-independent: replace the repo root and user profile in every path.
     text = redact_paths(text, ((ROOT, "<repo>"), (Path.home(), "<home>")))
     json.loads(text)  # must still be valid JSON
-    prof_path.write_text(text + "\n", encoding="utf-8")
+    prof_path.write_text(text + "\n", encoding="utf-8", newline="\n")  # LF, as .gitattributes stores it
     print(f"[host_inventory] merged into {prof_path}")
     return 0
 

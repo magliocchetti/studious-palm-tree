@@ -38,8 +38,8 @@ class Window {
   uint32_t client_width() const { return client_w_; }
   uint32_t client_height() const { return client_h_; }
   bool closed() const { return closed_; }
-  // {x, y, client_width, client_height, borderless, activated, dpi, monitor, mode_width, mode_height,
-  //  mode_refresh_hz}. The refresh rate is the display MODE's (EnumDisplaySettingsW), never DWM timing.
+  // {x, y, client_width, client_height, borderless, activated, dpi, monitor, monitor_primary, mode_width,
+  //  mode_height, mode_refresh_hz}. The refresh rate is the display MODE's (EnumDisplaySettingsW), never DWM timing.
   vi::json::Value describe() const;
 
  private:

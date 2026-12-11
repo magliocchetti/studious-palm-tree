@@ -86,7 +86,7 @@ class Decoder {
 std::string bytes_hex(std::span<const uint8_t> b);  // "66 0f 78 c0 08 04"
 
 // Linear disassembly of up to `count` instructions starting at `start` (stops at undecodable bytes or the
-// end of file-backed bytes). Each line: address, bytes, Intel text.
+// end of file-backed bytes). Every Insn carries its Intel-syntax text.
 std::vector<Insn> disassemble(const Image& img, uint64_t start, size_t count);
 json::Value insn_to_json(const Insn& i);
 

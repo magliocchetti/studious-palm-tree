@@ -59,6 +59,11 @@ namespace {
 using InsnMap = std::map<uint64_t, DecodedInsn>;
 using PredMap = std::map<uint64_t, std::vector<uint64_t>>;
 
+// Search limits of the jump-table matcher: instructions walked back from the `jmp` on the unique path, and
+// predecessor visits of the all-paths constant check.
+constexpr size_t kMaxChainInsns = 96;
+constexpr size_t kAllPathsBudget = 20000;
+
 bool is_reg_op(const ZydisDecodedOperand& op) { return op.type == ZYDIS_OPERAND_TYPE_REGISTER; }
 
 bool writes_gpr(const DecodedInsn& d, int gi) {
@@ -260,7 +265,7 @@ std::optional<uint64_t> all_paths_const(const InsnMap& insns, const PredMap& pre
   std::optional<uint64_t> value;
   std::set<uint64_t> visited;
   std::vector<uint64_t> work{resume};
-  size_t budget = 20000;
+  size_t budget = kAllPathsBudget;
   while (!work.empty()) {
     const uint64_t cur = work.back();
     work.pop_back();
@@ -311,7 +316,7 @@ Result<JumpTable> resolve_jump_table(const Image& img, const InsnMap& insns, con
                                      uint64_t jmp_addr, uint32_t max_entries) {
   const DecodedInsn& j = insns.at(jmp_addr);
   const uint16_t vm = volatile_mask(img);
-  const auto chain = backward_chain(insns, preds, jmp_addr, 96);
+  const auto chain = backward_chain(insns, preds, jmp_addr, kMaxChainInsns);
   const auto& op = j.ops[0];
   EntryLoad li;
   int load_idx = -1;
@@ -619,8 +624,6 @@ Function explore_function(const Image& img, const Decoder& dec, uint64_t entry,
         for (uint64_t t : uniq) add(t, EdgeKind::JumpTable);
         break;
       }
-      case Terminator::Trap:
-        break;
       default: break;
     }
   }

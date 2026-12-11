@@ -6,22 +6,17 @@
 #include <map>
 #include <tuple>
 
+#include "tune_util.h"
 #include "vi/capture/frames.h"
 
 namespace vi::tune {
 
 namespace {
+using detail::finite_median;
+using detail::get_num;
+using detail::num;
+
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
-
-double median_of(std::vector<double> v) {
-  v.erase(std::remove_if(v.begin(), v.end(), [](double x) { return !std::isfinite(x); }), v.end());
-  if (v.empty()) return kNaN;
-  std::sort(v.begin(), v.end());
-  const size_t n = v.size();
-  return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2.0;
-}
-
-json::Value num(double d) { return std::isfinite(d) ? json::Value(d) : json::Value(); }
 
 json::Value low_json(const LowMetric& l) {
   json::Value o = json::Value::object();
@@ -70,7 +65,7 @@ RunScore score_run(const ScoreInput& in) {
   s.app_low_01pct = low(app, 0.1, s.app.low_01pct_fps);
   s.display_low_1pct = low(disp, 1.0, s.display.low_1pct_fps);
   s.display_low_01pct = low(disp, 0.1, s.display.low_01pct_fps);
-  s.median_app_interval_ms = median_of(app);
+  s.median_app_interval_ms = finite_median(app);
 
   if (!app.empty()) {
     std::vector<double> sorted = app;
@@ -79,7 +74,7 @@ RunScore score_run(const ScoreInput& in) {
   }
 
   if (!disp.empty()) {
-    const double med = median_of(disp);
+    const double med = finite_median(disp);
     for (double d : disp)
       if (d > 1.5 * med) ++s.hitches;
     s.hitch_rate = static_cast<double>(s.hitches) / static_cast<double>(disp.size());
@@ -111,9 +106,9 @@ RunScore score_run(const ScoreInput& in) {
     s.display_latency_p50_ms = vi::stats::percentile_sorted(latency, 50);
     s.display_latency_p99_ms = vi::stats::percentile_sorted(latency, 99);
   }
-  s.median_gpu_busy_ms = median_of(gpu_busy);
-  s.median_cpu_busy_ms = median_of(cpu_busy);
-  s.median_cpu_wait_ms = median_of(cpu_wait);
+  s.median_gpu_busy_ms = finite_median(gpu_busy);
+  s.median_cpu_busy_ms = finite_median(cpu_busy);
+  s.median_cpu_wait_ms = finite_median(cpu_wait);
   if (std::isfinite(s.median_app_interval_ms) && s.median_app_interval_ms > 0) {
     const double m = s.median_app_interval_ms;
     if (std::isfinite(s.median_gpu_busy_ms) && s.median_gpu_busy_ms >= 0.9 * m) s.bound_class = "gpu_bound";
@@ -209,16 +204,6 @@ std::optional<Objective> objective_from_string(std::string_view s) {
 
 namespace {
 
-double field(const json::Value& v, std::initializer_list<std::string_view> path) {
-  const json::Value* cur = &v;
-  for (std::string_view p : path) {
-    cur = cur->find(p);
-    if (!cur) return kNaN;
-  }
-  const auto d = cur->is_number() ? cur->as_double() : std::nullopt;
-  return d ? *d : kNaN;
-}
-
 bool flag(const json::Value& v, std::initializer_list<std::string_view> path) {
   const json::Value* cur = &v;
   for (std::string_view p : path) {
@@ -228,7 +213,7 @@ bool flag(const json::Value& v, std::initializer_list<std::string_view> path) {
   return cur->as_bool() == std::optional<bool>(true);
 }
 
-ObjectiveValue make(Objective o, double raw, bool higher_better, double tie, const char* unit, const char* why) {
+ObjectiveValue make(double raw, bool higher_better, double tie, const char* unit, const char* why) {
   ObjectiveValue v;
   v.unit = unit;
   v.tie_break = tie;
@@ -236,7 +221,6 @@ ObjectiveValue make(Objective o, double raw, bool higher_better, double tie, con
     v.reason = why;
     return v;
   }
-  (void)o;
   v.raw = raw;
   v.oriented = higher_better ? raw : -raw;
   v.defined = true;
@@ -249,19 +233,19 @@ ObjectiveValue objective_value(const json::Value& s, Objective o) {
   switch (o) {
     case Objective::Smoothness: {
       const bool ok = flag(s, {"app", "low_1pct", "sufficient"});
-      return make(o, ok ? field(s, {"app", "low_1pct", "fps"}) : kNaN, true, field(s, {"display", "hitch_rate"}), "fps",
-                  "app-cadence 1% low insufficient (needs >= 20 tail frames)");
+      return make(ok ? get_num(s, {"app", "low_1pct", "fps"}) : kNaN, true, get_num(s, {"display", "hitch_rate"}),
+                  "fps", "app-cadence 1% low insufficient (needs >= 20 tail frames)");
     }
     case Objective::Latency:
-      return make(o, field(s, {"display", "latency_p99_ms"}), false, kNaN, "ms", "no DisplayLatency (no displayed frames)");
+      return make(get_num(s, {"display", "latency_p99_ms"}), false, kNaN, "ms", "no DisplayLatency (no displayed frames)");
     case Objective::Efficiency: {
-      const double fps = field(s, {"app", "avg_fps"});
-      const double w = field(s, {"pkg_avg_w"});
-      return make(o, (std::isfinite(fps) && std::isfinite(w) && w > 0) ? fps / w : kNaN, true, kNaN, "fps/W",
+      const double fps = get_num(s, {"app", "avg_fps"});
+      const double w = get_num(s, {"pkg_avg_w"});
+      return make((std::isfinite(fps) && std::isfinite(w) && w > 0) ? fps / w : kNaN, true, kNaN, "fps/W",
                   "no PKG power or no app frames");
     }
     case Objective::CadenceLock:
-      return make(o, field(s, {"display", "cadence_error_frac"}), false, kNaN, "fraction",
+      return make(get_num(s, {"display", "cadence_error_frac"}), false, kNaN, "fraction",
                   "no display intervals or no vblank period");
   }
   return {};

@@ -144,7 +144,7 @@ int run(int argc, wchar_t** argv) {
       return 2;
     }
   }
-  // --list-sources and --env combine (the wave-1 demo runs both); --seconds is a sampling run on its own.
+  // --list-sources and --env combine into one document; --seconds is a sampling run on its own.
   const bool sampling = seconds > 0;
   if ((!list && !env && !sampling) || (sampling && (list || env))) {
     usage();

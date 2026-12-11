@@ -16,6 +16,7 @@
 #include <system_error>
 
 #include "barriers.h"
+#include "exe_dir.h"
 #include "markers.h"
 #include "ref_shaders.h"
 #include "self_policy.h"
@@ -123,20 +124,6 @@ Value extent_json(Extent e) {
   v["width"] = e.width;
   v["height"] = e.height;
   return v;
-}
-
-std::filesystem::path exe_dir() {
-  std::wstring buf(MAX_PATH, L'\0');
-  for (;;) {
-    const DWORD n = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
-    if (n == 0) return {};
-    if (n < buf.size()) {
-      buf.resize(n);
-      break;
-    }
-    buf.resize(buf.size() * 2);
-  }
-  return std::filesystem::path(buf).parent_path();
 }
 
 // Replaces the executable directory and the user-profile prefix in every string of `v` with placeholders, so
@@ -1432,7 +1419,7 @@ Value Renderer::build_summary() {
     h["last_image_sha256"] = result_.last_image_sha256;
     s["headless"] = std::move(h);
   }
-  redact_paths(s, vi::to_utf8(exe_dir().wstring()), env_utf8(L"USERPROFILE"));
+  redact_paths(s, vi::to_utf8(detail::exe_dir().wstring()), env_utf8(L"USERPROFILE"));
   return s;
 }
 

@@ -336,7 +336,7 @@ int64_t PreciseSleeper::sleep_until_qpc(int64_t deadline, int64_t spin_tail_ns) 
     if (SetWaitableTimer(static_cast<HANDLE>(timer_), &due, 0, nullptr, nullptr, FALSE))
       WaitForSingleObject(static_cast<HANDLE>(timer_), INFINITE);
   }
-  // Spin tail: PAUSE keeps the spin cheap for the sibling pipeline and lowers power while polling QPC.
+  // Spin tail: PAUSE reduces the power a spin-wait loop draws (Intel SDM Vol. 2B, PAUSE).
   while ((now = qpc_now()) < deadline) _mm_pause();
   return static_cast<int64_t>(qpc_to_ns(now - deadline));
 }

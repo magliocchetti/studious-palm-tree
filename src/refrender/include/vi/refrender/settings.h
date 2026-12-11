@@ -8,7 +8,7 @@
 // "settings invalid" (exit code 4). "schema_version", when present, must be 1.
 //
 // Feature-backed keys (upscaler, frame_gen, xell, streaming) take their legal values from the feature registry
-// (vi/refrender/feature.h), never from this header: wave-3 features add values without touching this file. A value
+// (vi/refrender/feature.h), never from this header: a new feature adds values without touching this file. A value
 // no registered feature provides, or one whose feature reports itself unavailable, is "feature unavailable"
 // (exit 5, message lists the registered values); an unmet feature requirement (e.g. frame_gen=on needs xell=on)
 // is "settings invalid" (exit 4).

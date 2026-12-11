@@ -39,8 +39,8 @@ std::string_view presentmon_commit() { return VI_CAPTURE_PM_COMMIT; }
 namespace {
 
 // Both capture threads: soft affinity to the efficiency core class, default QoS. On the Core Ultra 7 258V the
-// LP-E cores (logical 4-7) have no L3, so the consumer never evicts the game's 12 MB P-core L3 (STATE.md,
-// docs/HARDWARE_PROFILE.md). Never EcoQoS (throttled threads risk ETW buffer loss), never TIME_CRITICAL.
+// LP-E cores (logical 4-7) have no L3, so the consumer never evicts the game's 12 MiB P-core L3
+// (config/hardware_profile.json). Never EcoQoS (throttled threads risk ETW buffer loss), never TIME_CRITICAL.
 void apply_capture_thread_policy(const wchar_t* name) {
   runtime::ThreadPolicy policy;
   policy.name = name;

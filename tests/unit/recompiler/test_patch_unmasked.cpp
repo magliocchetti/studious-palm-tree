@@ -11,6 +11,7 @@
 // within the architectural 1.5*2^-12 relative error), then runs every replacement form with masks cleared under
 // __try/__except (seh_helper.cpp): no exception, MXCSR unchanged, results equal the model.
 #include <atomic>
+#include <bit>
 #include <cmath>
 
 #include "patch_test_util.h"

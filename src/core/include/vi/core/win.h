@@ -1,7 +1,7 @@
 #pragma once
 // Shared Win32 helpers for every component: RAII handle/module owners, Win32 error text and UTF-8 <-> UTF-16
-// conversion. (to_utf8 / to_wide moved here from vi::gpu in Phase 1 wave 0; vi/gpu/d3d12_common.h re-exports
-// them.) This header deliberately includes <windows.h>: it is the Windows boundary of vi_core.
+// conversion (vi/gpu/d3d12_common.h re-exports to_utf8 / to_wide into vi::gpu). This header deliberately
+// includes <windows.h>: it is the Windows boundary of vi_core.
 #include <windows.h>
 
 #include <cstdint>

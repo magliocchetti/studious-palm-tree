@@ -18,9 +18,10 @@ Query with tools/ingest_ref_docs/query.py.
 
 PROVENANCE GATE: sources whose name, archive file name or top-level paths match confidential
 console-SDK documentation patterns (GDKX, XDK, Scarlett, Prospero, Orbis, PS5 SDK, PS4 SDK, NDA;
-case-insensitive; word/camel-case tokens, plus raw substrings for the distinctive codenames) are REFUSED: such material is confidential licensee
-documentation, and putting it in a shared index would break clean-room separation. Override only with
---licensed-confidential --attest "<text>" (recorded; hidden from default queries).
+case-insensitive; word/camel-case tokens, plus raw substrings for the distinctive codenames) are
+REFUSED: such material is confidential licensee documentation, and putting it in a shared index would
+break clean-room separation. Override only with --licensed-confidential --attest "<text>" (recorded;
+hidden from default queries).
 
 Exit codes: 0 ok, 2 usage/IO error, 3 refused by the provenance gate, 4 Defender threat or scan
             failure, 5 archive rejected by zip-bomb limits.
@@ -162,7 +163,10 @@ def sha256_file(path: Path) -> str:
 
 
 def run_defender(exe: Path, target: Path, timeout: int = 3600) -> dict[str, Any]:
-    """Defender custom scan (MpCmdRun exit code 0 = clean, 2 = threat). `.py` exe = test stand-in."""
+    """Defender custom scan. MpCmdRun exit code 0 = no malware found; 2 = malware found or scan errors;
+    the exit code does not tell the two apart, so both are recorded under the status "threat". Source:
+    Microsoft Learn, "Configure and manage Microsoft Defender Antivirus with the MpCmdRun command-line
+    tool". `.py` exe = test stand-in."""
     result: dict[str, Any] = {"exe": str(exe), "target": str(target), "exit_code": None}
     if not exe.exists():
         result["status"] = "unavailable"
@@ -238,25 +242,26 @@ class BombLimitError(Exception):
 def zip_declared_entries(path: Path) -> int | None:
     """Entry count from the End Of Central Directory record (ZIP64-aware), read before zipfile
     materialises the central directory in memory. Layout: PKWARE APPNOTE.TXT 4.3.14-4.3.16."""
+    eocd_size, max_comment, z64_locator_size, z64_eocd_size = 22, 0xFFFF, 20, 56
     size = path.stat().st_size
     with open(path, "rb") as f:
-        tail_len = min(size, 22 + 0xFFFF)
+        tail_len = min(size, eocd_size + max_comment)
         f.seek(size - tail_len)
         tail = f.read(tail_len)
         idx = tail.rfind(b"PK\x05\x06")
-        if idx < 0 or len(tail) - idx < 22:
+        if idx < 0 or len(tail) - idx < eocd_size:
             return None
-        total = struct.unpack_from("<H", tail, idx + 10)[0]
-        if total != 0xFFFF:
+        total = struct.unpack_from("<H", tail, idx + 10)[0]  # total number of entries
+        if total != 0xFFFF:  # 0xFFFF: the real count is in the ZIP64 record
             return total
-        loc = idx - 20  # ZIP64 end of central directory locator precedes the EOCD record
+        loc = idx - z64_locator_size  # ZIP64 end of central directory locator precedes the EOCD record
         if loc >= 0 and tail[loc:loc + 4] == b"PK\x06\x07":
-            z64 = struct.unpack_from("<Q", tail, loc + 8)[0]
-            if 0 <= z64 <= size - 56:
+            z64 = struct.unpack_from("<Q", tail, loc + 8)[0]  # offset of the ZIP64 EOCD record
+            if 0 <= z64 <= size - z64_eocd_size:
                 f.seek(z64)
-                rec = f.read(56)
+                rec = f.read(z64_eocd_size)
                 if rec[:4] == b"PK\x06\x06":
-                    return struct.unpack_from("<Q", rec, 32)[0]
+                    return struct.unpack_from("<Q", rec, 32)[0]  # total number of entries
     return None
 
 
@@ -286,9 +291,13 @@ def check_member_name(raw: str) -> tuple[list[str] | None, str | None]:
     return parts, None
 
 
+FILE_ATTRIBUTE_REPARSE_POINT = 0x400  # winnt.h
+ZIP_FLAG_ENCRYPTED = 0x1               # general purpose bit 0 (APPNOTE.TXT 4.4.4)
+
+
 def _is_link(info: zipfile.ZipInfo) -> bool:
-    # Unix mode lives in the high 16 bits of external_attr; 0x400 = FILE_ATTRIBUTE_REPARSE_POINT.
-    return stat.S_ISLNK(info.external_attr >> 16) or bool(info.external_attr & 0x400)
+    # The Unix mode lives in the high 16 bits of external_attr.
+    return stat.S_ISLNK(info.external_attr >> 16) or bool(info.external_attr & FILE_ATTRIBUTE_REPARSE_POINT)
 
 
 def extract_members(zf: zipfile.ZipFile, infos: list[zipfile.ZipInfo], dest: Path,
@@ -308,7 +317,7 @@ def extract_members(zf: zipfile.ZipFile, infos: list[zipfile.ZipInfo], dest: Pat
         if _is_link(info):
             rep.rejected.append({"name": info.filename, "reason": "symbolic link / reparse point"})
             continue
-        if info.flag_bits & 0x1:
+        if info.flag_bits & ZIP_FLAG_ENCRYPTED:
             rep.rejected.append({"name": info.filename, "reason": "encrypted member"})
             continue
         if PurePosixPath(parts[-1]).suffix.lower() not in ALLOWED_EXTS:
@@ -387,7 +396,6 @@ class _HTMLText(HTMLParser):
         self.title_parts: list[str] = []
         self.skip = 0
         self.in_title = False
-        self.in_heading = False
         self.in_pre = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -399,7 +407,6 @@ class _HTMLText(HTMLParser):
             self.in_title = True
         elif tag in self.HEADINGS:
             self.parts.append("\n\n" + "#" * int(tag[1]) + " ")
-            self.in_heading = True
         elif tag == "pre":
             self.parts.append("\n\n```\n")
             self.in_pre += 1
@@ -419,7 +426,6 @@ class _HTMLText(HTMLParser):
             self.in_title = False
         elif tag in self.HEADINGS:
             self.parts.append("\n\n")
-            self.in_heading = False
         elif tag == "pre":
             self.parts.append("\n```\n\n")
             self.in_pre = max(0, self.in_pre - 1)
@@ -762,7 +768,7 @@ def cmd_zip(args: argparse.Namespace) -> int:
     else:
         d = run_defender(Path(args.defender_exe), zpath)
         if d["status"] != "clean":
-            why = ("Defender reported a THREAT (MpCmdRun exit code 2)" if d["status"] == "threat"
+            why = ("Defender reported a THREAT or a scan error (MpCmdRun exit code 2)" if d["status"] == "threat"
                    else f"Defender scan did not complete (status {d['status']}, exit code {d.get('exit_code')})")
             print(f"ingest_ref_docs: ABORTED - {why} for {zpath}. Nothing was extracted. "
                   "(--no-defender skips the scan explicitly.)", file=sys.stderr)
@@ -788,7 +794,8 @@ def cmd_zip(args: argparse.Namespace) -> int:
         infos = zf.infolist()
         # 3. Provenance gate: source name, archive file name and every top-level path.
         tops = sorted({i.filename.replace("\\", "/").lstrip("/").split("/", 1)[0] for i in infos})
-        rc, provenance = _gate(confidential_hits([name, zpath.name, *tops]), args, name)
+        hits = confidential_hits([name, zpath.name, *tops])
+        rc, provenance = _gate(hits, args, name)
         if rc:
             return rc
         # 4. Extract allowlisted text into a fresh staging dir, then swap it into place.
@@ -816,7 +823,7 @@ def cmd_zip(args: argparse.Namespace) -> int:
     files = [(rel, final / Path(*rel.split("/"))) for rel, _ in files]
     report = {"extracted": len(rep.extracted), "filtered": rep.filtered[:1000], "filtered_count": len(rep.filtered),
               "rejected": rep.rejected[:1000], "rejected_count": len(rep.rejected),
-              "limits": vars(limits), "confidential_hits": confidential_hits([name, zpath.name, *tops])}
+              "limits": vars(limits), "confidential_hits": hits}
     n_files, n_chunks = index_source(Path(args.index), name, provenance, "zip", str(zpath), sha256_file(zpath),
                                      files, args.attest.strip() if args.attest else None, defender, report)
     _print_report(name, rep, n_files, n_chunks)

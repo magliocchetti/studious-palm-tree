@@ -107,10 +107,10 @@ class XellHook final : public ILatencyHook {
   }
 
   // xellGetFramesReports is a debugging aid and libxell sometimes labels a report with another frame's id
-  // (vi/refrender/report_attribution.h; the old loop then overwrote frame 0's columns with frame 1's times and left
-  // frame 1 without a report). Only plausible reports are attributed; the others are counted once each
-  // (report_order_violations). A report contradicting an earlier attribution of its id is not applied
-  // (report_conflicts): the first attribution stands, later polls repeat a report unchanged.
+  // (vi/refrender/report_attribution.h): attributed blindly, such a report overwrites one frame's xell_* columns with
+  // another frame's times and leaves that frame without a report. Only plausible reports are attributed; the others
+  // are counted once each (report_order_violations). A report contradicting an earlier attribution of its id is not
+  // applied (report_conflicts): the first attribution stands, later polls repeat a report unchanged.
   void poll(FrameRecordView records) override {
     check(reports_fn_(ctx_, reports_.data()), "xellGetFramesReports");
     ++polls_;

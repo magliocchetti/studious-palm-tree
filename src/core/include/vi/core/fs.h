@@ -1,5 +1,5 @@
 #pragma once
-// File-system helpers shared by every Phase 1 tool: known folders, the per-user data directory, crash-safe
+// File-system helpers shared by the tools: known folders, the per-user data directory, crash-safe
 // file replacement, bounded reads and a OneDrive heuristic.
 #include <cstddef>
 #include <cstdint>
@@ -36,6 +36,8 @@ std::filesystem::path data_dir();
 //   2. ReplaceFileW(target, temp) if the target exists (keeps its ACLs, attributes, creation time),
 //      otherwise MoveFileExW(temp, target, MOVEFILE_WRITE_THROUGH).
 // A reader therefore sees either the old or the new content, never a mix. The parent directory must exist.
+// While another process holds the target without delete sharing (ERROR_UNABLE_TO_REMOVE_REPLACED or
+// ERROR_SHARING_VIOLATION), step 2 is retried for about 2 s; both files keep their names in between.
 // On failure the temporary file is removed, except when it may hold the only copy of the data: after
 // ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 (the OS already moved the original aside), and after
 // ERROR_UNABLE_TO_MOVE_REPLACEMENT when the follow-up rename also fails (the original is already gone).

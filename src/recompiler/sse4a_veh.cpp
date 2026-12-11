@@ -59,24 +59,20 @@ LONG CALLBACK handler(EXCEPTION_POINTERS* ep) {
   const size_t avail = site_bytes(rip);
   if (avail == 0) return EXCEPTION_CONTINUE_SEARCH;  // not ours
   State& s = state();
+  auto decline = [&] {
+    s.declined.fetch_add(1, std::memory_order_relaxed);
+    return EXCEPTION_CONTINUE_SEARCH;
+  };
   // XMM state is only meaningful (and restored on continue) when CONTEXT_FLOATING_POINT is present.
-  if ((ctx->ContextFlags & CONTEXT_FLOATING_POINT) != CONTEXT_FLOATING_POINT) {
-    s.declined.fetch_add(1, std::memory_order_relaxed);
-    return EXCEPTION_CONTINUE_SEARCH;
-  }
+  if ((ctx->ContextFlags & CONTEXT_FLOATING_POINT) != CONTEXT_FLOATING_POINT) return decline();
   ZydisDecoder dec;
-  if (!ZYAN_SUCCESS(ZydisDecoderInit(&dec, ZYDIS_MACHINE_MODE_LONG_64, ZYDIS_STACK_WIDTH_64))) {
-    s.declined.fetch_add(1, std::memory_order_relaxed);
-    return EXCEPTION_CONTINUE_SEARCH;
-  }
+  if (!ZYAN_SUCCESS(ZydisDecoderInit(&dec, ZYDIS_MACHINE_MODE_LONG_64, ZYDIS_STACK_WIDTH_64))) return decline();
   ZydisDecodedInstruction zi;
   ZydisDecodedOperand ops[ZYDIS_MAX_OPERAND_COUNT];
   // The registered range is our own readable code, so reading min(avail, 15) bytes is in bounds.
   if (!ZYAN_SUCCESS(ZydisDecoderDecodeFull(&dec, reinterpret_cast<const void*>(rip),
-                                           std::min<size_t>(avail, ZYDIS_MAX_INSTRUCTION_LENGTH), &zi, ops))) {
-    s.declined.fetch_add(1, std::memory_order_relaxed);
-    return EXCEPTION_CONTINUE_SEARCH;
-  }
+                                           std::min<size_t>(avail, ZYDIS_MAX_INSTRUCTION_LENGTH), &zi, ops)))
+    return decline();
   auto xmm = [&](const ZydisDecodedOperand& op) -> M128A* {
     if (op.type != ZYDIS_OPERAND_TYPE_REGISTER) return nullptr;
     if (op.reg.value < ZYDIS_REGISTER_XMM0 || op.reg.value > ZYDIS_REGISTER_XMM15) return nullptr;
@@ -87,32 +83,22 @@ LONG CALLBACK handler(EXCEPTION_POINTERS* ep) {
   const unsigned len = static_cast<unsigned>(zi.raw.imm[0].value.u & 0xFF);
   const unsigned idx = static_cast<unsigned>(zi.raw.imm[1].value.u & 0xFF);
   M128A* dst = zi.operand_count_visible > 0 ? xmm(ops[0]) : nullptr;
-  if (!dst) {
-    s.declined.fetch_add(1, std::memory_order_relaxed);
-    return EXCEPTION_CONTINUE_SEARCH;
-  }
+  if (!dst) return decline();
   U128 result{};
   if (zi.mnemonic == ZYDIS_MNEMONIC_EXTRQ) {
     if (imm_form) {
       result = extrq(load(*dst), len, idx);
     } else {
       M128A* src = zi.operand_count_visible > 1 ? xmm(ops[1]) : nullptr;
-      if (!src) {
-        s.declined.fetch_add(1, std::memory_order_relaxed);
-        return EXCEPTION_CONTINUE_SEARCH;
-      }
+      if (!src) return decline();
       result = extrq_reg(load(*dst), load(*src));
     }
   } else if (zi.mnemonic == ZYDIS_MNEMONIC_INSERTQ) {
     M128A* src = zi.operand_count_visible > 1 ? xmm(ops[1]) : nullptr;
-    if (!src) {
-      s.declined.fetch_add(1, std::memory_order_relaxed);
-      return EXCEPTION_CONTINUE_SEARCH;
-    }
+    if (!src) return decline();
     result = imm_form ? insertq(load(*dst), load(*src), len, idx) : insertq_reg(load(*dst), load(*src));
   } else {
-    s.declined.fetch_add(1, std::memory_order_relaxed);
-    return EXCEPTION_CONTINUE_SEARCH;
+    return decline();
   }
   store(*dst, result);
   ctx->Rip += zi.length;

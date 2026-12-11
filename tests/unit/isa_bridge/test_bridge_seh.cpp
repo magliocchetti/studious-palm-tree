@@ -4,8 +4,6 @@
 // functions with other language handlers.
 #include <windows.h>
 
-#include <cstdio>
-
 #include "bridge_test_util.h"
 #include "seh_calls.h"
 #include "vi/isa_bridge/eh_guard.h"

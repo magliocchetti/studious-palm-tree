@@ -87,15 +87,16 @@ if(TARGET vi_pm_provider)
   target_link_libraries(vi_refrender PRIVATE vi_pm_provider)
 endif()
 
-# ---- vi_refrender_features (OBJECT; wave-3 hook) -----------------------------------------------------------------
-# Every features/*.cpp is picked up here, so refrender_features (wave 3) adds xess_*, xell_*, xefg_* and dstorage_*
-# files without editing this CMakeLists. Pre-wired for them (same pattern as src/gpu_ext/CMakeLists.txt): the XeSS
-# and DirectStorage SDK headers as SYSTEM includes with VI_REFRENDER_HAVE_XESS / VI_REFRENDER_HAVE_DSTORAGE, vi_gpu_ext
-# (dstorage_test_pattern_fill, vi/gpu_ext/dstorage_probe.h) and vi::dxc. SDK DLLs are loaded at run time from the
-# executable directory (no import libraries are referenced).
+# ---- vi_refrender_features (OBJECT) ------------------------------------------------------------------------------
+# Every features/*.cpp is picked up here, so a new feature needs no edit of this file. Feature files get the XeSS and
+# DirectStorage SDK headers as SYSTEM includes with VI_REFRENDER_HAVE_XESS / VI_REFRENDER_HAVE_DSTORAGE (same pattern
+# as src/gpu_ext/CMakeLists.txt), vi_gpu_ext (dstorage_test_pattern_fill, vi/gpu_ext/dstorage_probe.h), vi::dxc and the
+# core's private headers that features share (exe_dir.h). SDK DLLs are loaded at run time from the executable
+# directory (no import libraries are referenced).
 file(GLOB VI_REFRENDER_FEATURE_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/features/*.cpp)
 add_library(vi_refrender_features OBJECT ${VI_REFRENDER_FEATURE_SOURCES})
-target_include_directories(vi_refrender_features PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/features)
+target_include_directories(vi_refrender_features PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/features
+                                                          ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(vi_refrender_features PUBLIC vi_refrender vi_gpu_ext vi::dxc)
 if(TARGET vi::xess)
   target_include_directories(vi_refrender_features SYSTEM PRIVATE

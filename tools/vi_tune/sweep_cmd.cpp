@@ -28,12 +28,12 @@ bool latency_relevant(std::string_view knob) {
   return knob == "frame_gen" || knob.find("latency") != std::string_view::npos || knob.find("xell") != std::string_view::npos;
 }
 
-// Default DisplayLatency p99 limit (the design leaves it open; wave-2 integration notes): four refresh periods of the
-// primary display, 66.7 ms on this machine's 60 Hz panel (config/hardware_profile.json). A game locked to 30 fps on that
-// panel (Decision E) shows a frame every two vblanks and, with one frame queued, reaches the screen roughly two more
-// vblanks later, so four vblanks approximate its latency (an estimate, not a measurement). The limit lets frame
-// generation smooth the display cadence but never accepts it when it makes the game respond worse than the 30 fps lock
-// it would replace. --latency-limit-ms overrides it; report.json records the value and its source.
+// Default DisplayLatency p99 limit (the design gives none: docs/PHASE1_DESIGN.md "Wave-2 integration notes"): four
+// refresh periods of the primary display, 66.7 ms on this machine's 60 Hz panel (config/hardware_profile.json). A game
+// locked to 30 fps on that panel (Decision E) shows a frame every two vblanks and, with one frame queued, reaches the
+// screen roughly two more vblanks later, so four vblanks approximate its latency (an estimate, not a measurement). The
+// limit lets frame generation smooth the display cadence but never accepts it when it makes the game respond worse
+// than the 30 fps lock it would replace. --latency-limit-ms overrides it; report.json records the value and its source.
 constexpr double kLatencyLimitVblanks = 4;
 constexpr uint32_t kAssumedRefreshHz = 60;  // primary panel mode, config/hardware_profile.json (never DWM timing)
 
@@ -267,6 +267,9 @@ struct SweepMeta {
   RunSpec base;
   ReproInfo repro;
   bool reps_explicit = false;
+  // The environment when the sweep started (written as environment_at_start): only the fields the environment gate
+  // compares (environment_changes). A file from an older vi_tune has none, and --resume then cannot check for a change.
+  std::optional<EnvironmentInfo> env_at_start;
 
   Value to_json() const {
     Value o = Value::object();
@@ -292,6 +295,13 @@ struct SweepMeta {
     r["os_build"] = repro.os_build;
     o["repro"] = std::move(r);
     o["reps_explicit"] = reps_explicit;
+    if (env_at_start) {
+      Value env = Value::object();
+      env["hags_enabled"] = env_at_start->hags_enabled ? Value(*env_at_start->hags_enabled) : Value();
+      env["umd_version"] = env_at_start->umd_version;
+      env["refresh_hz"] = env_at_start->refresh_hz;
+      o["environment_at_start"] = std::move(env);
+    }
     return o;
   }
 
@@ -327,8 +337,7 @@ struct SweepMeta {
     m.base.proc_knobs = std::move(*proc);
     m.base.shape_background = b->find("shape_background") && b->find("shape_background")->as_bool() == std::optional<bool>(true);
     if (const std::string pm = str(b->find("power_mode")); !pm.empty()) {
-      for (auto mode : {procctl::PowerMode::BestEfficiency, procctl::PowerMode::Balanced, procctl::PowerMode::BestPerformance})
-        if (pm == procctl::to_string(mode)) m.base.power_mode = mode;
+      m.base.power_mode = parse_power_mode(pm);
       if (!m.base.power_mode) return std::unexpected("unknown power_mode '" + pm + "'");
     }
     if (const Value* r = v.find("repro")) {
@@ -338,6 +347,18 @@ struct SweepMeta {
       m.repro.os_build = str(r->find("os_build"));
     }
     m.reps_explicit = v.find("reps_explicit") && v.find("reps_explicit")->as_bool() == std::optional<bool>(true);
+    if (const Value* env = v.find("environment_at_start")) {
+      const Value* hags = env->find("hags_enabled");
+      const Value* umd = env->find("umd_version");
+      const auto hz = u32(env->find("refresh_hz"));
+      if (!hags || (!hags->is_null() && !hags->as_bool()) || !umd || !umd->as_string() || !hz)
+        return std::unexpected("environment_at_start must hold hags_enabled, umd_version and refresh_hz");
+      EnvironmentInfo e;
+      if (!hags->is_null()) e.hags_enabled = hags->as_bool();
+      e.umd_version = *umd->as_string();
+      e.refresh_hz = *hz;
+      m.env_at_start = std::move(e);
+    }
     return m;
   }
 };
@@ -399,6 +420,8 @@ void print_outcome(Env& e, const std::filesystem::path& dir, const Report& r, bo
 
 // ---- plan ---------------------------------------------------------------------------------------------------------
 int cmd_plan(Context& ctx, std::span<const std::string> args) {
+  // plan never applies anything. --dry-run is accepted because the design's command form (docs/PHASE1_DESIGN.md
+  // "tune_cli") and the docs write it; it changes nothing.
   ArgSpec spec{{"dry-run", "json"}, kSweepValues, {"set", "knob"}, 1, 1};
   spec.values.insert(spec.values.end(), kRunSpecValues.begin(), kRunSpecValues.end());
   spec.repeated.insert(spec.repeated.end(), kRunSpecRepeated.begin(), kRunSpecRepeated.end());
@@ -566,6 +589,14 @@ int cmd_run(Context& ctx, std::span<const std::string> args) {
     if (const Value* f = summary->find("gates")->find("failures"); f && f->as_array())
       for (const Value& x : *f->as_array())
         e.out() << "\n  " << *x.find("gate")->as_string() << ": " << *x.find("reason")->as_string();
+    if (const Value* bw = summary->find("benchmark_window"); bw && bw->as_string()) {
+      const std::string& rule = *bw->as_string();
+      e.out() << "\nframe window: "
+              << (pre->capture_mode == CaptureMode::Inproc
+                      ? "the title's in-process measured frames (benchmark.window " + rule + " applies to ETW capture)"
+                      : rule + " (benchmark.window)")
+              << ", " << summary->find("frames_measured")->dump(0) << " frame(s) measured";
+    }
     e.out() << "\nsummary: " << vi::to_utf8((rc.run_dir / "summary.json").generic_wstring()) << "\n";
   }
   return valid ? 0 : static_cast<int>(ExitCode::all_runs_invalid);
@@ -598,6 +629,20 @@ int cmd_sweep(Context& ctx, std::span<const std::string> args) {
     if (!rm) return report_error(ctx, rm.error());
     meta = std::move(*rm);
     if (meta.game != game) return report_error(ctx, make_error(ExitCode::usage, "the sweep directory belongs to '" + meta.game + "'"));
+    // A change while the sweep was stopped would make the remaining runs incomparable with the journaled ones, and the
+    // environment gate of a resumed run compares only with the moment it resumed: check against the sweep's start.
+    if (meta.env_at_start) {
+      std::string changed;
+      for (const std::string& c : environment_changes(*meta.env_at_start, e.s.telemetry->environment()))
+        changed += (changed.empty() ? "" : "; ") + c;
+      if (!changed.empty())
+        return report_error(ctx, make_error(ExitCode::usage, "cannot resume: " + changed +
+                                                                 ". Runs measured before and after the change are not "
+                                                                 "comparable: start a new sweep with a new --out"));
+    } else {
+      warnings.push_back("vi_tune_sweep.json records no sweep-start environment (written by an older vi_tune): a "
+                         "driver, HAGS or refresh-rate change made while the sweep was stopped cannot be detected");
+    }
   } else {
     meta.game = game;
     if (const std::string* l = a->value("launch-mode")) meta.base.launch_mode = *l;
@@ -622,6 +667,7 @@ int cmd_sweep(Context& ctx, std::span<const std::string> args) {
     const EnvironmentInfo env_info = sr->env ? *sr->env : e.s.telemetry->environment();
     meta.repro.driver = env_info.umd_version;
     meta.repro.os_build = env_info.os_build;
+    meta.env_at_start = env_info;
     ss.plan = std::move(sr->req);
     ss.sweep_dir = a->value("out") ? path_arg(*a->value("out")) : default_out_dir(e, m->id, "");
     // The sweep journal marks a started sweep. A directory holding only vi_tune_sweep.json comes from a sweep refused

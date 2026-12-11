@@ -8,7 +8,6 @@
 #include <cstring>
 #include <thread>
 
-#include "vi/core/log.h"
 #include "vi/runtime/thread_policy.h"
 #include "vi/runtime/topology.h"
 

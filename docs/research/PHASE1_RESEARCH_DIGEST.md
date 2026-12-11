@@ -3,6 +3,29 @@
 Source: workflow run `wf_eff1ac98-39a`. Full findings with sources and confidence levels (197 findings): `docs/research/2026-12-09_phase1_research.json`.
 The design built on this research: `docs/PHASE1_DESIGN.md` (machine-readable: `docs/research/2026-12-09_phase1_design.json`).
 
+> **Editor's note (2026-12-11).** Historical research record of studious-palm-tree's Phase 1,
+> written 2026-12-09 under the working title VI-NATIVE (the design and research JSON keep the old
+> names). The recommendations were inputs to the design, not a description of what was built:
+> component names and paths differ (as built: `src/capture`, `src/telemetry`, `src/procctl`,
+> `src/tune`, `src/gpu_xlat`, `src/isa_bridge`; the repository layout is in `README.md`). Status
+> statements below that later work has answered:
+>
+> - Performance Log Users: the owner's account was added on 2026-12-10 (OA-4); live capture runs
+>   unelevated.
+> - PresentMon pin: release v2.6.1, not the dev HEAD 02aa0982 (OA-2).
+> - `config/hardware_profile.json` exists (generated 2026-12-09; WaveLaneCountMin/Max 16/32). Wave 2
+>   measured by execution: `[WaveSize(32)]` honoured, groupshared limit 49,152 bytes,
+>   `-denorm preserve` keeps and `-denorm ftz` flushes all 7 f32 denormal test cases.
+> - No LLVM source build: the gfx1030 corpus is compiled with WSL clang-18 (no ld.lld-18, so the
+>   objects are ET_REL).
+> - AMD ISA XML licence, read in wave 0: MIT, "AMD Public Use".
+> - GPL policy: no conflict any more; GPL projects are read for ideas only and never copied
+>   (`CLAUDE.md`, `docs/SCOPE_AND_LEGAL.md`).
+> - HAGS is enabled and three displays are attached (wave 1).
+>
+> Other statements were not re-checked for this note; the current open questions and campaign
+> measurements are in `STATE.md`.
+
 ## External frame-time capture for vi_tune (Track A) using PresentMon's PresentData ETW library, with a DXGI/in-process fallback for the Track B3 stand-in renderer
 
 **Recommendation.** Build vi_capture from a vendored PresentData plus the PresentMon metrics library. Run it without elevation (Performance Log Users), never inject into the game, and test correctness offline against PresentMon's gold ETLs. Do not use PresentMonAPI2: it needs an installed service. Do not add_subdirectory() the PresentMon root: it needs vcpkg, the static CRT and its own toolchain setup.

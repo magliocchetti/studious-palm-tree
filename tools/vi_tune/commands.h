@@ -52,7 +52,7 @@ std::expected<uint64_t, TuneError> uint_option(const Args& a, std::string_view o
 
 // ---- environment ------------------------------------------------------------------------------------------------
 // One invocation: the services (real or injected) and, for commands that may change anything, the undo journal with
-// every restorer registered (wave-1 procctl note: register before restore_all()).
+// every restorer registered (vi::tune::register_restorers).
 struct Env {
   explicit Env(Context& c) : ctx(c) {}
   Context& ctx;
@@ -75,24 +75,30 @@ std::expected<GameManifest, TuneError> load_game(Env& e, std::string_view id, st
 // Ids of config/games/*.json (not *.local.json, not the _template), sorted.
 std::vector<std::string> list_game_ids(Env& e);
 
+// What an undo-journal entry changed, safe to print: settings_file keys are absolute paths (they can contain the user
+// name), so only their file name is shown.
+std::string journal_entry_label(const JournalEntry& e);
+
 // ---- run specs ---------------------------------------------------------------------------------------------------
 // Shared by plan / run / sweep: --launch-mode, --frames | --seconds, --warmup, --capture, --proc k=v, --shape,
 // --power-mode, --cooldown. Defaults: fixed-work (frames) benchmarks measure 2400 frames after 240 warmup frames
-// (2400 >= 2000, the tail_frames gate's minimum for a 1 % low with >= 20 tail frames); timed runs measure 90 s after
-// 15 s (>= 2000 app frames even at the 30 fps cadence_lock target, Decision E).
+// (2400 >= 1901, the tail_frames gate's minimum for a 1 % low with >= 20 tail frames, vi/tune/gates.h); timed runs
+// measure 90 s after 15 s (2700 >= 1901 app frames even at the 30 fps cadence_lock target, Decision E).
 inline constexpr uint32_t kDefaultFrames = 2400, kDefaultWarmupFrames = 240;
 inline constexpr uint32_t kDefaultSeconds = 90, kDefaultWarmupSeconds = 15;
 extern const std::vector<std::string_view> kRunSpecValues;  // option names of base_spec()
 extern const std::vector<std::string_view> kRunSpecRepeated;
 extern const std::vector<std::string_view> kRunSpecFlags;
 std::expected<RunSpec, TuneError> base_spec(const GameManifest& m, const Args& a);
+// "best_efficiency" | "balanced" | "best_performance" (procctl::to_string(PowerMode)); nullopt for anything else.
+std::optional<procctl::PowerMode> parse_power_mode(std::string_view text);
 // --set k=v, in order, typed by the knob (unknown or read-only knobs are usage errors).
 std::expected<SettingsDelta, TuneError> settings_from_args(const GameManifest& m, const Args& a);
 
 // ---- statistical power (paired sign-flip test + Holm, vi/tune/stats.h) ------------------------------------------
 // With n paired blocks the smallest two-sided sign-flip p is 2 / 2^n; Holm multiplies the smallest p by the number of
 // candidates m. A sweep can therefore declare any difference only if m * 2^(1-n) <= alpha: 6 blocks suffice for one
-// candidate, 7 for 2-3 candidates, 8 for up to 6 (wave-2 integration notes).
+// candidate, 7 for 2-3 candidates, 8 for up to 6.
 inline constexpr uint32_t kMinBlocks = 6;  // design (i): 5 blocks can never go below p = 0.0625
 inline constexpr double kAlpha = 0.05;
 struct Power {

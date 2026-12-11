@@ -4,7 +4,6 @@
 #include <windows.h>
 
 #include <cstdio>
-#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -111,7 +110,6 @@ int main(int argc, char** argv) {
     return 1;
   }
   if (a.cmd == "load") {
-    const vi::json::Value r = m->report();
     std::printf("base %s (%s preferred %s)\n", vi::recomp::hex_addr(m->base()).c_str(),
                 m->at_preferred_base() ? "at" : "NOT at", vi::recomp::hex_addr(m->preferred_base()).c_str());
     for (const auto& im : m->imports())
@@ -121,7 +119,7 @@ int main(int argc, char** argv) {
     std::printf("unwind: %u function-table entries registered (%zu trampoline ranges, %zu MXCSR windows)\n",
                 m->function_table_entries(), m->unwind_ranges().size(), m->mxcsr_windows().size());
     if (!a.report.empty()) {
-      auto w = vi::fs::atomic_write(a.report, r.dump());
+      auto w = vi::fs::atomic_write(a.report, m->report().dump());
       if (!w) {
         std::fprintf(stderr, "ERROR report: %s\n", w.error().message.c_str());
         return 1;

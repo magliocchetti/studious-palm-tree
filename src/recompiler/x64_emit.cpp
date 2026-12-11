@@ -80,10 +80,6 @@ void Asm::op(ZydisMnemonic m, std::initializer_list<Operand> ops) {
   request(req, "replacement instruction");
 }
 
-void Asm::raw(std::span<const uint8_t> bytes) {
-  if (ok()) code_.insert(code_.end(), bytes.begin(), bytes.end());
-}
-
 Asm::Label Asm::label() {
   labels_.push_back(-1);
   return static_cast<Label>(labels_.size() - 1);

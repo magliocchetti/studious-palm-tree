@@ -50,7 +50,6 @@ int main(int argc, char** argv) {
       c.fn();
       status = current_failures_value() ? "FAIL" : "ok";
     } catch (const Skip& s) {
-      status = "SKIP (" + s.reason + ")";
       ++skipped;
       std::printf("[ %-4s ] %s  %s\n", "SKIP", c.name, s.reason.c_str());
       continue;

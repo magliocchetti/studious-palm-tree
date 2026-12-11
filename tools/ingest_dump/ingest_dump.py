@@ -3,7 +3,7 @@
 
 Pipeline (never executes, decrypts or modifies anything under the input root):
   a. optional Windows Defender custom scan of the input root
-     (MpCmdRun -Scan -ScanType 3 -File <root> -DisableRemediation; exit code 2 = threat => abort)
+     (MpCmdRun -Scan -ScanType 3 -File <root> -DisableRemediation; exit code 2 = threat or scan error => abort)
   b. deterministic (sorted) walk; streaming SHA-256 in 8 MiB chunks; resumable cache keyed by
      (relpath, size, mtime_ns); parallel workers via ProcessPoolExecutor (default min(4, cpu))
   c. optional --verify against a sha256sum-style file ('<hex>  <relpath>') -> OK / MISMATCH / MISSING
@@ -17,7 +17,7 @@ Usage:
       [--no-defender] [--verify SHA256SUMS] [--workers N] [--progress-every N]
 
 Exit codes: 0 ok; 1 verification failed (MISMATCH/MISSING/malformed lines);
-            2 usage error, or aborted because Defender reported a threat.
+            2 usage error, or aborted because Defender reported a threat or a scan error.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ from typing import Any, BinaryIO
 
 TOOL_VERSION = "1.0.0"
 # Bump whenever identify()/parsers change: cached analyses are then recomputed (cached hashes reused).
-ANALYSIS_VERSION = 2  # 2: NULL import-name RVAs no longer resolve to "MZ"; truncated ELF dynamic tables keep entries
+ANALYSIS_VERSION = 2
 CACHE_SCHEMA = "vi.ingest_dump.hashcache/1"
 MANIFEST_SCHEMA = "vi.ingest_dump.manifest/1"
 MODULES_SCHEMA = "vi.ingest_dump.modules/1"
@@ -70,8 +70,8 @@ CONTAINER_NOTES = {
 # Small helpers
 # =============================================================================================
 def human_size(n: float) -> str:
-    for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
-        if abs(n) < 1024 or unit == "TiB":
+    for unit in ("B", "KiB", "MiB", "GiB"):
+        if abs(n) < 1024:
             return f"{n:.0f} {unit}" if unit == "B" else f"{n:.2f} {unit}"
         n /= 1024
     return f"{n:.2f} TiB"
@@ -112,8 +112,11 @@ def _configure_stdio() -> None:
 
 
 def run_defender(exe: Path, target: Path, timeout: int) -> dict[str, Any]:
-    """Custom Defender scan of `target`. Exit code 0 = no threat, 2 = threat found (with
-    -DisableRemediation nothing is quarantined/cleaned, so the input tree is not modified).
+    """Custom Defender scan of `target`. Exit code 0 = no malware found; 2 = malware found or scan
+    errors; the exit code does not tell the two apart, so both are recorded under the status "threat"
+    (fails closed). With -DisableRemediation no action is applied after a detection, so the input tree
+    is not modified. Source: Microsoft Learn, "Configure and manage Microsoft Defender Antivirus with
+    the MpCmdRun command-line tool".
     A `.py` exe path is a test stand-in and is run with the current interpreter."""
     result: dict[str, Any] = {"exe": str(exe), "target": str(target), "exit_code": None}
     if not exe.exists():
@@ -431,6 +434,10 @@ PE_DLL_CHARACTERISTICS = [
 IMAGE_FILE_DLL = 0x2000
 OPT_MAGIC_PE32, OPT_MAGIC_PE32PLUS, OPT_MAGIC_ROM = 0x10B, 0x20B, 0x107
 DIR_IMPORT, DIR_DELAY_IMPORT, DIR_CLR = 1, 13, 14
+IMAGE_NUMBEROF_DIRECTORY_ENTRIES = 16
+# (descriptor size, offset of the DLL-name RVA field), per winnt.h:
+IMPORT_DESCRIPTOR = (20, 12)         # IMAGE_IMPORT_DESCRIPTOR, .Name
+DELAYLOAD_DESCRIPTOR = (32, 4)       # IMAGE_DELAYLOAD_DESCRIPTOR, .DllNameRVA
 MAX_PE_SECTIONS = 4096
 MAX_IMPORT_DESCRIPTORS = 4096
 
@@ -543,8 +550,8 @@ def _parse_pe_body(blob: Blob, e_lfanew: int, info: dict[str, Any], errors: list
             info["subsystem_value"] = subsystem
             info["dll_characteristics"] = dll_chars
             info["dll_characteristics_flags"] = _flags(dll_chars, PE_DLL_CHARACTERISTICS)
-            num_rva = blob.unpack("<I", opt_off + (108 if pe64 else 92))[0]
-            n_dd = min(num_rva, 16, (opt_size - dd_off) // 8)
+            num_rva = blob.unpack("<I", opt_off + (108 if pe64 else 92))[0]  # NumberOfRvaAndSizes
+            n_dd = min(num_rva, IMAGE_NUMBEROF_DIRECTORY_ENTRIES, (opt_size - dd_off) // 8)
             dirs = [blob.unpack("<II", opt_off + dd_off + 8 * i) for i in range(n_dd)]
 
     sections: list[dict[str, Any]] = []
@@ -564,11 +571,11 @@ def _parse_pe_body(blob: Blob, e_lfanew: int, info: dict[str, Any], errors: list
     imports: list[str] = []
     delay_imports: list[str] = []
     if len(dirs) > DIR_IMPORT and dirs[DIR_IMPORT][0]:
-        imports = _pe_dll_names(blob, dirs[DIR_IMPORT][0], sections, size_of_headers, 20, 12,
+        imports = _pe_dll_names(blob, dirs[DIR_IMPORT][0], sections, size_of_headers, *IMPORT_DESCRIPTOR,
                                 image_base, False, errors)
     if len(dirs) > DIR_DELAY_IMPORT and dirs[DIR_DELAY_IMPORT][0]:
-        delay_imports = _pe_dll_names(blob, dirs[DIR_DELAY_IMPORT][0], sections, size_of_headers, 32,
-                                      4, image_base, True, errors)
+        delay_imports = _pe_dll_names(blob, dirs[DIR_DELAY_IMPORT][0], sections, size_of_headers,
+                                      *DELAYLOAD_DESCRIPTOR, image_base, True, errors)
     info["imports"] = imports
     info["delay_imports"] = delay_imports
     info["clr"] = bool(len(dirs) > DIR_CLR and dirs[DIR_CLR][0])
@@ -1119,8 +1126,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[ingest_dump] Defender custom scan of {root} ...", file=sys.stderr, flush=True)
         defender = run_defender(Path(args.defender_exe), root, args.defender_timeout)
         if defender["status"] == "threat":
-            print("ingest_dump: ABORTED - Windows Defender reported a threat in the input tree "
-                  "(MpCmdRun exit code 2). Nothing was hashed or written. Review the Defender "
+            print("ingest_dump: ABORTED - Windows Defender reported a threat or a scan error for the input "
+                  "tree (MpCmdRun exit code 2). Nothing was hashed or written. Review the Defender "
                   "history (Windows Security > Protection history) before continuing.", file=sys.stderr)
             return 2
         if defender["status"] != "clean":
@@ -1213,7 +1220,7 @@ def main(argv: list[str] | None = None) -> int:
     # ---- (c) verify ----
     verify = verify_sums(Path(args.verify), final) if args.verify else None
 
-    # ---- (g)/(h) outputs ----
+    # ---- (g) outputs ----
     stats = {"files": total, "total_bytes": sum(e.size for e in files), "hashed_files": hashed,
              "cache_hits": cache_hits, "reanalyzed_from_cached_hash": sum(1 for _, nh in jobs if not nh),
              "errors": errors, "bytes_read": bytes_read, "symlinks_skipped": len(skipped["symlinks"]),

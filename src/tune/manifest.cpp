@@ -517,9 +517,8 @@ std::expected<void, TuneError> validate_manifest(const GameManifest& m) {
       return bad("knobs." + k.name + ": binary settings files are snapshot / restore only (no knobs)");
     if (f->format == SettingsFormat::JsonPointer) {
       if (auto t = jptr::parse(k.locator); !t) return bad("knobs." + k.name + ".locator: " + t.error());
-    } else {
-      if (auto l = xml::parse_locator(k.locator); !l) return bad("knobs." + k.name + ".locator: " + l.error());
-      // XML attribute values are text: only string enumerations or numeric ranges make sense.
+    } else if (auto l = xml::parse_locator(k.locator); !l) {
+      return bad("knobs." + k.name + ".locator: " + l.error());
     }
     if (!k.default_value.is_null()) {
       if (auto c = check_knob_value(k, k.default_value); !c)
@@ -624,6 +623,7 @@ std::expected<Value, TuneError> merge_overlay(const Value& base, const Value& ov
     for (const Value& e : *l->as_array())
       if (const std::string* s = e.as_string()) learnable.insert(*s);
   const std::string observed = to_string(Provenance::ObservedOnThisMachine);
+  const std::string in_tree = to_string(Provenance::InTree);
   for (const auto& [k, v] : *oo) {
     if (k == "schema" || k == "id") continue;
     if (!learnable.contains(k)) return bad("field '" + k + "' is not marked learnable in the base manifest");
@@ -634,7 +634,7 @@ std::expected<Value, TuneError> merge_overlay(const Value& base, const Value& ov
       for (const auto& [name, kv] : *ko) {
         if (provenance_of(kv) != observed) return bad("knobs." + name + ": overlay knobs need provenance " + observed);
         if (bk)
-          if (const Value* existing = bk->find(name); existing && provenance_of(*existing) == std::string("in-tree"))
+          if (const Value* existing = bk->find(name); existing && provenance_of(*existing) == in_tree)
             return bad("knobs." + name + ": an overlay cannot replace an in-tree knob");
       }
     } else if (k == "settings_files") {
@@ -791,6 +791,7 @@ json::Value to_json(const GameManifest& m) {
   Value b = Value::object();
   b["kind"] = to_string(m.benchmark.kind);
   b["measure_unit"] = m.benchmark.measure_unit;
+  b["window"] = m.benchmark.window;
   root["benchmark"] = std::move(b);
   Value c = Value::object();
   c["preferred"] = to_string(m.capture.preferred);
@@ -1029,7 +1030,8 @@ std::expected<std::vector<std::string>, TuneError> load_knobs_from(GameManifest&
     if (!args.empty()) args += L' ';
     args += vi::to_wide(*e);
   }
-  auto out = launcher.run_for_stdout(*exe, args, std::chrono::milliseconds(60000));
+  constexpr std::chrono::milliseconds kSchemaCommandTimeout{60000};
+  auto out = launcher.run_for_stdout(*exe, args, kSchemaCommandTimeout);
   if (!out) return std::unexpected(make_error(ExitCode::failure, "knobs_from command failed: " + out.error()));
   json::ParseOptions po;
   auto doc = json::parse(*out, po);

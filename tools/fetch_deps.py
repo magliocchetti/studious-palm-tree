@@ -8,7 +8,7 @@ Pipeline per artifact:
      vendor publishes no digest (gpuopen), the first fetch pins a trust-on-first-use sha256 in the lock
      and every later fetch must reproduce it or fail (documented exception: security/DEPENDENCY_AUDIT.md)
   3. extract with path-traversal (zip-slip) protection into a fresh directory under third_party/
-  4. Authenticode-verify every PE (.dll/.exe) inside and record the signer
+  4. Authenticode-verify every PE (.dll/.exe/.sys) inside and record the signer
   5. Windows Defender custom scan of the extracted tree (gpuopen: also of the archive, before extracting)
   6. write config/deps.lock.json (committed) so every later session knows exactly what is on disk
 
@@ -69,7 +69,7 @@ def http_get(url: str) -> bytes:
         return data
 
 
-def http_json(url: str):
+def http_json(url: str) -> Any:
     return json.loads(http_get(url))
 
 
@@ -93,6 +93,18 @@ def check_member_name(raw: str) -> str:
     return name
 
 
+def _validated_members(z: zipfile.ZipFile, zip_path: Path, max_bytes: int | None) -> list[zipfile.ZipInfo]:
+    """Every member of the open archive, after checking all member names and, when max_bytes is
+    given, the declared total uncompressed size (decompression-bomb guard). Nothing is decompressed."""
+    infos = z.infolist()
+    for info in infos:
+        check_member_name(info.filename)
+    total = sum(i.file_size for i in infos)
+    if max_bytes is not None and total > max_bytes:
+        raise FetchError(f"{zip_path.name}: {total} uncompressed bytes exceed the {max_bytes}-byte limit")
+    return infos
+
+
 def safe_extract(zip_path: Path, dest: Path, digest: str = "", force: bool = False,
                  max_bytes: int | None = None) -> int:
     """Extract zip into a fresh dest. Idempotent: if dest carries a marker with the same verified
@@ -109,12 +121,7 @@ def safe_extract(zip_path: Path, dest: Path, digest: str = "", force: bool = Fal
         except (OSError, ValueError):
             pass
     with zipfile.ZipFile(zip_path) as z:
-        infos = z.infolist()
-        for info in infos:
-            check_member_name(info.filename)
-        total = sum(i.file_size for i in infos)
-        if max_bytes is not None and total > max_bytes:
-            raise FetchError(f"{zip_path.name}: {total} uncompressed bytes exceed the {max_bytes}-byte limit")
+        _validated_members(z, zip_path, max_bytes)
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
@@ -145,13 +152,7 @@ def zip_members(zip_path: Path, max_bytes: int | None = None) -> list[dict[str, 
     yields more than a member's declared file_size), so a decompression bomb is refused up front."""
     out: list[dict[str, Any]] = []
     with zipfile.ZipFile(zip_path) as z:
-        infos = z.infolist()
-        for info in infos:
-            check_member_name(info.filename)
-        total = sum(i.file_size for i in infos)
-        if max_bytes is not None and total > max_bytes:
-            raise FetchError(f"{zip_path.name}: {total} uncompressed bytes exceed the {max_bytes}-byte limit")
-        for info in infos:
+        for info in _validated_members(z, zip_path, max_bytes):
             name = check_member_name(info.filename)
             if info.is_dir():
                 continue
@@ -163,24 +164,55 @@ def zip_members(zip_path: Path, max_bytes: int | None = None) -> list[dict[str, 
     return out
 
 
+AUTHENTICODE_ROOT_ENV = "VI_AUTHENTICODE_ROOT"
+# The root reaches PowerShell through the environment, never through the script text, so no character
+# in a path (an apostrophe, a `$`) can change how the script parses. 'Stop' turns any error (an
+# unreadable directory, a file Get-AuthenticodeSignature cannot open) into a non-zero exit. -Force
+# includes hidden and system files. One output line per PE file: "<status>|<signer subject>|<path>".
+_AUTHENTICODE_PS = (
+    "$ErrorActionPreference='Stop';"
+    f"Get-ChildItem -LiteralPath $env:{AUTHENTICODE_ROOT_ENV} -Recurse -File -Force"
+    " | Where-Object { $_.Extension -in '.dll','.exe','.sys' } | ForEach-Object {"
+    " $s = Get-AuthenticodeSignature -LiteralPath $_.FullName;"
+    " $subj = if ($s.SignerCertificate) { $s.SignerCertificate.Subject } else { '' };"
+    " '{0}|{1}|{2}' -f $s.Status, $subj, $_.FullName }"
+)
+
+
 def authenticode_report(root: Path) -> dict:
-    """Return {signer: count} and a list of unsigned/invalid PE files."""
-    ps = (
-        "$ErrorActionPreference='SilentlyContinue';"
-        f"Get-ChildItem -LiteralPath '{root}' -Recurse -File | Where-Object {{ $_.Extension -in '.dll','.exe','.sys' }} | ForEach-Object {{"
-        " $s = Get-AuthenticodeSignature -LiteralPath $_.FullName;"
-        " $subj = if ($s.SignerCertificate) { $s.SignerCertificate.Subject } else { '' };"
-        " '{0}|{1}|{2}' -f $s.Status, $subj, $_.FullName }"
-    )
-    out = subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps],
-                         capture_output=True, text=True, timeout=1800).stdout
+    """Authenticode status of every .dll/.exe/.sys under root: the PE count, a count per
+    "<status>: <signer>" and the repo-relative paths whose signature is not Valid.
+
+    Fails closed (FetchError) when PowerShell cannot be started, exits non-zero, or prints a line that
+    is not "<status>|<subject>|<path>" with a status and a path: a check that did not run must never
+    read as "no PE files"."""
+    where = redact(str(root))
+    env = dict(os.environ)
+    env[AUTHENTICODE_ROOT_ENV] = str(root)
+    # Windows PowerShell 5.1 rebuilds its default module path when PSModulePath is unset. An inherited
+    # PowerShell 7 PSModulePath makes it fail to load Microsoft.PowerShell.Security, so that
+    # Get-AuthenticodeSignature returns nothing for every file. Environment names are case-insensitive on
+    # Windows and os.environ stores them upper-cased ("PSMODULEPATH"), so match the name in any case.
+    for name in [k for k in env if k.upper() == "PSMODULEPATH"]:
+        del env[name]
+    try:
+        proc = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", _AUTHENTICODE_PS],
+                              capture_output=True, text=True, timeout=1800, env=env)
+    except (OSError, subprocess.TimeoutExpired) as ex:
+        raise FetchError(f"Authenticode check of {where} could not run: {ex}") from None
+    if proc.returncode != 0:
+        detail = " ".join(redact(proc.stderr or proc.stdout or "").split())[:300]
+        raise FetchError(f"Authenticode check of {where} failed (PowerShell exit code {proc.returncode}): {detail}")
     signers: dict[str, int] = {}
     bad: list[str] = []
-    for line in out.splitlines():
-        parts = line.split("|", 2)
-        if len(parts) != 3:
+    for line in proc.stdout.splitlines():
+        if not line.strip():
             continue
-        status, subject, path = parts
+        parts = line.split("|")
+        if len(parts) < 3 or not parts[0].strip() or not parts[-1].strip():
+            raise FetchError(f"Authenticode check of {where}: unparseable PowerShell output line {redact(line)!r}")
+        # A Windows path cannot contain '|', so the path is the last field; the subject may contain one.
+        status, subject, path = parts[0].strip(), "|".join(parts[1:-1]), parts[-1].strip()
         cn = next((p.strip()[3:] for p in subject.split(",") if p.strip().startswith("CN=")), "")
         o = next((p.strip()[2:] for p in subject.split(",") if p.strip().startswith("O=")), "")
         key = f"{status}: {o or cn or '<unsigned>'}"
@@ -196,7 +228,9 @@ def defender_scan(path: Path) -> dict:
     p = subprocess.run([str(MPCMDRUN), "-Scan", "-ScanType", "3", "-File", str(path), "-DisableRemediation"],
                        capture_output=True, text=True, timeout=1800)
     text = redact((p.stdout + p.stderr).strip())
-    # MpCmdRun: 0 = no threats, 2 = threats found
+    # Exit 0 = no malware found; 2 = malware found or scan errors, so anything but 0 is not clean.
+    # Source: Microsoft Learn, "Configure and manage Microsoft Defender Antivirus with the MpCmdRun
+    # command-line tool" (-ScanType return codes).
     return {"ran": True, "exit_code": p.returncode, "clean": p.returncode == 0,
             "summary": " ".join(text.split())[-300:]}
 
@@ -214,11 +248,11 @@ def nuget_package(entry: dict) -> dict:
     if not nupkg.exists():
         nupkg.write_bytes(http_get(url))
     if algo != "SHA512":
-        raise RuntimeError(f"unexpected hash algo {algo} for {pid}")
+        raise FetchError(f"unexpected hash algo {algo} for {pid}")
     actual = base64.b64encode(hashlib.sha512(nupkg.read_bytes()).digest()).decode()
     if actual != expected:
         nupkg.unlink()
-        raise RuntimeError(f"HASH MISMATCH for {pid} {ver}: expected {expected} got {actual}")
+        raise FetchError(f"HASH MISMATCH for {pid} {ver}: expected {expected} got {actual}")
     dest = ROOT / entry["dest"]
     nfiles = safe_extract(nupkg, dest, digest=actual, force=FORCE)
     return {"kind": "nuget", "id": pid, "version": ver, "url": url,
@@ -231,7 +265,10 @@ def github_release(entry: dict) -> dict:
     repo, tag, asset_name = entry["repo"], entry["tag"], entry["asset"]
     rel = json.loads(subprocess.run(["gh", "api", f"repos/{repo}/releases/tags/{tag}"],
                                     capture_output=True, text=True, check=True).stdout)
-    asset = next(a for a in rel["assets"] if a["name"] == asset_name)
+    asset = next((a for a in rel.get("assets", []) if a.get("name") == asset_name), None)
+    if asset is None:
+        raise FetchError(f"release {repo}@{tag} has no asset named {asset_name!r} "
+                         f"(assets: {sorted(str(a.get('name')) for a in rel.get('assets', []))})")
     digest = asset.get("digest") or ""
     DL_CACHE.mkdir(parents=True, exist_ok=True)
     zpath = DL_CACHE / asset_name
@@ -242,7 +279,7 @@ def github_release(entry: dict) -> dict:
     if digest.startswith("sha256:"):
         if digest.split(":", 1)[1].lower() != sha256:
             zpath.unlink()
-            raise RuntimeError(f"HASH MISMATCH for {asset_name}: {digest} vs sha256:{sha256}")
+            raise FetchError(f"HASH MISMATCH for {asset_name}: {digest} vs sha256:{sha256}")
         verified = "github release asset digest"
     dest = ROOT / entry["dest"]
     nfiles = safe_extract(zpath, dest, digest=sha256, force=FORCE)

@@ -1,12 +1,12 @@
 // frames_inproc.csv -> FrameRecord (see vi/tune/inproc_frames.h).
 #include "vi/tune/inproc_frames.h"
 
-#include <algorithm>
 #include <charconv>
-#include <cmath>
 #include <optional>
+#include <utility>
 
 #include "vi/core/csv.h"
+#include "vi/tune/stats.h"
 
 namespace vi::tune {
 
@@ -111,11 +111,7 @@ std::expected<InprocFrames, std::string> parse_inproc_frames(std::string_view cs
       if (dq > 0 && dr > 0) periods.push_back(static_cast<double>(dq) * to_ms / static_cast<double>(dr));
     }
   }
-  if (!periods.empty()) {
-    std::sort(periods.begin(), periods.end());
-    const size_t m = periods.size();
-    out.vblank_ms = m % 2 ? periods[m / 2] : (periods[m / 2 - 1] + periods[m / 2]) / 2.0;
-  }
+  out.vblank_ms = stats::median(std::move(periods));  // NaN without a usable pair of rows
   return out;
 }
 

@@ -9,15 +9,23 @@
 #include "vi/core/log.h"
 
 namespace vi::gpu_ext::detail {
+namespace {
 
-std::string narrow(std::wstring_view w) {
-  if (w.empty()) return {};
-  const int n = WideCharToMultiByte(CP_UTF8, 0, w.data(), static_cast<int>(w.size()), nullptr, 0, nullptr, nullptr);
-  if (n <= 0) return {};
-  std::string out(static_cast<size_t>(n), '\0');
-  WideCharToMultiByte(CP_UTF8, 0, w.data(), static_cast<int>(w.size()), out.data(), n, nullptr, nullptr);
-  return out;
+// GetModuleFileNameW into a buffer that grows until the path fits (long-path aware). Empty on failure.
+std::wstring module_file_name(HMODULE m) {
+  std::wstring buf(MAX_PATH, L'\0');
+  for (;;) {
+    const DWORD n = GetModuleFileNameW(m, buf.data(), static_cast<DWORD>(buf.size()));
+    if (n == 0) return {};
+    if (n < buf.size()) {
+      buf.resize(n);
+      return buf;
+    }
+    buf.resize(buf.size() * 2);
+  }
 }
+
+}  // namespace
 
 std::string hr_string(HRESULT hr) { return vi::log::hresult_string(hr); }
 
@@ -28,17 +36,9 @@ std::string hr_hex(HRESULT hr) {
 }
 
 std::filesystem::path exe_dir() {
-  std::wstring buf(MAX_PATH, L'\0');
-  for (;;) {
-    const DWORD n = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
-    if (n == 0) return {};
-    if (n < buf.size()) {
-      buf.resize(n);
-      break;
-    }
-    buf.resize(buf.size() * 2);  // truncated: grow and retry (long-path aware)
-  }
-  return std::filesystem::path(buf).parent_path();
+  const std::wstring path = module_file_name(nullptr);
+  if (path.empty()) return {};
+  return std::filesystem::path(path).parent_path();
 }
 
 static std::string ver4(const uint16_t v[4]) {
@@ -110,20 +110,7 @@ const LoadedModule& load_pinned_module(const wchar_t* name) {
     return *slot;
   }
   slot->handle = h;
-  std::wstring buf(MAX_PATH, L'\0');
-  for (;;) {
-    const DWORD n = GetModuleFileNameW(h, buf.data(), static_cast<DWORD>(buf.size()));
-    if (n == 0) {
-      buf.clear();
-      break;
-    }
-    if (n < buf.size()) {
-      buf.resize(n);
-      break;
-    }
-    buf.resize(buf.size() * 2);
-  }
-  slot->path = buf;
+  slot->path = module_file_name(h);
   return *slot;
 }
 

@@ -280,7 +280,7 @@ def test_profile_without_phase1_renders_as_before():
 
 
 def test_committed_doc_is_the_rendering_of_the_committed_profile():
-    """render_profile must not change the committed output (regenerated only in wave 5, on a quiet machine)."""
+    """render_profile must not change the committed output (regenerated only by the quiet-machine campaign)."""
     prof = json.loads((REPO / "config" / "hardware_profile.json").read_text(encoding="utf-8"))
     doc = (REPO / "docs" / "HARDWARE_PROFILE.md").read_text(encoding="utf-8")
     assert rp.render(prof).replace("\r\n", "\n") == doc.replace("\r\n", "\n")

@@ -286,8 +286,8 @@ VI_TEST(compat_vendor_approx_reciprocal_hazard) {
   VI_CHECK(rcp14[0].kind == FindingKind::MissingFeature && rcp14[0].feature == "avx512f");
 }
 
-// Migration to vi::json::parse (strict RFC 8259): a leading UTF-8 BOM (Windows PowerShell 5.1 Out-File) is accepted,
-// duplicate keys and trailing garbage are rejected, and the error carries the byte offset.
+// Host-feature JSON goes through vi::json::parse (strict RFC 8259): a leading UTF-8 BOM (Windows PowerShell 5.1
+// Out-File) is accepted, duplicate keys and trailing garbage are rejected, and the error carries the byte offset.
 VI_TEST(compat_host_feature_json_strict_parser) {
   auto bom = HostFeatures::from_json_text("\xEF\xBB\xBF[\"avx2\", \"sse4.1\"]");
   VI_REQUIRE(bom.has_value());

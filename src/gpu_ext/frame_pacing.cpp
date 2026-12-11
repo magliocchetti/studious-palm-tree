@@ -385,8 +385,9 @@ json::Value run_frame_pacing(const FramePacingConfig& cfg) {
     DWM_TIMING_INFO ti{};
     ti.cbSize = sizeof ti;
     if (SUCCEEDED(DwmGetCompositionTimingInfo(nullptr, &ti))) {  // hwnd must be null on Windows 8.1+
-      // Reported verbatim. On the target machine (Insider 26340) DWM reports 100 Hz / 10 ms here while
-      // the display mode and DXGI_FRAME_STATISTICS both show 60 Hz, so treat these as advisory only.
+      // Reported verbatim. On the target machine DWM reports 100 Hz / 10 ms here while the window's display
+      // mode and DXGI_FRAME_STATISTICS show 60 Hz (two of the three attached displays run at 100 Hz;
+      // docs/PHASE1_DESIGN.md, wave-1 notes), so treat these as advisory only.
       if (ti.rateRefresh.uiDenominator)
         d["dwm_refresh_hz"] = static_cast<double>(ti.rateRefresh.uiNumerator) / ti.rateRefresh.uiDenominator;
       if (ti.rateCompose.uiDenominator)

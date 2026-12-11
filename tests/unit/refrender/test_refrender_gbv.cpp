@@ -1,5 +1,5 @@
 // D3D12 debug layer + GPU-based validation (VI_D3D12_DEBUG=1, VI_D3D12_GBV=1 set by CTest): zero debug-layer errors
-// with both barrier models. Gated on OA-5 (Graphics Tools): while the debug layer cannot load on this machine
+// with both barrier models. Gated on OA-5 (Graphics Tools): when the debug layer cannot load
 // (DXGI_ERROR_SDK_COMPONENT_MISSING) the test exits 77 instead of passing vacuously.
 #include <string>
 

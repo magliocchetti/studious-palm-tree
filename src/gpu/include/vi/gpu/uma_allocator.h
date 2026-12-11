@@ -13,7 +13,7 @@
 // CacheCoherentUMA=FALSE on Lunar Lake/Xe2-LPG, i.e. GPU accesses do not snoop CPU caches for these pages.
 // The CPU mapping must therefore be uncached-for-reads/write-combined so CPU stores reach DRAM (after a
 // WC flush) where the GPU can see them. Consequences that every caller must respect:
-//   * NEVER read from CPU pointers into these buffers (WC reads are uncached: ~10-100x slower, and they
+//   * NEVER read from CPU pointers into these buffers (WC reads are uncached, so they are slow, and they
 //     return DRAM contents, not any cached copy). Map() is called with an empty read range.
 //   * Write sequentially, whole 64-byte lines where possible, and do not write the same bytes twice.
 //   * For data the CPU must read back, use readback (WRITE_BACK cached) memory, never these buffers.

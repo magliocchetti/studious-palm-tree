@@ -6,7 +6,8 @@
 // Results must be bit-identical, NaNs included: D3D leaves the bits of a NaN result open, so the emitted helpers and
 // the interpreter both apply the B2 NaN rule of ir.h (first NaN operand quieted, else 0xFFC00000 / 0xFE00) to add,
 // sub, mul, fma, floor and the binary16 mul; min / max follow the ISA pseudo-code and the conversions fixed bit rules.
-// (Before the rule, about 367 of these results per mode were NaNs with other bits on the GPU than in the interpreter.)
+// (Measured without the rule: about 367 of these results per mode were NaNs whose bits differed between the GPU and
+// the interpreter.)
 #include <array>
 #include <cstdio>
 #include <cstring>

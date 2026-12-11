@@ -1,6 +1,7 @@
 // Settings transaction: journal before change, crash recovery (TerminateProcess in a child), live-target refusal,
 // post-run drift. Real files only inside the test's build-tree data directory (VI_DATA_DIR); fake files
 // otherwise.
+#include <cstdio>
 #include <filesystem>
 #include <string>
 
@@ -92,6 +93,7 @@ void crash_and_recover(const char* name, const wchar_t* stage, bool expect_writt
   register_settings_file_restorer(journal, real_file_system());
   const auto results = journal.restore_all();
   VI_REQUIRE(results.size() == 1u);
+  if (!results[0].ok) std::printf("    restore_all: %s\n", results[0].message.c_str());
   VI_CHECK(results[0].ok);
   VI_CHECK(!journal.has_pending());
   VI_CHECK(file_sha(settings) == original_sha);
@@ -125,13 +127,17 @@ VI_TEST(txn_apply_restore_real_files) {
   VI_CHECK(plan->describe().find("render_scale (/render_scale): 1.0 -> 0.5") != std::string::npos);
   {
     SettingsTxn txn(journal, fs, dir / "backups");
-    VI_REQUIRE(txn.apply(*plan, {}).has_value());
+    const auto applied = txn.apply(*plan, {});
+    if (!applied) std::printf("    apply: %s\n", to_string(applied.error()).c_str());
+    VI_REQUIRE(applied.has_value());
     VI_CHECK(journal.has_pending());
     auto now = vi::fs::read_file(settings);
     VI_REQUIRE(now.has_value());
     VI_CHECK(now->find("\"render_scale\": 0.5") != std::string::npos);
     VI_CHECK(txn.check_drift().empty());
-    VI_REQUIRE(txn.restore().has_value());
+    const auto restored = txn.restore();
+    if (!restored) std::printf("    restore: %s\n", to_string(restored.error()).c_str());
+    VI_REQUIRE(restored.has_value());
   }
   VI_CHECK(!journal.has_pending());
   VI_CHECK(file_sha(settings) == vi::sha256_hex(kOriginal));

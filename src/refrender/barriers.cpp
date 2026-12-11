@@ -58,6 +58,21 @@ D3D12_BARRIER_SUBRESOURCE_RANGE all_subresources() {
   return r;
 }
 
+// Texture barrier over every subresource of `res` from use `b` to use `a`.
+D3D12_TEXTURE_BARRIER texture_barrier(ID3D12Resource* res, const Enhanced& b, const Enhanced& a) {
+  D3D12_TEXTURE_BARRIER t{};
+  t.SyncBefore = b.sync;
+  t.SyncAfter = a.sync;
+  t.AccessBefore = b.access;
+  t.AccessAfter = a.access;
+  t.LayoutBefore = b.layout;
+  t.LayoutAfter = a.layout;
+  t.pResource = res;
+  t.Subresources = all_subresources();
+  t.Flags = D3D12_TEXTURE_BARRIER_FLAG_NONE;
+  return t;
+}
+
 }  // namespace
 
 Barriers::Barriers(ID3D12GraphicsCommandList* cl, bool enhanced) : cl_(cl), enhanced_(enhanced) {
@@ -67,18 +82,7 @@ Barriers::Barriers(ID3D12GraphicsCommandList* cl, bool enhanced) : cl_(cl), enha
 void Barriers::transition(ID3D12Resource* res, Use& state, Use after) {
   if (state == after) return;
   if (enhanced_) {
-    const Enhanced b = enhanced_of(state), a = enhanced_of(after);
-    D3D12_TEXTURE_BARRIER t{};
-    t.SyncBefore = b.sync;
-    t.SyncAfter = a.sync;
-    t.AccessBefore = b.access;
-    t.AccessAfter = a.access;
-    t.LayoutBefore = b.layout;
-    t.LayoutAfter = a.layout;
-    t.pResource = res;
-    t.Subresources = all_subresources();
-    t.Flags = D3D12_TEXTURE_BARRIER_FLAG_NONE;
-    pending_.push_back(t);
+    pending_.push_back(texture_barrier(res, enhanced_of(state), enhanced_of(after)));
   } else {
     vi::gpu::transition(cl_, res, legacy_of(state), legacy_of(after));
   }
@@ -88,17 +92,7 @@ void Barriers::transition(ID3D12Resource* res, Use& state, Use after) {
 void Barriers::uav(ID3D12Resource* res) {
   if (enhanced_) {
     const Enhanced u = enhanced_of(Use::UnorderedAccess);
-    D3D12_TEXTURE_BARRIER t{};
-    t.SyncBefore = u.sync;
-    t.SyncAfter = u.sync;
-    t.AccessBefore = u.access;
-    t.AccessAfter = u.access;
-    t.LayoutBefore = u.layout;
-    t.LayoutAfter = u.layout;
-    t.pResource = res;
-    t.Subresources = all_subresources();
-    t.Flags = D3D12_TEXTURE_BARRIER_FLAG_NONE;
-    pending_.push_back(t);
+    pending_.push_back(texture_barrier(res, u, u));
   } else {
     vi::gpu::uav_barrier(cl_, res);
   }

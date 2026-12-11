@@ -23,8 +23,8 @@
 // branch, syscall/int/hlt, never an instruction that writes RSP (the guest function's unwind codes describe those
 // at their original offsets), never an instruction holding a load-time relocation (Image::relocations: the loader
 // patches those bytes in place, so they can neither move nor be overwritten; a site holding one is Refused) and
-// never another patch site. Relative branches and RIP-relative operands of moved
-// instructions are re-encoded for their new address (ZydisEncoderDecodedInstructionToEncoderRequest +
+// never another patch site. Relative branches and RIP-relative operands of moved instructions are re-encoded
+// for their new address (ZydisEncoderDecodedInstructionToEncoderRequest +
 // ZydisEncoderEncodeInstructionAbsolute, third_party/zydis/include/Zydis/Encoder.h); out of rel32 reach is an
 // error. Register-form EXTRQ/INSERTQ always use VehTrap; any VehTrap is Refused for red-zone guests because the
 // Windows exception dispatcher writes below RSP.

@@ -6,13 +6,15 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
-#include <utility>
 
 #include "vi/core/json.h"
+#include "vi/core/win.h"
 
 namespace vi::gpu_ext::detail {
 
-std::string narrow(std::wstring_view w);
+using ::vi::UniqueHandle;  // RAII Win32 HANDLE (CloseHandle); INVALID_HANDLE_VALUE and nullptr are both "empty"
+
+inline std::string narrow(std::wstring_view w) { return ::vi::to_utf8(w); }
 std::string hr_string(HRESULT hr);  // "0x887A0005 <system message>"
 std::string hr_hex(HRESULT hr);     // "0x887A0005"
 
@@ -30,33 +32,6 @@ FileVersion file_version(const std::filesystem::path& p);
 
 // {"present", "path", "size_bytes", "file_version", "product_version"} for a file on disk.
 json::Value file_info_json(const std::filesystem::path& p);
-
-// RAII Win32 HANDLE (CloseHandle). INVALID_HANDLE_VALUE and nullptr are both "empty".
-class UniqueHandle {
- public:
-  UniqueHandle() = default;
-  explicit UniqueHandle(HANDLE h) : h_(h) {}
-  ~UniqueHandle() { reset(); }
-  UniqueHandle(const UniqueHandle&) = delete;
-  UniqueHandle& operator=(const UniqueHandle&) = delete;
-  UniqueHandle(UniqueHandle&& o) noexcept : h_(std::exchange(o.h_, nullptr)) {}
-  UniqueHandle& operator=(UniqueHandle&& o) noexcept {
-    if (this != &o) {
-      reset();
-      h_ = std::exchange(o.h_, nullptr);
-    }
-    return *this;
-  }
-  void reset(HANDLE h = nullptr) {
-    if (valid()) CloseHandle(h_);
-    h_ = h;
-  }
-  HANDLE get() const { return h_; }
-  bool valid() const { return h_ != nullptr && h_ != INVALID_HANDLE_VALUE; }
-
- private:
-  HANDLE h_ = nullptr;
-};
 
 // A vendor runtime DLL loaded from the application directory and pinned for the process lifetime.
 //

@@ -1,6 +1,6 @@
 #pragma once
-// Frame-time statistics shared by the frame pacing harness, capture, refrender and vi_tune.
-// (Moved from vi_gpu_ext in Phase 1 wave 0 with identical semantics; vi/gpu_ext/frame_stats.h re-exports it.)
+// Frame-time statistics shared by the frame pacing harness, capture, refrender and vi_tune
+// (vi/gpu_ext/frame_stats.h re-exports them as vi::gpu_ext::*).
 //
 // Definitions (stated explicitly because "1% low" has several conventions in the wild):
 //   * percentiles use the nearest-rank method on the sorted sample: P(p) = x[ceil(p/100 * n) - 1].

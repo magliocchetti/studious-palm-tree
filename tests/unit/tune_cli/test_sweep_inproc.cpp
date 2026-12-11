@@ -155,6 +155,7 @@ VI_TEST(sweep_inproc_refrender_headless) {
     for (const json::Value& f : *failures) VI_CHECK(!f.find("gate")->as_string()->empty() && !f.find("reason")->as_string()->empty());
     const json::Value summary = parse_json(read_text(sweep_dir / *run.find("run_dir")->as_string() / "summary.json"));
     VI_CHECK(summary.find("frames_measured")->as_uint64() == std::optional<uint64_t>(300));
+    VI_CHECK(*summary.find("benchmark_window")->as_string() == "app_frame_id");  // the manifest's rule, echoed
   }
   VI_CHECK_EQ(paired, 4u);
   VI_CHECK_EQ(null_runs, 1u);
@@ -173,10 +174,43 @@ VI_TEST(sweep_inproc_refrender_headless) {
   VI_CHECK(read_text(sweep_dir / "report.json") == report_text);
 
   // A finished sweep resumes as a no-op; a used directory is never overwritten by a new sweep.
-  const Result resumed = run_vi_tune({"--games-dir", vi::to_utf8(games.wstring()), "sweep", "refrender", "--resume",
-                                      vi::to_utf8(sweep_dir.wstring())});
+  const std::vector<std::string> resume_cmd = {"--games-dir", vi::to_utf8(games.wstring()), "sweep", "refrender",
+                                               "--resume", vi::to_utf8(sweep_dir.wstring())};
+  const std::filesystem::path meta_path = sweep_dir / "vi_tune_sweep.json";
+  const std::string meta_text = read_text(meta_path);
+  const json::Value recorded = parse_json(meta_text);
+  const json::Value* env_at_start = recorded.find("environment_at_start");  // written when the sweep started
+  VI_REQUIRE(env_at_start != nullptr);
+  VI_CHECK(env_at_start->find("umd_version")->as_string() != nullptr);
+  VI_CHECK(env_at_start->find("refresh_hz")->as_uint64().has_value());
+  VI_CHECK(env_at_start->find("hags_enabled") != nullptr);
+  const Result resumed = run_vi_tune(resume_cmd);  // same environment: resumes
   VI_CHECK(resumed.exit_code == 0 || resumed.exit_code == 8);
   VI_CHECK(resumed.err.find("run 1 ") == std::string::npos);  // nothing re-ran
+  VI_CHECK(resumed.err.find("no sweep-start environment") == std::string::npos);
+
+  // A driver change while the sweep was stopped (simulated by editing the recorded start environment) refuses the
+  // resume before anything is launched, naming the field.
+  json::Value meta = parse_json(meta_text);
+  meta["environment_at_start"]["umd_version"] = "0.0.0.0-test-driver";
+  write_text(meta_path, tune::dump_canonical(meta));
+  const Result changed = run_vi_tune(resume_cmd);
+  VI_CHECK_EQ(changed.exit_code, 2);
+  VI_CHECK(changed.err.find("cannot resume: graphics driver changed since sweep start (0.0.0.0-test-driver -> ") !=
+           std::string::npos);
+  VI_CHECK(changed.err.find("start a new sweep") != std::string::npos);
+  VI_CHECK(changed.err.find("HAGS") == std::string::npos && changed.err.find("refresh rate") == std::string::npos);
+
+  // A state file without the field (an older vi_tune) resumes as before, with a warning.
+  json::Value old_meta = parse_json(meta_text);
+  VI_REQUIRE(old_meta.mutable_object() != nullptr);
+  std::erase_if(*old_meta.mutable_object(), [](const auto& kv) { return kv.first == "environment_at_start"; });
+  write_text(meta_path, tune::dump_canonical(old_meta));
+  const Result old_state = run_vi_tune(resume_cmd);
+  VI_CHECK(old_state.exit_code == 0 || old_state.exit_code == 8);
+  VI_CHECK(old_state.err.find("warning: vi_tune_sweep.json records no sweep-start environment") != std::string::npos);
+  VI_CHECK(read_text(sweep_dir / "report.json") == report_text);
+  write_text(meta_path, meta_text);
   const Result reuse = run_vi_tune({"--games-dir", vi::to_utf8(games.wstring()), "sweep", "refrender", "--knob",
                                     "render_scale=0.5,1.0", "--capture", "inproc", "--out", vi::to_utf8(sweep_dir.wstring())});
   VI_CHECK_EQ(reuse.exit_code, 2);
@@ -229,8 +263,9 @@ VI_TEST(sweep_stop_between_runs_then_resume) {
 }
 
 // The real console path: Ctrl+C typed in vi_tune's console also reaches the renderer it launched (same console). The
-// run in flight must still finish normally, then the sweep stops with everything restored. Before the fix the renderer
-// died with STATUS_CONTROL_C_EXIT and that broken run was journaled, so --resume would never have repeated it.
+// run in flight must still finish normally, then the sweep stops with everything restored. A renderer that received
+// the Ctrl+C would die with STATUS_CONTROL_C_EXIT, and that broken run would be journaled, so --resume would never
+// repeat it (vi_tune's main.cpp launches titles with Ctrl+C ignored).
 VI_TEST(sweep_ctrl_c_in_the_console_finishes_the_run_in_flight) {
   const auto games = headless_games();
   const auto journal_dir = fresh_dir("journal");
@@ -289,4 +324,25 @@ VI_TEST(refused_sweep_leaves_its_directory_reusable) {
   VI_CHECK_EQ(again.exit_code, 6);
   VI_CHECK(again.err.find("already holds a sweep") == std::string::npos);
   (void)fresh_dir("journal");
+}
+
+// `vi_tune run` names the frame window of a fixed-work benchmark in its console summary (summary.json benchmark_window).
+// With in-process capture the renderer's own measured frames are the window, and the manifest's rule (refrender:
+// app_frame_id) is named as the one an ETW capture would use.
+VI_TEST(run_prints_the_frame_window) {
+  const auto games = headless_games();
+  (void)fresh_dir("journal");
+  (void)fresh_dir("tune");
+  const auto run_dir = data_dir() / "run_window";
+  std::error_code ec;
+  std::filesystem::remove_all(run_dir, ec);
+  const auto settings = fresh_settings();
+  const std::string sha_before = file_sha256(settings);
+  const Result r = run_vi_tune({"--games-dir", vi::to_utf8(games.wstring()), "run", "refrender", "--frames", "300",
+                                "--warmup", "60", "--capture", "inproc", "--launch-mode", "headless", "--cooldown", "0",
+                                "--out", vi::to_utf8(run_dir.wstring())});
+  VI_REQUIRE(r.exit_code == 0 || r.exit_code == 8);  // 8: the run is invalid (no foreground window when headless)
+  VI_CHECK(r.out.find("\nframe window: the title's in-process measured frames (benchmark.window app_frame_id applies "
+                      "to ETW capture), 300 frame(s) measured") != std::string::npos);
+  VI_CHECK(file_sha256(settings) == sha_before);
 }

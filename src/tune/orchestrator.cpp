@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <set>
 
+#include "tune_util.h"
 #include "vi/capture/frames.h"
 #include "vi/core/win.h"
 #include "vi/procctl/shaper.h"
@@ -90,14 +91,7 @@ Value RunSpec::to_json() const {
   Value o = Value::object();
   o["game"] = game;
   o["launch_mode"] = launch_mode;
-  Value d = Value::array();
-  for (const auto& [k, v] : settings_delta) {
-    Value e = Value::array();
-    e.push(k);
-    e.push(v.clone());
-    d.push(std::move(e));
-  }
-  o["settings_delta"] = std::move(d);
+  o["settings_delta"] = detail::delta_to_json(settings_delta);
   o["proc_knobs"] = proc_knobs.to_json();
   o["shape_background"] = shape_background;
   o["power_mode"] = power_mode ? Value(procctl::to_string(*power_mode)) : Value("none");
@@ -224,19 +218,6 @@ void write_json(IFileSystem& fs, const std::filesystem::path& p, const Value& v,
     notes.push_back("could not write " + vi::to_utf8(p.filename().wstring()) + ": " + w.error());
 }
 
-Value delta_to_json(const SettingsDelta& d) {
-  Value a = Value::array();
-  for (const auto& [k, v] : d) {
-    Value e = Value::array();
-    e.push(k);
-    e.push(v.clone());
-    a.push(std::move(e));
-  }
-  return a;
-}
-
-Value num(double d) { return std::isfinite(d) ? Value(d) : Value(); }
-
 }  // namespace
 
 std::expected<Value, TuneError> Orchestrator::run_once(const RunSpec& spec, const RunContext& rc) {
@@ -268,7 +249,7 @@ std::expected<Value, TuneError> Orchestrator::run_once(const RunSpec& spec, cons
   std::optional<procctl::KnobResult> knob_result;
   std::optional<LaunchedProcess> proc;
   std::unique_ptr<ICapture> cap;
-  Value shaping = Value();
+  Value shaping;
   std::string power_text;
 
   auto abort_run = [&](TuneError e) -> std::unexpected<TuneError> {
@@ -428,8 +409,8 @@ std::expected<Value, TuneError> Orchestrator::run_once(const RunSpec& spec, cons
   //    reports after them (refrender's post-roll frames, or nothing at the end of the run).
   //  * ETW, trailing_frames: the LAST `measure` app frames. A capture never reports a swap chain's final displayed
   //    present (vi/capture/capture.h EtwPresentCapture::stop), so this is right only for titles that keep presenting
-  //    after their measured frames; with refrender it was off by one frame (one warm-up frame in, the last measured
-  //    frame out), hence app_frame_id in config/games/refrender.json.
+  //    after their measured frames. With refrender this window was observed one frame off (one warm-up frame in, the
+  //    last measured frame out), hence app_frame_id in config/games/refrender.json.
   // Frames the capture lacks are not replaced: frames_measured counts what was captured and the frames_missing gate
   // compares it with the request.
   const std::vector<uint32_t> pids{pid};
@@ -549,13 +530,16 @@ std::expected<Value, TuneError> Orchestrator::run_once(const RunSpec& spec, cons
   window["qpc_end"] = qpc_e;
   window["seconds"] = freq > 0 ? Value(static_cast<double>(qpc_e - qpc_b) / static_cast<double>(freq)) : Value();
   summary["window"] = std::move(window);
+  // The manifest's benchmark.window of a fixed-work benchmark (null for a timed window). It selects the measured frames
+  // of an ETW capture; an in-process capture holds the title's measured frames only (see the window selection above).
+  summary["benchmark_window"] = fixed_frames ? Value(m.benchmark.window) : Value();
   summary["valid"] = gates.valid;
   summary["gates"] = gates.to_json();
   summary["score"] = score.to_json();
   Value calj = Value::object();
-  calj["ns"] = num(cal.ns);
+  calj["ns"] = detail::num(cal.ns);
   calj["verified"] = cal.verified;
-  calj["pkg_j"] = num(cal_pkg_j);
+  calj["pkg_j"] = detail::num(cal_pkg_j);
   summary["calibration"] = std::move(calj);
   summary["telemetry"] = si.telemetry ? tsum.to_json() : Value();
   summary["environment_hash"] = environment_hash(env_now);

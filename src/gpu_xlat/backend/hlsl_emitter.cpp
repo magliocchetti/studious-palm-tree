@@ -39,6 +39,16 @@ using ir::ValueId;
 
 constexpr uint32_t kWave = 32;
 
+// The HLSL texts below write these fault kinds as literals (vi_fault_at(1u, ...)).
+using abi::FaultKind;
+static_assert(static_cast<uint32_t>(FaultKind::GlobalOutOfBounds) == 1 &&
+              static_cast<uint32_t>(FaultKind::ScalarOutOfBounds) == 2 &&
+              static_cast<uint32_t>(FaultKind::MisalignedAtomic) == 3 &&
+              static_cast<uint32_t>(FaultKind::LdsMisaligned) == 4 &&
+              static_cast<uint32_t>(FaultKind::LdsOutOfBounds) == 5 &&
+              static_cast<uint32_t>(FaultKind::StepLimit) == 6 &&
+              static_cast<uint32_t>(FaultKind::PartialWave) == 7);
+
 template <class... A>
 std::string fmt(const char* f, A... args) {
   char buf[512];

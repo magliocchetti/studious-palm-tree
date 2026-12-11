@@ -411,9 +411,10 @@ WindowSummary summarize(const TelemetryLog& log, int64_t qpc_begin, int64_t qpc_
   if (!ac_from_battery && last_source) s.ac_online = *last_source == 0;
 
   // ---- notes ----
-  // Research measured RAPL PP1 (0.013-0.044 W) and IGCL gpuEnergyCounter (~0.066 W) disagreeing near idle, and which
-  // domain covers what on Lunar Lake is unverified. The design asks for this caveat in EVERY report that carries a
-  // GPU energy figure, until the campaign has cross-validated the two under load.
+  // Research measured RAPL PP1 (0.013-0.044 W) and IGCL gpuEnergyCounter (~0.066 W) disagreeing near idle
+  // (docs/research/PHASE1_RESEARCH_DIGEST.md), and which domain covers what on Lunar Lake is unverified. The design
+  // (docs/PHASE1_DESIGN.md) asks for this caveat in EVERY report that carries a GPU energy figure, until the campaign
+  // has cross-validated the two under load.
   if (std::isfinite(s.pp1.energy_j) || std::isfinite(s.igcl_gpu.energy_j)) {
     const auto w = [](const EnergyStats& x) { return std::isfinite(x.avg_w) ? fmt(x.avg_w) + " W" : std::string("n/a"); };
     s.notes.push_back("gpu_energy_sources_disagree: RAPL PP1 " + w(s.pp1) + " vs IGCL gpuEnergyCounter " +

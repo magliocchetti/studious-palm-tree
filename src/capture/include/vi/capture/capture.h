@@ -152,7 +152,8 @@ struct Health {
 // Thread model: start() opens the session; thread 1 runs ProcessTrace, thread 2 dequeues every poll_ms and
 // turns presents into FrameRecords (the PresentMon console's OutputThread algorithm). Both threads get soft
 // affinity to the efficiency core class with default QoS: on this machine the LP-E cores have no L3, so the
-// consumer does not evict the game's 12 MB P-core L3; never EcoQoS (risk of buffer loss), never TIME_CRITICAL.
+// consumer does not evict the game's P-core L3 (12 MiB, config/hardware_profile.json); never EcoQoS (risk of
+// buffer loss), never TIME_CRITICAL.
 // The library installs no console-control or atexit handler: executables own signal handling and call stop().
 // All member functions are safe to call from one controlling thread; poll()/health()/process_names() may be
 // called concurrently with the internal threads. An object captures once (start, stop; no restart).

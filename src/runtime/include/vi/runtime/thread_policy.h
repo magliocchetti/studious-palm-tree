@@ -139,8 +139,8 @@ bool set_process_default_cpu_sets(std::span<const uint32_t> ids, NativeHandle pr
 std::optional<std::vector<uint32_t>> get_process_default_cpu_sets(NativeHandle process = nullptr,
                                                                   uint32_t* win32_error = nullptr);
 
-// ProcessPowerThrottling (SetProcessInformation / GetProcessInformation). The policy setter keeps the Phase 0
-// fallback: a build that rejects IGNORE_TIMER_RESOLUTION gets the execution-speed part alone.
+// ProcessPowerThrottling (SetProcessInformation / GetProcessInformation). On a build that rejects
+// IGNORE_TIMER_RESOLUTION, the policy setter applies the execution-speed part alone.
 bool set_process_power_throttling(NativeHandle process, const ProcessPowerPolicy& p, uint32_t* win32_error = nullptr);
 std::optional<PowerThrottlingState> get_process_power_throttling(NativeHandle process, uint32_t* win32_error = nullptr);
 // Exact state write (ControlMask / StateMask as read back by the getter): used to restore a journaled state.

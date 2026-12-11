@@ -1043,8 +1043,7 @@
     "git_commit": "0000000000000000000000000000000000000000",
     "measured_overheads": "unmeasured until the campaign measures them (capture: M2, telemetry: M3)",
     "notes": [
-      "RAPL PP1 and IGCL GPU energy disagree at near-idle (research); neither is reported as GPU power until the campaign cross-validates them under load (M6)",
-      "barrier correctness of the stand-in is UNVERIFIED until the D3D12 debug layer is available (OA-5)"
+      "RAPL PP1 and IGCL GPU energy disagree at near-idle (research); neither is reported as GPU power until the campaign cross-validates them under load (M6)"
     ],
     "os_build": "10.0.1.0",
     "presentmon_commit": "fake-presentmon",

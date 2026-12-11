@@ -53,11 +53,7 @@ void PmMarkers::app(LatencyMarker m, uint32_t frame_id) {
     case LatencyMarker::PresentStart: st = PresentMonProvider_Application_PresentStart(pm(ctx_), frame_id); break;
     case LatencyMarker::PresentEnd: st = PresentMonProvider_Application_PresentEnd(pm(ctx_), frame_id); break;
   }
-  ++events_;
-  if (st != ERROR_SUCCESS) {
-    ++write_failures_;
-    last_failure_ = st;
-  }
+  count_event(st);
 #else
   (void)m;
   (void)frame_id;
@@ -67,15 +63,18 @@ void PmMarkers::app(LatencyMarker m, uint32_t frame_id) {
 void PmMarkers::present_frame_type_original(uint32_t frame_id) {
 #ifdef VI_REFRENDER_HAVE_PM_PROVIDER
   if (!ctx_) return;
-  const ULONG st = PresentMonProvider_PresentFrameType(pm(ctx_), frame_id, PresentMonProvider_FrameType_Original);
-  ++events_;
-  if (st != ERROR_SUCCESS) {
-    ++write_failures_;
-    last_failure_ = st;
-  }
+  count_event(PresentMonProvider_PresentFrameType(pm(ctx_), frame_id, PresentMonProvider_FrameType_Original));
 #else
   (void)frame_id;
 #endif
+}
+
+void PmMarkers::count_event(unsigned long status) {
+  ++events_;
+  if (status != ERROR_SUCCESS) {
+    ++write_failures_;
+    last_failure_ = status;
+  }
 }
 
 vi::json::Value PmMarkers::describe() const {

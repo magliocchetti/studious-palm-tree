@@ -241,7 +241,6 @@ std::expected<void, std::string> Document::scan() {
       const uint32_t occ = ++occurrences[local];
       ++elements;
       std::vector<std::string> seen;
-      bool closed = false;
       while (true) {
         while (p < n && is_ws(u.at(p))) ++p;
         if (p >= n) return std::unexpected("XML: unterminated start tag <" + qname + ">");
@@ -249,13 +248,11 @@ std::expected<void, std::string> Document::scan() {
         if (c == u'/') {
           if (p + 1 >= n || u.at(p + 1) != u'>') return std::unexpected("XML: '/' not followed by '>'");
           pos = p + 2;
-          closed = true;
           break;
         }
         if (c == u'>') {
           stack.push_back(qname);
           pos = p + 1;
-          closed = true;
           break;
         }
         const size_t ab = p;
@@ -292,7 +289,6 @@ std::expected<void, std::string> Document::scan() {
         attrs_.push_back(std::move(ref));
         p = ve + 1;
       }
-      if (!closed) return std::unexpected("XML: unterminated start tag");
     }
   }
   if (!stack.empty()) return std::unexpected("XML: element <" + stack.back() + "> is never closed");

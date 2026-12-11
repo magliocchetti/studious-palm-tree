@@ -12,9 +12,9 @@ Usage (stdlib only, run isolated):
     python -I tools/ci/check_must_run.py --junit <abs-path>/junit.xml --wave W0 [--gate OA-1 ...]
             [--cumulative] [--config config/must_run.json] [--json]
 
-    --wave may be repeated. --cumulative also checks every earlier wave's list (R4: the Phase 0 targets are
-    the regression gate of every wave). Entries whose gate is not listed with --gate are reported as
-    "not requested" and are not checked.
+    --wave may be repeated. --cumulative also checks every earlier wave's list (docs/PHASE1_DESIGN.md
+    rule R4: the Phase 0 targets are the regression gate of every wave). Entries whose gate is not
+    listed with --gate are reported as "not requested" and are not checked.
 
 Exit codes: 0 every required test passed; 1 at least one offender; 2 usage, config or report error.
 
@@ -182,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
             if not GATE_RE.match(g):
                 raise GateError(f"bad gate {g!r} (expected OA-<n>)")
         for w in args.wave:
-            wave_number(w)
+            wave_number(w)  # raises GateError for anything but W<n>
         waves = load_config(args.config)
         checked, not_requested = required_tests(waves, args.wave, args.gate, args.cumulative)
         results = parse_junit(args.junit)

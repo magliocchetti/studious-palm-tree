@@ -16,6 +16,7 @@ namespace vi {
 namespace {
 
 constexpr int64_t kFormatVersion = 1;
+constexpr size_t kReadChunkBytes = size_t{1} << 24;  // 16 MiB: ReadFile takes a DWORD length, so read in chunks
 
 uint64_t unix_ms_now() {
   FILETIME ft{};
@@ -62,7 +63,7 @@ UndoJournal::UndoJournal(std::filesystem::path dir) : dir_(std::move(dir)) {
     size_t off = 0;
     while (off < text.size()) {
       DWORD got = 0;
-      if (!ReadFile(f, text.data() + off, static_cast<DWORD>(std::min<size_t>(text.size() - off, size_t{1} << 24)),
+      if (!ReadFile(f, text.data() + off, static_cast<DWORD>(std::min<size_t>(text.size() - off, kReadChunkBytes)),
                     &got, nullptr))
         throw JournalError("undo journal: read: " + win32_error_string(GetLastError()));
       if (got == 0) break;

@@ -21,11 +21,10 @@
 namespace vi::gpu_xlat::hlsl {
 
 std::vector<std::wstring> dxc_arguments(const Shader& s) {
-  // Optimisation: -O3 (Shader::optimization). History, all measured on the Arc 140V (UMD 32.0.101.8860, Agility
-  // 1.621) with corpus k07_nested_loop_divergent, seeds 1-3, through vi_gpu_xlat --run:
-  //   * Before the salts (hlsl_emitter.h), -O1/-O2/-O3 gave wrong results for every seed, and so did -Od and -O0
+  // Optimisation: -O3 (Shader::optimization). Measured on the Arc 140V (UMD 32.0.101.8860, Agility 1.621) with
+  // corpus k07_nested_loop_divergent, seeds 1-3, through vi_gpu_xlat --run:
+  //   * Without the salts (hlsl_emitter.h), -O1/-O2/-O3 gave wrong results for every seed, and so did -Od and -O0
   //     under GPU-based validation (VI_D3D12_GBV=1); only -Od and -O0 without validation matched the interpreter.
-  //     That is why the backend used to compile at -Od.
   //   * Cause: in the shader the loop-invariant input value v49 is copied into the accumulator v55 when the outer
   //     loop starts. Tracing values into a buffer showed that, after the second outer iteration, v49 held the
   //     accumulator of the first one - the two variables shared storage. The -O3 DXIL is correct (its loop-header

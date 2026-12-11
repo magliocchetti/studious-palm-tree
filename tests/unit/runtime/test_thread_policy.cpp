@@ -172,7 +172,7 @@ VI_TEST(policy_precise_sleep_never_early) {
   VI_CHECK(precise_sleep(100'000) >= 0);
 }
 
-// ---- process-level knobs that take a handle (Phase 1 wave 0) ----------------------------------------------------
+// ---- process-level knobs that take a handle ---------------------------------------------------------------------
 // Each knob is changed on THIS process, read back, and restored to the exact value it had before, both through
 // the nullptr ("current process") path and through a real handle from OpenProcess.
 

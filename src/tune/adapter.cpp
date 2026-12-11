@@ -1,10 +1,10 @@
 // Generic manifest-driven game adapter (see vi/tune/adapter.h).
 #include "vi/tune/adapter.h"
 
-#include <cwctype>
 #include <map>
 #include <mutex>
 
+#include "tune_util.h"
 #include "vi/core/win.h"
 #include "vi/procctl/launch.h"
 #include "vi/procctl/power_mode.h"
@@ -110,9 +110,11 @@ ProbeResult ManifestAdapter::probe() {
       e["app_id"] = rule.value;
       e["found"] = json::Value();  // unknown: vi_tune does not read store libraries
     } else if (auto p = expand_path(rule.value, s_.paths)) {
-      e["file_name"] = vi::to_utf8(p->filename().wstring());
-      e["found"] = s_.fs->exists(*p);
-      if (!s_.fs->exists(*p)) r.notes.push_back("install rule " + rule.kind + ": " + vi::to_utf8(p->filename().wstring()) + " not found");
+      const std::string file_name = vi::to_utf8(p->filename().wstring());
+      const bool found = s_.fs->exists(*p);
+      e["file_name"] = file_name;
+      e["found"] = found;
+      if (!found) r.notes.push_back("install rule " + rule.kind + ": " + file_name + " not found");
     } else {
       e["error"] = p.error();
     }
@@ -206,12 +208,9 @@ std::expected<LaunchedProcess, TuneError> ManifestAdapter::launch(const LaunchRe
       }
       // The child is the target unless the manifest names a different image (a launcher that spawns the game).
       bool child_is_target = m_.process_match.fallback == "launched_process";
-      for (const std::wstring& n : names) {
-        std::wstring a = r->identity.image_name, b = n;
-        for (auto& c : a) c = static_cast<wchar_t>(towlower(c));
-        for (auto& c : b) c = static_cast<wchar_t>(towlower(c));
-        if (a == b) child_is_target = true;
-      }
+      const std::wstring child_image = detail::lower(r->identity.image_name);
+      for (const std::wstring& n : names)
+        if (detail::lower(n) == child_image) child_is_target = true;
       if (child_is_target) return std::move(*r);
       return find_target();
     }
@@ -257,12 +256,14 @@ std::expected<json::Value, TuneError> ManifestAdapter::collect(const std::filesy
 }
 
 std::expected<void, TuneError> ManifestAdapter::shutdown(LaunchedProcess& p) {
+  constexpr std::chrono::milliseconds kWaitAfterClose{30000};   // WM_CLOSE sent: the title saves and exits
+  constexpr std::chrono::milliseconds kWaitAfterPrompt{120000};  // the owner was asked to quit it
   std::expected<void, TuneError> result;
   if (s_.launcher->wait_exit(p, std::chrono::milliseconds(0)) != ExitWait::Exited) {
     (void)s_.launcher->request_close(p);
-    if (s_.launcher->wait_exit(p, std::chrono::milliseconds(30000)) != ExitWait::Exited) {
+    if (s_.launcher->wait_exit(p, kWaitAfterClose) != ExitWait::Exited) {
       if (s_.prompt) s_.prompt->info("Please quit " + m_.display_name + " now.");
-      if (s_.launcher->wait_exit(p, std::chrono::milliseconds(120000)) != ExitWait::Exited)
+      if (s_.launcher->wait_exit(p, kWaitAfterPrompt) != ExitWait::Exited)
         result = std::unexpected(make_error(ExitCode::failure, "the game did not exit"));
     }
   }

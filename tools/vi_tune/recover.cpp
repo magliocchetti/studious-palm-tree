@@ -9,7 +9,6 @@
 #include <map>
 
 #include "commands.h"
-#include "vi/core/win.h"
 
 namespace vi::tune::cli {
 
@@ -18,12 +17,6 @@ using json::Value;
 namespace {
 
 constexpr std::string_view kDiscardAck = "discard_ack";
-
-// settings_file keys are absolute paths (they can contain the user name): print the file name only.
-std::string what_of(const JournalEntry& e) {
-  if (e.kind == "settings_file") return vi::to_utf8(std::filesystem::path(vi::to_wide(e.key)).filename().wstring());
-  return e.key;
-}
 
 std::string when_of(uint64_t unix_ms) {
   const auto t = std::chrono::sys_time<std::chrono::seconds>(std::chrono::seconds(unix_ms / 1000));
@@ -84,7 +77,8 @@ int cmd_recover(Context& ctx, std::span<const std::string> args) {
   }
   e.out() << pending.size() << " pending undo-journal entr" << (pending.size() == 1 ? "y" : "ies") << " (restored newest first):\n";
   for (const JournalEntry& p : pending)
-    e.out() << "  #" << p.id << " " << p.kind << " " << what_of(p) << " (recorded " << when_of(p.recorded_unix_ms) << ")\n";
+    e.out() << "  #" << p.id << " " << p.kind << " " << journal_entry_label(p) << " (recorded "
+            << when_of(p.recorded_unix_ms) << ")\n";
   if (a->has("dry-run")) {
     e.out() << "dry run: nothing restored\n";
     return 0;
@@ -102,7 +96,7 @@ int cmd_recover(Context& ctx, std::span<const std::string> args) {
     if (it == still.end()) {
       e.out() << "entry #" << *discard_id << " is not pending (restored, or no such entry): nothing to discard\n";
     } else {
-      e.out() << "\nentry #" << it->id << " cannot be restored:\n  kind: " << it->kind << "\n  what: " << what_of(*it)
+      e.out() << "\nentry #" << it->id << " cannot be restored:\n  kind: " << it->kind << "\n  what: " << journal_entry_label(*it)
               << "\n  recorded: " << when_of(it->recorded_unix_ms) << "\n  before: " << it->before.dump(0)
               << "\n  restore error: " << failures[it->id] << "\n"
               << "Discarding gives up on restoring this change for good: the changed state stays on this machine and you "

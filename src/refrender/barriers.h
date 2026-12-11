@@ -4,9 +4,10 @@
 //             D3D12_OPTIONS12.EnhancedBarriersSupported = TRUE, config/hardware_profile.json:1143);
 //   legacy:   vi::gpu::transition / vi::gpu::uav_barrier (ResourceBarrier).
 // Textures are created in COMMON (= LAYOUT_COMMON), which both models interpret identically, and the renderer
-// tracks each texture's current use itself. Barrier correctness is UNVERIFIED while the D3D12 debug layer is
-// unavailable on this machine (Graphics Tools not installed, OA-5): byte equality of the two models is only a
-// proxy on a UMA driver that may tolerate missing barriers.
+// tracks each texture's current use itself. The D3D12 debug layer with GPU-based validation checks both models on the
+// headless path (test_refrender_gbv, needs Graphics Tools); the windowed path (swap-chain back buffers, present paths)
+// is not run under it, and there byte equality of the two models is only a proxy on a UMA driver that may tolerate
+// missing barriers.
 #include <cstdint>
 #include <vector>
 

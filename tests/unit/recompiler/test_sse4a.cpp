@@ -7,7 +7,6 @@
 #include <Zydis/Zydis.h>
 
 #include <cstdio>
-#include <cstring>
 #include <vector>
 
 #include "vi/core/test.h"

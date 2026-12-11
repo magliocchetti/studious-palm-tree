@@ -1,5 +1,5 @@
-// hw_probe phase1: capture / telemetry / procctl sections (wave-1 libraries, each optional at build time) and the
-// summary. The D3D12 sections live in phase1_gpu.cpp. See phase1.h for the layout.
+// hw_probe phase1: capture / telemetry / procctl sections (each library optional at build time) and the summary.
+// The D3D12 sections live in phase1_gpu.cpp. See phase1.h for the layout.
 #include "phase1.h"
 
 #include <windows.h>
@@ -29,7 +29,7 @@ namespace {
 
 using json::Value;
 
-// Unused (C4505 at /W4) when every wave-1 library is linked.
+// Unused (C4505 at /W4) when every optional library is linked.
 [[maybe_unused]] Value absent(const char* library) {
   Value v = Value::object();
   v["status"] = kStatusAbsent;
@@ -77,8 +77,8 @@ Value sources_json(const std::vector<telemetry::SourceInfo>& infos, Value& igcl)
     v["channels"] = static_cast<uint64_t>(s.channels.size());
     v["meta"] = s.meta.is_null() ? Value::object() : s.meta.clone();
     if (s.kind == telemetry::SourceKind::Igcl) {
-      // IGCL capability counts (wave 1 measured 0 temperature sensors and 0 power domains with ControlLib
-      // 1.2.291.0). null = the source did not report the count (unavailable, or the enumeration failed).
+      // IGCL capability counts (measured on this machine with ControlLib 1.2.291.0: 0 temperature sensors and 0 power
+      // domains). null = the source did not report the count (unavailable, or the enumeration failed).
       igcl["available"] = s.available;
       const Value* t = s.meta.find("temperature_sensors");
       const Value* p = s.meta.find("power_domains");

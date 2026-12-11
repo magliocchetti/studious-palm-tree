@@ -46,7 +46,7 @@ class NoAdapterError : public GpuError {
 std::string hr_string(HRESULT hr);
 [[noreturn]] void throw_hr(HRESULT hr, const char* expr, const char* file, int line);
 
-// UTF-8 <-> UTF-16 now live in vi_core (vi/core/win.h); re-exported so vi::gpu::to_utf8 keeps working.
+// UTF-8 <-> UTF-16 conversion from vi_core (vi/core/win.h), re-exported into vi::gpu.
 using ::vi::to_utf8;
 using ::vi::to_wide;
 

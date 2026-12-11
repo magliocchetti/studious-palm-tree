@@ -154,8 +154,6 @@ def run_gen(xml_dir: Path, lock: Path, out: Path, *extra: str):
                       "--out", str(out), *extra)
 
 
-
-
 # ------------------------------------------------------------------------------------------- refusals
 @pytest.mark.parametrize("prolog,marker", [
     ("<!DOCTYPE Spec [<!ELEMENT Spec ANY>]>\n", "DOCTYPE"),
