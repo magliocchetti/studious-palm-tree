@@ -119,9 +119,9 @@ The owner decides when to make the repository public. Status on 2026-12-11:
 - [x] **No game assets.** Tracked files include no images or game file formats (`git ls-files`,
   checked on 2026-12-11); game manifests ship only facts with a cited source, plus leads marked
   unverified and read-only.
-- [x] **Commit identity.** All 12 commits on all branches use the GitHub `noreply` address as
-  author and committer (`git log --all --format='%ae|%ce'`, checked on 2026-12-11). Keep it for new
-  commits.
+- [x] **Commit identity.** All commits on all branches use the GitHub `noreply` address as author
+  and committer (`git log --all --format='%ae|%ce'`: 13 of 13 on 2026-12-11, before the self-audit
+  commit, which uses it too). Keep it for new commits.
 - [ ] **History sweep.** A pattern pre-check of `git log --all -p` on 2026-12-11 found no
   `C:\Users\...` path other than placeholders, no match for common token and private-key patterns
   (GitHub tokens, AWS access keys, PEM private keys, Slack tokens), no secret-like file names, and,
@@ -129,7 +129,7 @@ The owner decides when to make the repository public. Status on 2026-12-11:
   (built from the repository's own kernels). Still open: a full read of `git log -p` for secrets,
   personal data, vendor documents and SDK binaries, and a decision on the superseded
   `wip/phase1-wave1` branch, which is still on the remote.
-- [ ] **Self-audit.** Audit a fresh clone, so that only committed files are scanned (the audit
+- [x] **Self-audit.** Audit a fresh clone, so that only committed files are scanned (the audit
   walks the whole directory, which in the working tree includes `third_party/` and `build/`). The
   tool writes and prints paths redacted: the repository root as `<repo>`, an audited directory
   outside the repository as `<target>` and the user profile directory as `<home>`, so no absolute
@@ -143,13 +143,16 @@ The owner decides when to make the repository public. Status on 2026-12-11:
   rm -rf build/spt-audit
   ```
 
-  A trial run on commit `3040149` (2026-12-11, report kept outside the repository) found 71 HIGH,
-  61 MEDIUM and 22 LOW findings in 669 files. Every HIGH finding was expected: 43 are the audit
-  tool's own detection patterns (`security/audit_repo.py`), 8 its test fixtures
-  (`tests/python/test_audit_repo.py`), 1 a rule description in `security/README.md`, 4 quotations
-  of third-party findings in committed reports (`security/audit_reports/`), and 15 the gfx1030
-  corpus objects. The MEDIUM findings include this project's own `CLAUDE.md` (an agent-instruction
-  file). Goal: no HIGH finding without a written explanation.
+  Run on the parking commit `2870283` (2026-12-11; the report
+  `security/audit_reports/studious-palm-tree.json` and its entry in
+  `security/DEPENDENCY_AUDIT_LOG.jsonl` are committed): 71 HIGH, 61 MEDIUM and 22 LOW findings in
+  687 files, verdict BLOCK, which is expected for this repository. Every HIGH finding is explained:
+  43 are the audit tool's own detection patterns (`security/audit_repo.py`), 8 its test fixtures
+  (`tests/python/test_audit_repo.py`), 1 a rule description in `security/README.md`, 4 quotations of
+  third-party findings in committed reports (`security/audit_reports/`), and 15 the gfx1030 corpus
+  objects. The MEDIUM findings include this project's own `CLAUDE.md` (an agent-instruction file).
+  An earlier trial on commit `3040149` gave the same counts in 669 files. Re-run it before the flip
+  if anything was committed since.
 - [ ] **CI.** There is no CI configuration yet (no `.github/workflows/`). Plan: GitHub Actions on a
   Windows runner that fetches dependencies, builds, and runs the tests that need neither the
   Arc GPU nor live ETW capture; GPU and live-capture tests stay documented as local-only. The ctest

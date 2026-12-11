@@ -6,9 +6,9 @@ section and does not rewrite the frozen ones._
 
 ## Status: parked until GTA VI's official PC release
 
-**Parked on 2026-12-11** (this commit). Nothing here targets GTA VI before
-Rockstar releases it on PC (no PC version had been announced when the project was parked; see
-`docs/SCOPE_AND_LEGAL.md`).
+**Parked on 2026-12-11** (commit `2870283`; its self-audit is recorded in the next commit).
+Nothing here targets GTA VI before Rockstar releases it on PC (no PC version had been announced
+when the project was parked; see `docs/SCOPE_AND_LEGAL.md`).
 
 **Built and tested** (Phase 0 and Phase 1 waves 0–4; evidence log below):
 
@@ -91,7 +91,7 @@ The integration notes that later work must read are at the top of `docs/PHASE1_D
 | Wave 2 (2026-12-10) | `b736c63` | 770 steps, 0 warnings | 97, 0 failed | `--wave W2 --cumulative --gate OA-1 --gate OA-3`: 96/96, 0 offenders | 471 passed, 1 skipped | corpus OK |
 | Waves 3–4 (2026-12-11) | `0bb6873` | 1,013 steps, 0 warnings | 139, 0 failed, 0 skipped | `--wave W4 --cumulative --gate OA-1 --gate OA-3 --gate OA-4 --gate OA-5`: 137/137, 0 offenders | 471 passed, 1 skipped | corpus OK; PresentMon subset: 58 files match |
 | Rename (2026-12-11) | `3040149` | incremental, 0 warnings | 138/138 (`tune_e2e_etw` excluded, unaffected) | — | 471 passed, 1 skipped | — |
-| Cleanup and fix round (2026-12-11) | this commit (parking) | 1,015 steps, 0 warnings (clean); incremental rebuild after the last test fix, 0 warnings | 139, 0 failed, 0 skipped | `--wave W4 --cumulative --gate OA-1 --gate OA-3 --gate OA-4 --gate OA-5`: 137/137, 0 offenders | 541 passed, 1 skipped | corpus OK; PresentMon subset: 58 files match |
+| Cleanup and fix round (2026-12-11) | `2870283` (parking) | 1,015 steps, 0 warnings (clean); incremental rebuild after the last test fix, 0 warnings | 139, 0 failed, 0 skipped | `--wave W4 --cumulative --gate OA-1 --gate OA-3 --gate OA-4 --gate OA-5`: 137/137, 0 offenders | 541 passed, 1 skipped | corpus OK; PresentMon subset: 58 files match |
 
 "0 warnings" counts compiler and linker warnings (Phase 0 recorded compiler warnings only); in
 waves 0–1 the only line containing "warning" was the devenv MSVC-overlay notice (the overlay was
@@ -297,8 +297,9 @@ Python suite **63 passed, 1 skipped**. Every component passed an independent adv
    the test-tools package (installer `OverflowException`, `security/DEPENDENCY_AUDIT.md` §2).
 4. **Before the repository goes public:** the checklist in `docs/SCOPE_AND_LEGAL.md`. Licence files
    (`LICENSE`, `NOTICE`, `CITATION.cff`) and the project rename are done.
-   Still open there: a full read of the history, a decision on the superseded `wip/phase1-wave1`
-   branch (still on the remote), CI (none configured), and the flip itself.
+   The self-audit of the parking commit is done and committed. Still open there: a full read of
+   the history, a decision on the superseded `wip/phase1-wave1` branch (still on the remote), CI
+   (none configured), and the flip itself.
 5. Optional tools: PIX and PresentMon console (`winget install --id Microsoft.PIX -e`,
    `winget install --id Intel.PresentMon.Console -e`).
 
