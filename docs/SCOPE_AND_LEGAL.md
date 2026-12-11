@@ -161,8 +161,12 @@ The owner decides when to make the repository public. Status on 2026-12-11:
   (`tests/python/test_audit_repo.py`), 1 a rule description in `security/README.md`, 4 quotations of
   third-party findings in committed reports (`security/audit_reports/`), and 15 the gfx1030 corpus
   objects. The MEDIUM findings include this project's own `CLAUDE.md` (an agent-instruction file).
-  An earlier trial on commit `3040149` gave the same counts in 669 files. Re-run it before the flip
-  if anything was committed since.
+  An earlier trial on commit `3040149` gave the same counts in 669 files. Re-run before the flip,
+  on `19b099c`: 166 HIGH, 95 MEDIUM and 29 LOW in 688 files. Every finding beyond the counts above
+  is in the committed report of the previous run, which quotes each flagged line; every other file
+  has the same counts as on `2870283`. That re-run's report is therefore not committed (each run
+  would flag the previous report again). When re-running later, compare the per-file counts
+  outside `security/audit_reports/studious-palm-tree.json`.
 - [x] **CI: none, by decision (2026-12-11).** No CI is configured (no `.github/workflows/`): the
   gates need this laptop's Arc GPU, live ETW capture and the pinned toolchain, and the project is
   parked, so the local gate runs recorded in `STATE.md` are the evidence. If CI is wanted later:
@@ -172,5 +176,6 @@ The owner decides when to make the repository public. Status on 2026-12-11:
   label before relying on them. Whether hosted Windows runners provide the MSVC toolset
   `tools/devenv.py` expects is (unverified).
 - [x] **Make the repository public** — the owner's decision, taken on 2026-12-11; the repository
-  was made public right after the commit that closed this checklist was pushed. Afterwards, check
-  that GitHub shows the licence and "Cite this repository".
+  was made public right after commit `19b099c` was pushed. Checked from a logged-out client the
+  same day: GitHub shows the Apache-2.0 licence and "Cite this repository", and `main` is the
+  only branch.

@@ -112,7 +112,12 @@ The pre-release checklist in `docs/SCOPE_AND_LEGAL.md`, closed with the owner's 
 - **CI:** none, by decision; the local gate runs in this log are the evidence.
 - **Quiet-machine campaign (OA-6):** left for later. The *not quiet* trial output in the
   git-ignored `runs/` was deleted.
-- **GitHub:** description and topics set, Wiki and Projects turned off, visibility public.
+- **Self-audit re-run** on `19b099c`: the only new findings are in the committed report of the
+  previous run, which quotes every flagged line; all other files match the run on `2870283`
+  (`docs/SCOPE_AND_LEGAL.md`, self-audit item).
+- **GitHub:** description and 18 topics set, Wiki and Projects turned off, made public after
+  `19b099c` was pushed. Checked logged out: the Apache-2.0 licence and "Cite this repository"
+  show, and `main` is the only branch.
 
 ### Finalization (2026-12-11)
 
