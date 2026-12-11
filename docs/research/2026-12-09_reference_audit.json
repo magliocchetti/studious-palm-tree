@@ -524,7 +524,7 @@
    "readme_summary": "Port of Longshot, a static recompiler of a Zelda Ocarina-of-Time-era title (Kokiri Forest, Hyrule) continued from NotRexed/Hookshot, TO a jailbroken PS5 homebrew environment. Releases contain the 'Longshot PS5 Builder': a Windows zip of about 314 MB and a Linux AppImage of about 306 MB, each with a .sha256. The builder bundles a compiler and Python. The README explicitly says there are no PC builds. It needs a .nup game file and a jailbroken PS5 with FTP.",
    "project_use": "None. It goes in the opposite direction (PC/Switch-era game to PS5 homebrew) and does not involve running a PS5 or Xbox Series title on Windows.",
    "verdict": "REJECT_IRRELEVANT",
-   "verdict_reason": "The repo exists and the owner account is old (2013, Automattic employee per profile), so it is not an obvious malware lure. But its purpose is the reverse of the project: it builds a PS5 homebrew title from a Nintendo-era game and says 'No PC builds'. It contributes nothing to a PS5/XSX to Windows port.",
+   "verdict_reason": "The repo exists and the owner account is old (created 2013), so it is not an obvious malware lure. But its purpose is the reverse of the project: it builds a PS5 homebrew title from a Nintendo-era game and says 'No PC builds'. It contributes nothing to a PS5/XSX to Windows port.",
    "red_flags": [
     "README opens with an affiliate/referral ad banner for 'UnleashedAPI, an uncensored AI API'. The tracking URL carries utm_campaign=heydemoura. It has nothing to do with the project.",
     "Ships prebuilt Windows binaries of about 300 MB (for example LongshotPS5Builder-v0.2.1-windows-x64.zip, 313,986,207 bytes).",
@@ -607,7 +607,7 @@
    "readme_summary": "Linux LLM inference benchmarks on 4x Arc Pro B70 (Xe2), with links to upstream PRs (TensorFold, Tessera, vLLM XPU). Includes an AI-agent 'skill' with Xe2 occupancy, roofline and inventory scripts in Python. It is a directory of Arc inference projects. Nothing about games or graphics.",
    "project_use": "Essentially none. At most, its Xe2 architecture and occupancy notes (docs/xe2-architecture-review.md) might help tune compute shaders on an Xe2 GPU like the Arc 140V. That is marginal.",
    "verdict": "REJECT_IRRELEVANT",
-   "verdict_reason": "The repo is legitimate: the owner is an established 2012 account (Byron Miller, Red Hat), the content is small Python/Zig, and there are no binaries. But it covers LLM inference on Linux discrete Arc Pro cards and has nothing to do with porting console games to Windows.",
+   "verdict_reason": "The repo is legitimate: the owner is an established account (created 2012), the content is small Python/Zig, and there are no binaries. But it covers LLM inference on Linux discrete Arc Pro cards and has nothing to do with porting console games to Windows.",
    "red_flags": [
     "Unrelated to game porting or D3D12; Linux-only LLM benchmarking."
    ],

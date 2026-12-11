@@ -6,10 +6,10 @@ Measured settings tuning from outside the game (Track A, `vi_tune`) plus a conso
 Windows 11 (Insider 26340). Parked until GTA VI's official PC release. Read `STATE.md` first, then
 `docs/ARCHITECTURE.md`; procedures: `RUNBOOK.md`; scope boundary: `docs/SCOPE_AND_LEGAL.md`.
 
-## Scope rules (private now, PUBLIC portfolio release planned)
+## Scope rules (public repository since 2026-12-11)
 
-- **Write everything as if public today.** The remote (`magliocchetti/studious-palm-tree`) is
-  private until the owner flips it; push only when the owner asks. Every commit must be publishable.
+- **Everything is public.** The remote (`magliocchetti/studious-palm-tree`) has been public since
+  2026-12-11; push only when the owner asks. Every commit must be publishable.
 - **Original code only.** GPL/copyleft projects (KytyPS5, AnyPS5, shadPS4, WinDurango, …) may be
   READ for architecture ideas (cite them in docs); their code is never copied into this tree, so the
   project's licences stay open: Apache-2.0 for code, CC BY 4.0 for docs and measurement data

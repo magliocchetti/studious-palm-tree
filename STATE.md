@@ -6,7 +6,8 @@ section and does not rewrite the frozen ones._
 
 ## Status: parked until GTA VI's official PC release
 
-**Parked on 2026-12-11** (commit `2870283`; its self-audit is recorded in the next commit).
+**Parked on 2026-12-11** (commit `2870283`; its self-audit is recorded in the next commit) and
+**made public the same day** after the pre-release checklist (evidence log, "Public release").
 Nothing here targets GTA VI before Rockstar releases it on PC (no PC version had been announced
 when the project was parked; see `docs/SCOPE_AND_LEGAL.md`).
 
@@ -97,6 +98,21 @@ The integration notes that later work must read are at the top of `docs/PHASE1_D
 waves 0–1 the only line containing "warning" was the devenv MSVC-overlay notice (the overlay was
 retired on 2026-12-10). The single skipped pytest case is the symlink test, which needs Developer
 Mode.
+
+### Public release (2026-12-11)
+
+The pre-release checklist in `docs/SCOPE_AND_LEGAL.md`, closed with the owner's decisions:
+
+- **History read:** pattern scans over `git log --all -p` and a full read of everything that
+  exists only in history (4 deleted files, 2,992 removed lines, the 320 lines unique to the
+  unmerged wave-1 WIP commit): no secrets, personal data, machine identifiers, vendor documents or
+  SDK binaries. Two notes in `docs/research/2026-12-09_reference_audit.json` named a third-party
+  repository owner and an owner's employer; removed from the current tree (the history keeps them).
+- **Branch `wip/phase1-wave1`:** deleted locally and on the remote (superseded by `c2857fb`).
+- **CI:** none, by decision; the local gate runs in this log are the evidence.
+- **Quiet-machine campaign (OA-6):** left for later. The *not quiet* trial output in the
+  git-ignored `runs/` was deleted.
+- **GitHub:** description and topics set, Wiki and Projects turned off, visibility public.
 
 ### Finalization (2026-12-11)
 
@@ -295,11 +311,8 @@ Python suite **63 passed, 1 skipped**. Every component passed an independent adv
 3. **Toolchain precautions.** The cause of the corrupt MSVC header is unexplained: a Defender full
    scan and Windows Memory Diagnostic are still open. Visual Studio repair itself still fails on
    the test-tools package (installer `OverflowException`, `security/DEPENDENCY_AUDIT.md` §2).
-4. **Before the repository goes public:** the checklist in `docs/SCOPE_AND_LEGAL.md`. Licence files
-   (`LICENSE`, `NOTICE`, `CITATION.cff`) and the project rename are done.
-   The self-audit of the parking commit is done and committed. Still open there: a full read of
-   the history, a decision on the superseded `wip/phase1-wave1` branch (still on the remote), CI
-   (none configured), and the flip itself.
+4. **Before the repository goes public** — done on 2026-12-11: the checklist in
+   `docs/SCOPE_AND_LEGAL.md` is closed (evidence log, "Public release").
 5. Optional tools: PIX and PresentMon console (`winget install --id Microsoft.PIX -e`,
    `winget install --id Intel.PresentMon.Console -e`).
 

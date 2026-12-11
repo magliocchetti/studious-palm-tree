@@ -25,6 +25,10 @@ of shared memory), with two tracks:
 
 ## Visibility and licence
 
+**Revision 2026-12-11: public.** The owner made the repository public on 2026-12-11, after the
+checklist at the end of this file was closed. The 2026-12-09 revision below is kept as the record
+of the private phase.
+
 **Revision 2026-12-09: private now, public portfolio release when complete.** The repository was
 private when checked through the GitHub API on 2026-12-09, and it will be made public when the work
 is complete; the owner decides when (checklist at the end). Everything is therefore written to be
@@ -122,13 +126,19 @@ The owner decides when to make the repository public. Status on 2026-12-11:
 - [x] **Commit identity.** All commits on all branches use the GitHub `noreply` address as author
   and committer (`git log --all --format='%ae|%ce'`: 13 of 13 on 2026-12-11, before the self-audit
   commit, which uses it too). Keep it for new commits.
-- [ ] **History sweep.** A pattern pre-check of `git log --all -p` on 2026-12-11 found no
-  `C:\Users\...` path other than placeholders, no match for common token and private-key patterns
-  (GitHub tokens, AWS access keys, PEM private keys, Slack tokens), no secret-like file names, and,
-  as the only binary files ever committed, the 15 gfx1030 corpus objects in `tests/gpu_corpus/out/`
-  (built from the repository's own kernels). Still open: a full read of `git log -p` for secrets,
-  personal data, vendor documents and SDK binaries, and a decision on the superseded
-  `wip/phase1-wave1` branch, which is still on the remote.
+- [x] **History sweep.** On 2026-12-11 a pattern check of `git log --all -p` (178,778 lines) found
+  no `C:\Users\...` path other than placeholders; no e-mail address other than the GitHub
+  `noreply` addresses and two test strings; no token or private-key pattern (GitHub tokens, AWS
+  access keys, PEM private keys, Slack tokens); no Windows user SID, MAC address, serial number or
+  computer name; and, as the only binary files ever committed, the 15 gfx1030 corpus objects in
+  `tests/gpu_corpus/out/` (built from the repository's own kernels). A full read of everything
+  that exists only in history (the 4 files deleted since, the 2,992 lines removed on `main`, and
+  the 320 lines unique to the unmerged `wip/phase1-wave1` commit) found no secrets, personal data,
+  vendor documents or SDK binaries. Two notes of the 2026-12-09 reference audit named a
+  third-party repository owner and an owner's employer (public GitHub profile data); they are
+  removed from the current tree, and the history, which keeps them, was not rewritten. The
+  superseded `wip/phase1-wave1` branch (every file it added is on `main` in reviewed form) was
+  deleted locally and on the remote.
 - [x] **Self-audit.** Audit a fresh clone, so that only committed files are scanned (the audit
   walks the whole directory, which in the working tree includes `third_party/` and `build/`). The
   tool writes and prints paths redacted: the repository root as `<repo>`, an audited directory
@@ -153,11 +163,14 @@ The owner decides when to make the repository public. Status on 2026-12-11:
   objects. The MEDIUM findings include this project's own `CLAUDE.md` (an agent-instruction file).
   An earlier trial on commit `3040149` gave the same counts in 669 files. Re-run it before the flip
   if anything was committed since.
-- [ ] **CI.** There is no CI configuration yet (no `.github/workflows/`). Plan: GitHub Actions on a
-  Windows runner that fetches dependencies, builds, and runs the tests that need neither the
-  Arc GPU nor live ETW capture; GPU and live-capture tests stay documented as local-only. The ctest
-  labels `gpu` and `live` mark such tests; confirm that every one carries a label before relying
-  on them. Whether hosted Windows runners provide the MSVC toolset `tools/devenv.py` expects is
-  (unverified).
-- [ ] **Make the repository public** — the owner's decision. Afterwards, check that GitHub shows
-  the licence and "Cite this repository".
+- [x] **CI: none, by decision (2026-12-11).** No CI is configured (no `.github/workflows/`): the
+  gates need this laptop's Arc GPU, live ETW capture and the pinned toolchain, and the project is
+  parked, so the local gate runs recorded in `STATE.md` are the evidence. If CI is wanted later:
+  GitHub Actions on a Windows runner that fetches dependencies, builds, and runs the tests that
+  need neither the Arc GPU nor live ETW capture; GPU and live-capture tests stay documented as
+  local-only. The ctest labels `gpu` and `live` mark such tests; confirm that every one carries a
+  label before relying on them. Whether hosted Windows runners provide the MSVC toolset
+  `tools/devenv.py` expects is (unverified).
+- [x] **Make the repository public** — the owner's decision, taken on 2026-12-11; the repository
+  was made public right after the commit that closed this checklist was pushed. Afterwards, check
+  that GitHub shows the licence and "Cite this repository".
