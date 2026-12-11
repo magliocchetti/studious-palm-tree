@@ -37,6 +37,20 @@ publisher's registry, Authenticode-checked (PE files), Windows-Defender-scanned,
   prints a warning on every use. **The Visual Studio installation was not modified.**
 * **Recommended owner actions:** Visual Studio Installer → Repair; Windows Defender full scan;
   then re-run `toolchain_integrity.py` and delete `build/toolchain_overlay/`.
+* **Resolution (2026-12-10, by the owner):** three Visual Studio repairs each failed before reaching
+  the C++ packages ("Skipping Repair … since the package or a parent package had a vital failure").
+  Attempt 1: the cached payload `Microsoft.Net.10.0.Runtime/aspnetcore-runtime-x64.zip` was corrupt
+  (SHA-256 mismatch against its `_package.json`; a read-only check of the whole package cache found
+  350 payloads intact and only this one corrupt; the SSD reports Healthy). The owner deleted that
+  cache folder, and the re-download verified. Attempts 2–3: the installer itself throws
+  `System.OverflowException` while parsing the streamed `Microsoft.VisualStudio.TestTools.TestPlatform.IDE`
+  VSIX (in `System.IO.Packaging` ZIP64 extra-field parsing) — reproducible, so most likely an installer
+  issue on this Insider build rather than corruption; it blocks repairs/updates of dependent packages
+  until fixed upstream or that component is removed. The owner then copied the SHA-256-verified official
+  header (from `Microsoft.VC.14.51.CRT.Headers.base` 14.51.36244) over the corrupt file. Re-check:
+  **303 identical, 0 corrupt**; the overlay is gone and `devenv.py` no longer warns. Two same-size
+  content changes in Visual Studio files remain unexplained: a Defender full scan and Windows Memory
+  Diagnostic are recommended as precautions.
 
 ## 3. Repository verdicts (metadata audit via GitHub API — see `docs/KNOWLEDGE_INDEX.md` §4)
 

@@ -18,7 +18,8 @@
 //   8. process knobs within the manifest's tier cap, read back (direct launches apply them before the first
 //      instruction runs, through procctl::launch_direct)
 //   9. 10 Hz focus sampler
-//  10. measurement window [qpc_b, qpc_e) after warmup (fixed-work cli benchmarks: the LAST `measure` app frames)
+//  10. measurement window [qpc_b, qpc_e) after warmup (fixed-work cli benchmarks: manifest benchmark.window - the
+//      app frames with provider frame id in [warmup, warmup + measure), or the LAST `measure` app frames)
 //  11. capture.stop(drain_until_qpc = qpc_e); telemetry stop; collect; shutdown
 //  12. post-run settings verification: byte drift from the WritePlan -> invalid ('settings_drift')
 //  13. restore in reverse order (process knobs, shaping, power mode, settings)

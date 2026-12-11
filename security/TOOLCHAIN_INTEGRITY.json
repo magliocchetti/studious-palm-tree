@@ -10,24 +10,15 @@
   },
   "note": "official package is the newest servicing build of the same major.minor; text differences between patch builds are expected and are NOT treated as corruption",
   "counts": {
-    "identical": 302,
+    "identical": 303,
     "differs_text": 0,
-    "CORRUPT": 1,
+    "CORRUPT": 0,
     "missing_locally": 0,
     "extra_locally": 33
   },
-  "corrupt": [
-    {
-      "file": "__msvc_doom_core.hpp",
-      "local_size": 2756,
-      "local_entropy": 7.935,
-      "local_sha256": "068224e93b1bc2a5a59cd67b602dacb51bba96a55bb306f4658ec1990bd7005e",
-      "official_size": 2756,
-      "official_sha256": "06f0d5fece0ff0c2b7c36346ae8471df661f07601fcb5501cf1f19f1c130ae63"
-    }
-  ],
+  "corrupt": [],
   "extra_locally_corrupt": [],
   "differs_text": [],
   "missing_locally": [],
-  "overlay_dir": "build\\toolchain_overlay\\msvc_include"
+  "overlay_dir": null
 }

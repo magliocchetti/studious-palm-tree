@@ -1,6 +1,6 @@
 # PHASE 1 DESIGN — `vi_tune` (Track A) + console-translation playground (Track B)
 
-> **Status:** produced 2026-12-09 by workflow run `wf_eff1ac98-39a` (6 sourced research topics → design draft → independent adversarial critique → revised design). Implemented one wave per owner **CONTINUE**, stopping after every wave. **Waves 0–2: DONE** (2026-12-09 and 2026-12-10; see the wave-0, wave-1 and wave-2 integration notes below and `STATE.md`). Waves 3–5: being finished on 2026-12-10.
+> **Status:** produced 2026-12-09 by workflow run `wf_eff1ac98-39a` (6 sourced research topics → design draft → independent adversarial critique → revised design). Implemented one wave per owner **CONTINUE**, stopping after every wave. **Waves 0–4: DONE** (2026-12-09 to 2026-12-11; see the wave-0 to wave-3/4 integration notes below and `STATE.md`). Wave 5 (`campaign`) ships as a one-command script the owner runs on a quiet machine.
 
 > **Editor's note on the owner's message.** The owner's "THE DESIGN IS OK, THE IMPLEMENTATION WAVES NO" meant *finish the design, do not start implementing yet*. The revising agent read it as *rework the wave plan*. The reworked plan is kept because it fixes real build-order defects the critic found (see §1), and its gate OA-0 already requires the owner's CONTINUE before wave 0.
 
@@ -164,6 +164,79 @@ VOP3 op_sel, symbolic hwreg/sendmsg) is not yet checked against LLVM. `code_obje
 copied bytes (4× image + 64 KiB) and MessagePack values; stripped ET_DYN objects with only `.dynsym`
 kernel descriptors are rejected by design. Configure requires an XML declaring
 `<ArchitectureName>AMD RDNA 2</ArchitectureName>`, otherwise the decoder tests exit 77.
+
+## Wave-3/4 integration notes — what the campaign and release day must know (2026-12-11)
+
+**Live capture loses the tail unless it is drained (root cause, PresentMon v2.6.1
+`PresentData/PresentMonTraceConsumer.cpp`).** A completed present is dequeued only when none of
+`WaitingForPresentStop`, `WaitingForFlipFrameType` or `WaitingForFrameId` is set (`UpdateReadyCount`
+:2536-2558), and presents leave the ring strictly in completion order (`DequeuePresentEvents`
+:3626-3640), so one held present holds back everything after it, from every process.
+`WaitingForFlipFrameType` (set :2218-2221) is cleared only by the next MPO3 v8 flip event on the
+same layer (:1417-1466): a DWM present on an unchanging monitor waits forever, and this machine has
+three displays. `WaitingForFrameId` (set by `ApplyPresentFrameType` :3565-3577, i.e. whenever the
+app emits Intel-PresentMon frame-type markers, as refrender does) is cleared only by a later present
+of the same process (:2357-2408), so a process's last present waits forever. The only time-based
+release is the stale-deferral rule (:2455-2467), and `ProcessStop` (:2861-2886) completes nothing.
+Measured before the fix: 27 of 120 presents held at stop (`test_capture_live`), 13–64 measured
+frames missing in the oracle and `tune_e2e_etw` runs. Fix: `PmSession::release_deferred_at_end()`
+runs after `ProcessTrace` returns (real-time sessions only, so ETL replay still matches the
+PresentMon console) and releases every *completed* held present with PresentData's own expiry rule;
+incomplete presents are never invented. `Health::released_at_end` / `incomplete_at_end` report it
+(informational, not part of `valid()`; also in the capture summary JSON). Seen: up to 40 released
+in one run, 0 incomplete. A capture still never reports a swap chain's **first** present or its
+**last displayed** present (metrics need the next one).
+
+**Measurement window.** A measured window must end before an application's last frames.
+`refrender --post-roll-frames P` (CLI default 4 for windowed fixed-work runs; `RunOptions` default
+0) presents P extra frames with all markers but does not record them; teardown then waits up to
+500 ms for `GetFrameStatistics().PresentCount` to reach `GetLastPresentCount()` (with `DwmFlush`),
+reported as summary `present.final_present`. Game manifests gain `benchmark.window`:
+`trailing_frames` (default; correct only if the title keeps presenting after the benchmark) or
+`app_frame_id` (refrender): the orchestrator takes the ETW frames whose provider frame id is in
+`[warmup, warmup+frames)` and never fills gaps — the `frames_missing` gate catches them. Frame 0 is
+never captured, so `app_frame_id` runs need `--warmup >= 1` (preflight warns). Tests now assert
+*no measured frame missing* (`aval::window_complete`), stricter than the old one-frame allowance.
+
+**XeLL.** Headless runs send `PRESENT_START/END` where a windowed run presents; `frame_cap_hz` with
+`xell=on` goes to `xellSetSleepMode` (`minimumIntervalUs = round(1e6/hz)`) and the core limiter is
+off (`ILatencyHook::limits_frame_rate()`). libxell occasionally returns a report under the wrong
+frame id (seen: frame 1's and frame 16's reports labelled id 0 — the cause of the 1-in-24 flake);
+`vi/refrender/report_attribution.h` accepts only unique ids rising with time and counts conflicts
+(`report_conflicts`). Not reproduced in 275 runs after the fix; an untested idea is that refrender's
+first frame id 0 triggers it (the XeLL guide's example starts at 1).
+
+**`b2_backend`: barriers, `-O3`, NaN bits, LDS.**
+- D3D requires a `GROUP_SYNC` barrier in group-uniform control flow (DirectX-Specs
+  `d3d/WorkGraphs.md`:4433; `AllMemoryBarrierWithGroupSync` = `Barrier(ALL_MEMORY,
+  DEVICE_SCOPE|GROUP_SYNC)` :4499-4501). The emitter now leaves the wave-uniform dispatcher at every
+  `s_barrier` and runs one outer scheduling loop, executed by every thread of the group, that holds
+  the only group sync; three rotating groupshared slots carry the group-wide decisions. Ended waves
+  keep participating; a non-terminating wave gets a `StepLimit` fault instead of hanging the GPU.
+- **Intel driver-compiler miscompile (UMD 32.0.101.8860):** two loop-carried variables that receive
+  the same SSA value (k07: `v55 = v49`) were mis-coalesced at `-O1..-O3`, and also at `-Od` under
+  GPU-based validation; the `-O3` DXIL is correct. Workaround: every write to a loop-carried variable
+  is XORed with `vi_zero & (0x80000000 | n)` (root constant `kZero`, always 0). DXC now runs at
+  `-O3`. Re-test after a driver update: `vi_gpu_xlat translate tests/gpu_corpus/out/k07_nested_loop_divergent.o
+  --kernel k07_nested_loop_divergent --out k07.hlsl --run --seed 1 --no-salt --dxc-opt -O3` (today:
+  "GPU DIFFERS FROM the interpreter"). Candidate bug report to Intel; not reduced to a minimal shader.
+- D3D leaves NaN bit patterns open, so B2 fixes a rule for FAdd/FSub/FMul/Fma/FFloor (f32) and f16
+  FMul: the first NaN operand, quieted; otherwise the default NaN `0xFFC00000` / `0xFE00` (RDNA2 ISA
+  guide §3.5 p.15, §12.8, V_LOG_F32 p.140, V_SQRT_F16 p.146). Which NaN wins when several are NaN is
+  B2's choice, not verified on RDNA2 hardware. Interpreter and emitted HLSL share it (`fp16.h`).
+- D3D has no wave memory scope (`WorkGraphs.md`:4417, :4429-4431), so the emitter inserts an LDS
+  sync point (a group sync) wherever a wave could read LDS after an LDS store, or store after an LDS
+  access, with no `s_barrier` between. **Not handled:** the same intra-wave ordering for global (UAV)
+  memory, and inter-wave spin-waits without `s_barrier` (they end in `StepLimit`). Groupshared
+  overhead is now 16 bytes (`hlsl::kGroupSharedOverheadBytes`).
+
+**Other limits recorded by the reviews.** `b1_bridge`: growable-function-table
+`RUNTIME_FUNCTION_INDIRECT` entries for depth-0 trampolines are undocumented by Microsoft (verified
+empirically only); CLZERO and VEX `VRCP/VRSQRT` ymm trampolines are never unwound in a test.
+`b2_ir`: `S_BRANCH` has no semantics entry (the spec limits the table to corpus opcodes); denorm
+modes 0–2 are untested. `tune_cli`: only Ctrl+C is shielded from a directly launched title —
+Ctrl+Break or closing the console still reach it. The interpreter counts its step limit in IR
+instructions (default 2^24) and the GPU in dispatcher cases (2^20).
 
 ## Contents
 

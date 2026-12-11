@@ -94,8 +94,11 @@ a test can never pass by skipping.
 
 ## Licence
 
-The project's own code is original; the planned licence is Apache-2.0 (to be added before any
-public release — see `docs/SCOPE_AND_LEGAL.md`). Third-party components and their licences are
-listed in `THIRD_PARTY_NOTICES.md`. GTA, Grand Theft Auto and Rockstar Games are trademarks of
-their respective owners; this project is not affiliated with or endorsed by them and contains no
-game assets or data.
+- **Code:** Apache License 2.0 (`LICENSE`). Redistributions must keep the attribution in `NOTICE`.
+- **Documentation and measurement data** (`docs/`, the Markdown files): CC BY 4.0 — reuse with credit.
+- **Citing:** see `CITATION.cff` (GitHub shows it as "Cite this repository").
+- **Third-party components:** `THIRD_PARTY_NOTICES.md`.
+
+Copyright 2026 Giovanni Magliocchetti ([@magliocchetti](https://github.com/magliocchetti)).
+GTA, Grand Theft Auto and Rockstar Games are trademarks of their respective owners; this project is
+not affiliated with or endorsed by them and contains no game assets or data.

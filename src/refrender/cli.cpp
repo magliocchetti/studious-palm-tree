@@ -44,8 +44,8 @@ double parse_seconds(const std::string& flag, const std::string& v) {
 
 std::string cli_usage() {
   return "usage: refrender [--settings P] [--set k=v]... [--bench-frames N | --bench-loops L] [--warmup-frames W]\n"
-         "                 [--max-seconds S] [--out DIR] [--headless N --headless-size WxH --headless-out F]\n"
-         "                 [--dump-settings-schema]\n"
+         "                 [--post-roll-frames P] [--no-activate] [--max-seconds S] [--out DIR]\n"
+         "                 [--headless N --headless-size WxH --headless-out F] [--dump-settings-schema]\n"
          "exit codes: 0 ok, 1 error, 2 usage, 3 device removed, 4 settings invalid, 5 feature unavailable\n";
 }
 
@@ -69,6 +69,12 @@ CliArgs parse_cli(const std::vector<std::string>& args) {
       const uint64_t w = parse_u64(f, value());
       if (w > 1000000) usage_error("--warmup-frames is limited to 1000000");
       a.warmup_frames = static_cast<uint32_t>(w);
+    } else if (f == "--post-roll-frames") {
+      const uint64_t p = parse_u64(f, value());
+      if (p > kMaxPostRollFrames) usage_error("--post-roll-frames is limited to " + std::to_string(kMaxPostRollFrames));
+      a.post_roll_frames = static_cast<uint32_t>(p);
+    } else if (f == "--no-activate") {
+      a.no_activate = true;
     } else if (f == "--max-seconds") {
       a.max_seconds = parse_seconds(f, value());
     } else if (f == "--out") {
@@ -97,6 +103,7 @@ CliArgs parse_cli(const std::vector<std::string>& args) {
   if (a.headless_frames && (a.bench_frames || a.bench_loops))
     usage_error("--headless N already fixes the frame count (no --bench-frames/--bench-loops)");
   if (!a.headless_frames && a.headless_out) usage_error("--headless-out needs --headless N");
+  if (a.headless_frames && a.post_roll_frames) usage_error("--post-roll-frames applies to windowed runs only");
   return a;
 }
 
@@ -133,7 +140,8 @@ int run_cli(const std::vector<std::string>& args) {
       o.mode = RunMode::Windowed;
       o.bench_frames = a.bench_frames.value_or(0);
       o.bench_loops = a.bench_loops.value_or(0);
-      o.activate_window = true;
+      o.post_roll_frames = a.post_roll_frames.value_or(kDefaultPostRollFrames);
+      o.activate_window = !a.no_activate;
       o.out_dir = a.out_dir ? *a.out_dir : vi::fs::data_dir() / "refrender" / "out";
     }
     o.keep_records = false;

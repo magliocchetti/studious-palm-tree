@@ -140,6 +140,11 @@ struct Health {
   uint64_t buffers_lost = 0;
   uint64_t overflowed_presents = 0;
   double max_buffer_fill_pct = 0;  // highest ETW buffer fill observed while polling (real-time only)
+  // End of a real-time trace (set once stop() has returned; see stop()): presents of reported processes that
+  // PresentData had completed but still deferred and that stop() released, and presents PresentData was still
+  // tracking without having completed them (they produce no record). Informational: not part of valid().
+  uint64_t released_at_end = 0;
+  uint64_t incomplete_at_end = 0;
   bool valid() const { return events_lost == 0 && buffers_lost == 0 && overflowed_presents == 0; }
 };
 
@@ -178,6 +183,23 @@ class EtwPresentCapture {
   // started before it has left PresentData's deferral window and the metrics look-ahead), or has had no present
   // dequeued within deferral_s before it (idle / closed swap chain), or until deferral_s + 2 x poll_ms have
   // passed. Records produced during the final drain stay available to poll(). Idempotent.
+  // The drain matters because the session is closed with CloseTrace, after which ProcessTrace receives no new
+  // buffer (Microsoft Learn, CloseTrace: ERROR_CTX_CLOSE_PENDING), and a real-time session with FlushTimer 0
+  // delivers non-full buffers once per second (EVENT_TRACE_PROPERTIES.FlushTimer): stop() without drain_until_qpc
+  // can lose up to the last second of events.
+  // End of trace (real-time): once ProcessTrace has returned, every present PresentData completed but still
+  // defers (waiting for a later display-layer flip or a later present of the same process, and every present
+  // completed after such a one) is released with PresentData's own deferral-expiry rule, because no later event
+  // can arrive (pm_adapter/pm_session.cpp release_deferred_at_end; Health::released_at_end). Without this the last
+  // presents of a run (those completed within mDeferralTimeLimit, 2 s, of the end) never produce a record. What still
+  // has no record:
+  //   * presents PresentData never completed (Health::incomplete_at_end), e.g. a frame still queued when its
+  //     swap chain was released;
+  //   * a swap chain's first present (it only seeds the metrics history) and its LAST displayed present together
+  //     with any undisplayed present after it: the metrics need the next displayed present (PresentMon v2.6.1
+  //     mc/UnifiedSwapChain.cpp Enqueue; the console never prints that row either).
+  // A measurement must therefore end before the application's last frames: give the title a post-roll of frames
+  // after the measured ones (refrender --post-roll-frames) and select the window by frame identity.
   void stop(std::optional<int64_t> drain_until_qpc = std::nullopt);
   bool running() const;
 

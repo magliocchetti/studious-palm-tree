@@ -57,7 +57,10 @@ measurement on AC power; dependency changes go through `fetch_deps.py` or quaran
   `tools/security/toolchain_integrity.py`; when it reports 0 corrupt files delete
   `build/toolchain_overlay/` (devenv stops warning).
 * Driver updates: re-run `hw_probe` and diff `config/hardware_profile.json` (SM level, Work Graphs,
-  LinAlg support are driver-dependent).
+  LinAlg support are driver-dependent). Also re-test the Intel shader-compiler miscompile that
+  `b2_backend` works around (salted loop-carried writes):
+  `build/release/bin/vi_gpu_xlat.exe translate tests/gpu_corpus/out/k07_nested_loop_divergent.o --kernel k07_nested_loop_divergent --out k07.hlsl --run --seed 1 --no-salt --dxc-opt -O3`
+  — "GPU DIFFERS FROM the interpreter" means the driver bug is still there (UMD 32.0.101.8860).
 * `hw_probe --only <section>` merges into an existing `--out` profile (it records
   `partial_updates.<section>`); always pass `--out` to a scratch path unless you are deliberately
   refreshing the committed profile, and regenerate `config/hardware_profile.json` and

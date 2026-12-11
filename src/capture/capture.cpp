@@ -129,6 +129,8 @@ struct EtwPresentCapture::Impl {
   std::thread poll_thread;
   std::atomic<bool> consumer_done{false};
   std::atomic<uint32_t> trace_status{0};
+  std::atomic<uint64_t> released_at_end{0};    // Health::released_at_end
+  std::atomic<uint64_t> incomplete_at_end{0};  // Health::incomplete_at_end
 
   mutable std::mutex mu;  // pending, progress, wake
   std::condition_variable cv;
@@ -160,6 +162,15 @@ struct EtwPresentCapture::Impl {
       batch.clear();
       seen.clear();
       pm.pump(batch, realtime ? lookup : no_lookup, &seen);
+      if (done && realtime) {
+        // ProcessTrace has returned: nothing can complete or release a present any more. Release what PresentData
+        // still defers (EtwPresentCapture::stop, pm_session.cpp release_deferred_at_end) and run it through the
+        // same metrics pass.
+        const detail::PmSession::EndOfTrace end = pm.release_deferred_at_end();
+        released_at_end.store(end.released, std::memory_order_relaxed);
+        incomplete_at_end.store(end.incomplete, std::memory_order_relaxed);
+        pm.pump(batch, lookup, &seen);
+      }
       (void)pm.query_etw();  // tracks the peak buffer fill while running
       if (!batch.empty() || !seen.empty()) {
         std::lock_guard lk(mu);
@@ -423,6 +434,8 @@ Health EtwPresentCapture::health() const {
   h.buffers_lost = etw.buffers_lost;
   h.max_buffer_fill_pct = etw.buffer_fill_pct;
   h.overflowed_presents = impl_->pm.overflowed_presents();
+  h.released_at_end = impl_->released_at_end.load(std::memory_order_relaxed);
+  h.incomplete_at_end = impl_->incomplete_at_end.load(std::memory_order_relaxed);
 #endif
   return h;
 }

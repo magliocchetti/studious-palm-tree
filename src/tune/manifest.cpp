@@ -437,6 +437,11 @@ GameManifest read_manifest(const Value& root) {
     m.benchmark.measure_unit = b.str("measure_unit", false, "seconds");
     if (m.benchmark.measure_unit != "frames" && m.benchmark.measure_unit != "seconds")
       fail("benchmark.measure_unit: must be frames or seconds");
+    m.benchmark.window = b.str("window", false, "trailing_frames");
+    if (m.benchmark.window != "trailing_frames" && m.benchmark.window != "app_frame_id")
+      fail("benchmark.window: must be trailing_frames or app_frame_id");
+    if (m.benchmark.window == "app_frame_id" && m.benchmark.measure_unit != "frames")
+      fail("benchmark.window: app_frame_id needs measure_unit frames");
     if (const Value* nw = b.get("null_workload"); nw && !nw->is_null()) {
       if (!nw->is_object()) fail("benchmark.null_workload: must be an object (knob -> value) or null");
       m.benchmark.null_workload = nw->clone();

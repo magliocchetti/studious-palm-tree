@@ -1,7 +1,11 @@
 // test_capture_live (LABELS privileged, MUST-RUN after OA-4): a real-time capture of a 120-frame flip-model swap
-// chain presented by THIS process yields at least 100 records and valid health. Exits 77 (skip) while the token
-// may not start real-time ETW sessions (neither elevated nor in Performance Log Users). The only ETW session
-// involved is the one this test starts; EtwPresentCapture stops it on every path (stop() / destructor).
+// chain presented by THIS process yields at least 100 records and valid health, and once records start, every
+// Present call up to the second-to-last has one: only the final present may lack a record (it is the swap chain's
+// last displayed present, which PresentMon's metrics never emit; capture.h stop()). Before the end-of-trace release
+// the last ~0.5 s of presents stayed deferred inside PresentData and this failed (records=92 of 120). Exits 77
+// (skip) while the token may not start real-time ETW sessions (neither elevated nor in Performance Log Users). The
+// only ETW session involved is the one this test starts; EtwPresentCapture stops it on every path (stop() /
+// destructor).
 #include <windows.h>
 // D3D11 / DXGI after windows.h.
 #include <d3d11.h>
@@ -10,6 +14,7 @@
 
 #include <cstdio>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "vi/capture/capture.h"
@@ -93,6 +98,7 @@ VI_TEST(live_capture_of_own_flip_model_swap_chain) {
   // Let the consumer thread enter ProcessTrace before the frames that are counted.
   Sleep(500);
 
+  std::vector<std::pair<int64_t, int64_t>> calls;  // [begin, end] QPC of each Present call
   for (int frame = 0; frame < 120; ++frame) {
     ComPtr<ID3D11Texture2D> back;
     VI_REQUIRE(SUCCEEDED(swap_chain->GetBuffer(0, IID_PPV_ARGS(&back))));
@@ -101,7 +107,9 @@ VI_TEST(live_capture_of_own_flip_model_swap_chain) {
     const float shade = static_cast<float>(frame % 2);
     const float color[4] = {shade, 0.25f, 1.0f - shade, 1.0f};
     context->ClearRenderTargetView(rtv.Get(), color);
+    const int64_t begin = vi::qpc_now();
     VI_REQUIRE(SUCCEEDED(swap_chain->Present(1, 0)));
+    calls.emplace_back(begin, vi::qpc_now());
     pump_messages();
   }
   const int64_t last_present = vi::qpc_now();
@@ -110,13 +118,32 @@ VI_TEST(live_capture_of_own_flip_model_swap_chain) {
   std::vector<vi::capture::FrameRecord> records;
   capture.poll(records);
   size_t own = 0;
+  std::vector<int> rows(calls.size(), 0);
   for (const auto& r : records) {
-    if (r.process_id == GetCurrentProcessId()) ++own;
+    if (r.process_id != GetCurrentProcessId()) continue;
+    ++own;
+    for (size_t i = 0; i < calls.size(); ++i) {
+      const auto start = static_cast<int64_t>(r.present_start_qpc);
+      if (start >= calls[i].first && start <= calls[i].second) ++rows[i];
+    }
   }
+  std::string without_row;
+  for (size_t i = 0; i < rows.size(); ++i)
+    if (rows[i] == 0) without_row += (without_row.empty() ? "" : ",") + std::to_string(i);
   const auto health = capture.health();
-  std::printf("    records=%zu own=%zu events_lost=%llu buffers_lost=%llu overflowed=%llu\n", records.size(), own,
-              static_cast<unsigned long long>(health.events_lost), static_cast<unsigned long long>(health.buffers_lost),
-              static_cast<unsigned long long>(health.overflowed_presents));
+  std::printf("    records=%zu own=%zu events_lost=%llu buffers_lost=%llu overflowed=%llu released_at_end=%llu "
+              "incomplete_at_end=%llu\n    Present calls without a record: %s\n",
+              records.size(), own, static_cast<unsigned long long>(health.events_lost),
+              static_cast<unsigned long long>(health.buffers_lost),
+              static_cast<unsigned long long>(health.overflowed_presents),
+              static_cast<unsigned long long>(health.released_at_end),
+              static_cast<unsigned long long>(health.incomplete_at_end), without_row.empty() ? "none" : without_row.c_str());
   VI_CHECK(own >= 100);
   VI_CHECK(health.valid());
+  // The tail rule: after the first recorded present, none but the final one is missing.
+  size_t first = 0;
+  while (first < rows.size() && rows[first] == 0) ++first;
+  size_t gaps = 0;
+  for (size_t i = first; i + 1 < rows.size(); ++i) gaps += rows[i] == 0;
+  VI_CHECK_EQ(gaps, size_t{0});
 }

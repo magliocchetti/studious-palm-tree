@@ -224,6 +224,49 @@ EtwCounters PmSession::query_etw() {
   return {true, st.mEtwEventsLost, st.mEtwBuffersLost, s.max_fill_pct};
 }
 
+// PresentData keeps a completed present out of the dequeue list while one of three flags is set
+// (PresentMonTraceConsumer.cpp:2536-2558 UpdateReadyCount), and the list is dequeued strictly in completion order, so
+// such a present also holds every present completed after it:
+//   * WaitingForFlipFrameType (CompletePresent, :2218-2221): cleared by the next MMIOFlipMultiPlaneOverlay3_Info v8
+//     event of the same (VidPnSourceId, LayerIndex) (:1417-1466). A DWM present on a monitor that stops changing
+//     waits for a flip that never comes (measured on this machine: three displays attached).
+//   * WaitingForFrameId (ApplyPresentFrameType, :3565-3577, for every present preceded by an Intel-PresentMon
+//     PresentFrameType event, e.g. refrender's markers): cleared only when a LATER present of the same process
+//     completes (:2357-2408). The last present of a process waits forever.
+//   * WaitingForPresentStop (:2210-2212): cleared by the DXGI/D3D9 Present_Stop event (:2776-2782).
+// The only other release is the stale-deferral rule (:2455-2467): when a present completes whose PresentStartTime is
+// more than mDeferralTimeLimit after the oldest held one, that one is released (WaitingForPresentStop -> IsLost,
+// WaitingForFlipFrameType cleared). Time therefore advances only through later present completions; at the end of a
+// trace there are none. After ProcessTrace has returned the consumer state is final and no event can arrive, so the
+// deferral of every held present has expired by definition: release them with the same rule (and clear
+// WaitingForFrameId, whose purpose - propagating XeSS-FG app data to a LATER present with the same FrameId - has no
+// later present to serve). Incomplete presents (still in mTrackedPresents) stay where they are.
+PmSession::EndOfTrace PmSession::release_deferred_at_end() {
+  auto& s = *s_;
+  EndOfTrace r;
+  if (!s.started || !s.consumer || !s.realtime) return r;
+  PMTraceConsumer& pc = *s.consumer;
+  {
+    std::lock_guard lk(pc.mPresentEventMutex);
+    for (uint32_t i = pc.mReadyCount; i < pc.mCompletedCount; ++i) {
+      const std::shared_ptr<PresentEvent>& p = pc.mCompletedPresents[pc.GetRingIndex(pc.mCompletedIndex + i)];
+      if (!p) continue;
+      if (s.is_target(p->ProcessId)) ++r.released;
+      if (p->WaitingForPresentStop) {
+        p->WaitingForPresentStop = false;
+        p->IsLost = true;
+      }
+      p->WaitingForFlipFrameType = false;
+      p->WaitingForFrameId = false;
+    }
+    pc.mReadyCount = pc.mCompletedCount;
+  }
+  for (const std::shared_ptr<PresentEvent>& p : pc.mTrackedPresents) {
+    if (p && !p->IsCompleted && s.is_target(p->ProcessId)) ++r.incomplete;
+  }
+  return r;
+}
+
 uint64_t PmSession::overflowed_presents() const {
   return s_->consumer ? s_->consumer->GetNumOverflowedPresents() : 0;
 }

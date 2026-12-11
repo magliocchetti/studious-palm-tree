@@ -60,10 +60,11 @@
   "benchmark": {
     "kind": "cli",
     "measure_unit": "frames",
+    "window": "app_frame_id",
     "null_workload": {"object_count": 1, "shading_iterations": 0},
     "result_parser": "",
     "timeout_s": 900,
-    "note": "frames_inproc.csv is the in-process ground truth; summary.json echoes the effective settings"
+    "note": "frames_inproc.csv is the in-process ground truth; summary.json echoes the effective settings. Frame i carries Intel-PresentMon provider frame id i (pm_markers=on, the default), so an ETW window is selected by id; windowed runs present 4 unmeasured post-roll frames after the measured ones (refrender --post-roll-frames default) because a capture never reports a swap chain's final displayed present"
   },
   "capture": {"preferred": "etw", "fallback": "inproc"},
   "artifacts": {

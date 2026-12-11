@@ -128,6 +128,13 @@ struct LaunchMode {
 struct Benchmark {
   BenchmarkKind kind = BenchmarkKind::None;
   std::string measure_unit = "seconds";  // "frames" (cli fixed-work benchmarks) | "seconds"
+  // How an ETW capture finds the measured frames of a fixed-work benchmark (measure_unit "frames"):
+  //   "trailing_frames" (default): the LAST `frames` application frames. Right only when the title keeps presenting
+  //     after its measured frames: a capture never reports a swap chain's final displayed present
+  //     (vi/capture/capture.h EtwPresentCapture::stop).
+  //   "app_frame_id": the title tags frame i (warm-up included, from 0) with Intel-PresentMon provider frame id i, so
+  //     the window is the application frames with id in [warmup_frames, warmup_frames + frames), by identity.
+  std::string window = "trailing_frames";
   json::Value null_workload;             // object: knob -> value (the noise-floor configuration); null = none
   std::string result_parser;             // registered parser name ("" = none)
   double timeout_s = 900;

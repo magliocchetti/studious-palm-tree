@@ -162,6 +162,7 @@ struct FakeWorld {
   uint32_t exit_code = 0;
   bool write_inproc_csv = true;
   uint32_t inproc_rows_cap = UINT32_MAX;  // fewer measured rows than requested (frames_missing)
+  std::set<uint32_t> etw_drop_ids;        // frames the fake ETW capture loses (crafted capture gaps)
   double vblank_ms = 1000.0 / 60.0;
 
   // Deterministic jitter in [-0.5, 0.5) from (run, frame) via a 64-bit mix (splitmix64 finaliser constants).
@@ -182,8 +183,12 @@ struct FakeWorld {
     return v ? std::move(*v) : json::Value::object();
   }
 
-  // Starts the fake renderer: --bench-frames N --warmup-frames W --out DIR. Writes frames_inproc.csv (the in-process
-  // ground truth) and prepares the ETW view; the process "exits" when the fake clock passes exit_qpc.
+  // Starts the fake renderer: --bench-frames N --warmup-frames W [--post-roll-frames P] --out DIR. Writes
+  // frames_inproc.csv (the in-process ground truth, measured frames only) and prepares the ETW view; the process "exits"
+  // when the fake clock passes exit_qpc. Like refrender.exe it presents P unmeasured frames after the measured ones
+  // (default 4, refrender's kDefaultPostRollFrames) and tags frame f with provider frame id f; like a real capture
+  // (vi/capture/capture.h stop()) the ETW view lacks the swap chain's first present (it seeds the metrics) and its
+  // final displayed present.
   FakeRun start_game(const std::wstring& args) {
     FakeRun r;
     r.pid = next_pid++;
@@ -191,7 +196,7 @@ struct FakeWorld {
     r.args = args;
     r.exit_code = exit_code;
     r.settings = read_settings();
-    uint32_t frames = 0, warmup = 0;
+    uint32_t frames = 0, warmup = 0, post_roll = 4;
     std::wstring out;
     {
       std::vector<std::wstring> tok;
@@ -208,6 +213,7 @@ struct FakeWorld {
       for (size_t i = 0; i + 1 < tok.size(); ++i) {
         if (tok[i] == L"--bench-frames") frames = static_cast<uint32_t>(std::stoul(tok[i + 1]));
         if (tok[i] == L"--warmup-frames") warmup = static_cast<uint32_t>(std::stoul(tok[i + 1]));
+        if (tok[i] == L"--post-roll-frames") post_roll = static_cast<uint32_t>(std::stoul(tok[i + 1]));
         if (tok[i] == L"--out") out = tok[i + 1];
       }
     }
@@ -221,14 +227,15 @@ struct FakeWorld {
                        "dxgi_stats_hr", "last_present_count", "present_hr", "fg_frames_presented", "upscaler",
                        "pso_misses"});
     int64_t prev_start = 0;
-    for (uint32_t f = 0; f < warmup + frames; ++f) {
+    const uint32_t presented = warmup + frames + post_roll;
+    for (uint32_t f = 0; f < presented; ++f) {
       const double ms = base * (1.0 + 0.2 * jitter(run_no, f));
       const int64_t start = t;
       const int64_t present = start + clock->ms(ms * 0.6);
       const int64_t present_end = present + clock->ms(0.2);
       const int64_t gpu_b = present - clock->ms(ms * 0.5);
       const int64_t gpu_e = gpu_b + clock->ms(ms * 0.9);
-      if (f >= warmup && f - warmup < inproc_rows_cap) {
+      if (f >= warmup && f - warmup < frames && f - warmup < inproc_rows_cap) {
         const uint32_t refresh = static_cast<uint32_t>(f) * 2;
         w.add(static_cast<uint64_t>(f)).add(start).add(start).add(start + clock->ms(0.5)).add(start + clock->ms(0.5));
         w.add(present).add(present).add(present_end).add(gpu_b).add(gpu_e);
@@ -256,7 +263,8 @@ struct FakeWorld {
       rec.screen_qpc = static_cast<uint64_t>(present_end + clock->ms(vblank_ms));
       rec.ms_between_display_change = rec.ms_between_app_start;
       rec.ms_display_latency = ms * 0.6 + vblank_ms;
-      r.etw_records.push_back(rec);
+      rec.app_frame_id = f;
+      if (f != 0 && f + 1 != presented && !etw_drop_ids.contains(f)) r.etw_records.push_back(rec);
       prev_start = start;
       t = start + clock->ms(ms);
     }

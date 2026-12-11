@@ -1,0 +1,6 @@
+; Import library only: vi_hle_test.dll does not exist. The bridge HLE registry provides hle_add;
+; hle_missing is never provided, so calls to it reach the fail-loud import stub.
+LIBRARY vi_hle_test.dll
+EXPORTS
+    hle_add
+    hle_missing

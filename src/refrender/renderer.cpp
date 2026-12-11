@@ -1,6 +1,8 @@
 #include "vi/refrender/renderer.h"
 
 #include <windows.h>
+// After windows.h: DwmFlush (await_final_present).
+#include <dwmapi.h>
 
 #include <algorithm>
 #include <array>
@@ -248,6 +250,7 @@ class Renderer final : public RenderServices {
   HudBox hud_box(uint32_t frame_id) const;
   void harvest(uint32_t slot);
   void drain();
+  void await_final_present();
   void wait_idle_noexcept();
   uint64_t pso_misses_total() const { return pso_cache_ ? pso_cache_->misses() : direct_pso_creates_; }
 
@@ -322,6 +325,9 @@ class Renderer final : public RenderServices {
 
   std::vector<FrameRecord> records_;
   uint64_t frames_rendered_ = 0;
+  uint64_t measured_end_frame_ = UINT64_MAX;  // first frame id after the measured ones (post-roll from here)
+  uint64_t post_roll_rendered_ = 0;
+  Value final_present_;  // await_final_present() outcome (summary present.final_present)
   int64_t run_start_qpc_ = 0, measured_start_qpc_ = 0, measured_end_qpc_ = 0;
   int64_t next_deadline_ = 0;
 
@@ -352,6 +358,7 @@ void Renderer::setup() {
   // !(x >= 0) also rejects NaN; an unbounded value would overflow the QPC tick conversion (immediate "timeout").
   if (!(opt_.max_seconds >= 0) || opt_.max_seconds > kMaxRunSeconds)
     throw RefrenderError(kExitUsage, "max_seconds out of range");
+  if (opt_.post_roll_frames > kMaxPostRollFrames) throw RefrenderError(kExitUsage, "post_roll_frames out of range");
   if (headless_ && (opt_.headless_width == 0 || opt_.headless_height == 0 || opt_.headless_width > 16384 ||
                     opt_.headless_height > 16384))
     throw RefrenderError(kExitUsage, "invalid headless size");
@@ -410,6 +417,10 @@ void Renderer::setup() {
   // context (xess_fg_developer_guide_english.md, "Connect with XeLL").
   latency_live_ = true;
   latency_->init(*this);
+  // A hook that applies frame_cap_hz itself (XeLL: xellSetSleepMode minimumIntervalUs) owns the cap: the XeLL guide
+  // requires the application's own limiter to be off then (xell_developer_guide_english.md "Frame Limiter",
+  // "Integration Checklist": "FPS Cap is controlled via xellSetSleepMode API when Low Latency mode is active").
+  if (latency_->limits_frame_rate()) cap_period_ticks_ = 0;
   if (headless_) create_headless_target();
   else create_swap_chain();
   create_timing();
@@ -795,6 +806,54 @@ void Renderer::loop() {
     ++frames_rendered_;
   }
   measured_end_qpc_ = vi::qpc_now();
+  if (!measured || headless_ || exit_reason_ != "completed" || frames_rendered_ != total) return;
+  // Post-roll (RunOptions::post_roll_frames): the measured frames are done; these follow with the next frame ids
+  // and every marker but are not recorded, so an external capture's tail (vi/capture/capture.h stop()) falls on them.
+  // A closed window or the safety timeout only ends the post-roll: the measured run is complete.
+  measured_end_frame_ = total;
+  for (uint64_t f = total; f < total + opt_.post_roll_frames; ++f) {
+    if (window_ && !window_->pump()) break;
+    if (max_ticks && vi::qpc_now() - run_start_qpc_ >= max_ticks) break;
+    frame(f);
+    ++post_roll_rendered_;
+  }
+}
+
+// The DXGI flip model numbers presents: GetLastPresentCount is the present ID of the last Present, and
+// DXGI_FRAME_STATISTICS.PresentCount the ID of the last image presented to the monitor (Microsoft Learn, "DXGI flip
+// model", Frame synchronization). Releasing the swap chain earlier can discard the final present, and then the
+// capture also loses the frame before it (vi/capture/capture.h stop()). Bounded (an occluded or minimised window
+// never displays): 500 ms. DwmFlush between polls because statistics may need it to update on hardware flip queue
+// systems (IDXGISwapChain::GetFrameStatistics remarks). Teardown only: nothing here is measured.
+void Renderer::await_final_present() {
+  if (!present_ || headless_) return;
+  IDXGISwapChain3* sc = present_->swap_chain();
+  if (!sc) return;
+  final_present_ = Value::object();
+  UINT last = 0;
+  if (FAILED(sc->GetLastPresentCount(&last))) {
+    final_present_["displayed"] = nullptr;
+    return;
+  }
+  const int64_t t0 = vi::qpc_now();
+  const int64_t deadline = t0 + vi::qpc_frequency() / 2;
+  bool displayed = false;
+  HRESULT hr = S_OK;
+  for (;;) {
+    DXGI_FRAME_STATISTICS fs{};
+    hr = sc->GetFrameStatistics(&fs);
+    // Modular: present IDs are a running UINT count.
+    if (SUCCEEDED(hr) && static_cast<int32_t>(fs.PresentCount - last) >= 0) {
+      displayed = true;
+      break;
+    }
+    if (vi::qpc_now() >= deadline) break;
+    if (FAILED(DwmFlush())) Sleep(1);
+  }
+  final_present_["displayed"] = displayed;
+  final_present_["last_present_count"] = static_cast<uint64_t>(last);
+  final_present_["wait_ms"] = vi::qpc_to_ms(vi::qpc_now() - t0);
+  if (!displayed && FAILED(hr)) final_present_["stats_hr"] = hr_hex(hr);
 }
 
 void Renderer::bind_common(ID3D12GraphicsCommandList* cl, D3D12_GPU_VIRTUAL_ADDRESS frame_cb,
@@ -978,7 +1037,7 @@ void Renderer::record(uint32_t slot, uint64_t f, D3D12_GPU_VIRTUAL_ADDRESS insta
 
 void Renderer::frame(uint64_t f) {
   const uint32_t id = static_cast<uint32_t>(f);
-  const bool measured = f >= opt_.warmup_frames;
+  const bool measured = f >= opt_.warmup_frames && f < measured_end_frame_;
   FrameRecord rec;
   rec.frame_id = id;
 
@@ -1096,7 +1155,14 @@ void Renderer::frame(uint64_t f) {
     UINT lpc = 0;
     if (SUCCEEDED(sc->GetLastPresentCount(&lpc))) rec.last_present_count = lpc;
   } else {
+    // Headless: no swap chain, so the frame is handed off where a windowed run presents. The latency hook still gets
+    // PRESENT_START/END there: the XeLL guide requires all six markers every frame ("Markers": "All marker types
+    // enumerated below must be delivered each frame for XeLL to correctly calculate and execute the xellSleep API
+    // call"). Only its render-queue reduction applies (VSync alignment needs a DXGI flip-model Present, guide
+    // "Behavior"/"Requirements"). The Intel-PresentMon provider gets no present markers: there is no present.
+    latency_->marker(LatencyMarker::PresentStart, id);
     rec.qpc_present_begin = rec.qpc_present_end = vi::qpc_now();
+    latency_->marker(LatencyMarker::PresentEnd, id);
     rec.fg_frames_presented = 0;
   }
   slot_fence_[slot] = fence;
@@ -1239,6 +1305,7 @@ Value Renderer::build_summary() {
     p["dxgi_stats_failures"] = stats_failures_;
     if (stats_failures_) p["dxgi_stats_last_failure"] = hr_hex(last_stats_hr_);
     p["refresh_period_source"] = "display mode (EnumDisplaySettingsW) and DXGI frame statistics; never DWM timing";
+    p["final_present"] = final_present_.clone();
     s["present"] = std::move(p);
   }
   {
@@ -1260,6 +1327,7 @@ Value Renderer::build_summary() {
     f["warmup"] = opt_.warmup_frames;
     f["measured"] = static_cast<uint64_t>(records_.size());
     f["rendered"] = frames_rendered_;
+    f["post_roll"] = post_roll_rendered_;
     if (opt_.bench_frames) f["requested"] = opt_.bench_frames;
     else if (opt_.bench_loops) f["requested"] = opt_.bench_loops * path_frames_;
     else f["requested"] = nullptr;
@@ -1394,6 +1462,7 @@ RunResult Renderer::run() {
     setup();
     loop();
     drain();
+    await_final_present();
     if (pso_cache_) pso_cache_->save();
   } catch (const RefrenderError& e) {
     fail_checking_removal(e.exit_code(), e.what());
@@ -1437,6 +1506,7 @@ RunResult Renderer::run() {
   result_.image_height = headless_ ? output_.height : 0;
   result_.exit_reason = exit_reason_;
   result_.frames_rendered = frames_rendered_;
+  result_.post_roll_rendered = post_roll_rendered_;
   if (dev_) {
     result_.debug_layer_active = dev_->runtime().debug_layer && dev_->runtime().info_queue_callback;
     result_.validation_errors = dev_->validation_error_count();

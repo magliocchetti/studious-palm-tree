@@ -2,6 +2,7 @@
 // orchestrator by crafted fakes (fake game, fake capture, fake telemetry, fake process control).
 #include <filesystem>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "tune_fakes.h"
@@ -295,5 +296,55 @@ VI_TEST(gates_orchestrated_failures_from_crafted_fakes) {
     const json::Value s = h.run(h.spec());
     VI_CHECK(has_failure(s, "process_exit"));
     VI_CHECK(!h.journal->has_pending());
+  }
+}
+
+// ETW capture of a fixed-work run: the window is selected by provider frame id (config/games/refrender.json
+// benchmark.window = app_frame_id), so it holds exactly frames [warmup, warmup + measure) although the capture lacks
+// the run's final displayed present and reports post-roll frames after the window. "trailing_frames" (the last N app
+// frames) is off by one on the same capture; a measured frame the capture lost is never replaced (frames_missing).
+VI_TEST(etw_window_is_selected_by_frame_id) {
+  auto start_of = [](const fakes::FakeRun& run, uint32_t id) -> uint64_t {
+    for (const capture::FrameRecord& r : run.etw_records)
+      if (r.app_frame_id == id) return r.present_start_qpc;
+    throw std::runtime_error("frame " + std::to_string(id) + " not in the fake ETW view");
+  };
+  auto window = [](const json::Value& s, const char* k) { return s.find("window")->find(k)->as_uint64().value_or(0); };
+  {
+    Harness h("gates_etw_by_id");
+    h.rig.capture->etw_available = true;
+    RunSpec r = h.spec();
+    r.capture = "etw";
+    const json::Value s = h.run(r);
+    VI_CHECK(*s.find("capture_source")->as_string() == "etw");
+    const fakes::FakeRun& run = h.rig.world.runs.back();
+    VI_CHECK_EQ(s.find("frames_measured")->as_uint64().value_or(0), uint64_t{2100});
+    VI_CHECK_EQ(window(s, "qpc_begin"), start_of(run, 60));
+    VI_CHECK_EQ(window(s, "qpc_end"), start_of(run, 60 + 2100 - 1) + 1);
+    VI_CHECK(!has_failure(s, "frames_missing"));
+  }
+  {
+    Harness h("gates_etw_trailing");
+    h.rig.capture->etw_available = true;
+    h.m.benchmark.window = "trailing_frames";
+    h.adapter = std::make_unique<ManifestAdapter>(h.s, h.m);
+    RunSpec r = h.spec();
+    r.capture = "etw";
+    const json::Value s = h.run(r);
+    const fakes::FakeRun& run = h.rig.world.runs.back();
+    // The last 2100 captured app frames are 63..2162 (2163, the final present, is not captured): the count is right,
+    // the frames are not the measured 60..2159.
+    VI_CHECK_EQ(s.find("frames_measured")->as_uint64().value_or(0), uint64_t{2100});
+    VI_CHECK_EQ(window(s, "qpc_begin"), start_of(run, 63));
+  }
+  {
+    Harness h("gates_etw_gap");
+    h.rig.capture->etw_available = true;
+    h.rig.world.etw_drop_ids = {1000};
+    RunSpec r = h.spec();
+    r.capture = "etw";
+    const json::Value s = h.run(r);
+    VI_CHECK_EQ(s.find("frames_measured")->as_uint64().value_or(0), uint64_t{2099});
+    VI_CHECK(has_failure(s, "frames_missing"));
   }
 }

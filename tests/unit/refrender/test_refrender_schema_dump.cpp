@@ -131,7 +131,8 @@ VI_TEST(exe_exit_codes_for_bad_input) {
   // Unbounded or non-finite fixed-work values are usage errors (no immediate "timeout" with 0 frames).
   for (const wchar_t* bad : {L"--headless 1 --max-seconds inf", L"--headless 1 --max-seconds nan",
                              L"--headless 1 --max-seconds 1e300", L"--bench-frames 1000000000001",
-                             L"--bench-loops 1000000001", L"--headless 0"}) {
+                             L"--bench-loops 1000000001", L"--headless 0", L"--headless 1 --post-roll-frames 2",
+                             L"--post-roll-frames 10001", L"--post-roll-frames -1"}) {
     auto r = vi::refrender::test::run_refrender_exe(bad);
     VI_REQUIRE(r.has_value());
     if (r->exit_code != static_cast<DWORD>(kExitUsage)) std::printf("  '%ls' -> exit %lu\n", bad, r->exit_code);

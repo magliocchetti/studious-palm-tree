@@ -2,8 +2,11 @@
 // refrender command line (a contract shared with vi_tune's refrender manifest):
 //
 //   refrender [--settings P] [--set k=v]... [--bench-frames N | --bench-loops L] [--warmup-frames W]
-//             [--max-seconds S] [--out DIR] [--headless N --headless-size WxH --headless-out F]
-//             [--dump-settings-schema]
+//             [--post-roll-frames P] [--no-activate] [--max-seconds S] [--out DIR]
+//             [--headless N --headless-size WxH --headless-out F] [--dump-settings-schema]
+//
+// Windowed fixed-work runs present P unmeasured frames after the measured ones (default kDefaultPostRollFrames;
+// RunOptions::post_roll_frames). --no-activate shows the window without activating it (it never takes the focus).
 //
 // Exit codes: 0 ok; 1 runtime error; 2 usage; 3 device removed; 4 settings invalid; 5 feature unavailable.
 // Without --out, windowed runs write into {data_dir}/refrender/out; headless runs write files only when asked.
@@ -20,6 +23,8 @@ struct CliArgs {
   std::vector<std::string> overrides;  // "k=v"
   std::optional<uint64_t> bench_frames, bench_loops;
   uint32_t warmup_frames = 0;
+  std::optional<uint32_t> post_roll_frames;
+  bool no_activate = false;
   double max_seconds = 0;
   std::optional<std::filesystem::path> out_dir;
   std::optional<uint64_t> headless_frames;

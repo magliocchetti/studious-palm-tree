@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <set>
 
 #include "vi/capture/frames.h"
 #include "vi/core/win.h"
@@ -208,6 +209,11 @@ std::expected<Preflight, TuneError> Orchestrator::preflight(const RunSpec& spec)
   if (p.env.wsl_vm_running) p.warnings.push_back("the WSL VM is running (background noise): `wsl --shutdown` before measuring");
   if (spec.capture == "auto" && p.capture_mode != m.capture.preferred)
     p.warnings.push_back(std::string("capture fell back to ") + to_string(p.capture_mode) + ": " + why);
+  // A swap chain's first present only seeds the capture's metrics and never gets a record (vi/capture/capture.h
+  // EtwPresentCapture::stop), so a frame-id window that starts at frame 0 always lacks it (frames_missing).
+  if (p.capture_mode == CaptureMode::Etw && m.benchmark.window == "app_frame_id" && spec.warmup == 0)
+    p.warnings.push_back("--warmup 0: frame 0 is the swap chain's first present, which an ETW capture never reports; "
+                         "every run will fail the frames_missing gate (use --warmup 1 or more)");
   return p;
 }
 
@@ -416,19 +422,42 @@ std::expected<Value, TuneError> Orchestrator::run_once(const RunSpec& spec, cons
   if (auto tr = adapter_.collect(rc.run_dir); !tr) notes.push_back(tr.error().message);
   else title_results = std::move(*tr);
 
-  // Window of a fixed-work benchmark: its LAST `measure` app frames (the warmup frames come first).
+  // Window of a fixed-work benchmark (manifest benchmark.window).
+  //  * In-process capture: the renderer writes its measured frames only.
+  //  * ETW, app_frame_id: the app frames whose provider frame id is in [warmup, warmup + measure), whatever the capture
+  //    reports after them (refrender's post-roll frames, or nothing at the end of the run).
+  //  * ETW, trailing_frames: the LAST `measure` app frames. A capture never reports a swap chain's final displayed
+  //    present (vi/capture/capture.h EtwPresentCapture::stop), so this is right only for titles that keep presenting
+  //    after their measured frames; with refrender it was off by one frame (one warm-up frame in, the last measured
+  //    frame out), hence app_frame_id in config/games/refrender.json.
+  // Frames the capture lacks are not replaced: frames_measured counts what was captured and the frames_missing gate
+  // compares it with the request.
   const std::vector<uint32_t> pids{pid};
   const std::vector<capture::FrameRecord> stream = select_target_stream(collected.records, pids);
   size_t frames_measured = 0;
   if (fixed_frames) {
+    const bool by_id = rc.capture_mode != CaptureMode::Inproc && m.benchmark.window == "app_frame_id";
+    const uint64_t id_lo = spec.warmup, id_hi = id_lo + spec.measure;
     std::vector<uint64_t> starts;
-    for (const capture::FrameRecord& r : stream)
-      if (r.is_app_frame) starts.push_back(r.present_start_qpc);
+    std::set<uint32_t> ids;
+    for (const capture::FrameRecord& r : stream) {
+      if (!r.is_app_frame) continue;
+      if (by_id) {
+        if (r.app_frame_id < id_lo || r.app_frame_id >= id_hi) continue;
+        ids.insert(r.app_frame_id);
+      }
+      starts.push_back(r.present_start_qpc);
+    }
     std::sort(starts.begin(), starts.end());
+    if (by_id && starts.empty() && !stream.empty())
+      notes.push_back("no captured application frame carries a provider frame id in [" + std::to_string(id_lo) + ", " +
+                      std::to_string(id_hi) + "): the title's frame-id markers are off or not captured");
     if (!starts.empty()) {
       size_t first = 0;
       if (rc.capture_mode == CaptureMode::Inproc) {
         frames_measured = collected.inproc_rows;  // the renderer writes measured frames only
+      } else if (by_id) {
+        frames_measured = ids.size();
       } else {
         const size_t want = spec.measure;
         first = starts.size() > want ? starts.size() - want : 0;

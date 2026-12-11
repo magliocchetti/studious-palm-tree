@@ -125,6 +125,7 @@ VI_TEST(window_120_frames_rows_and_summary) {
   o.settings = s;
   o.mode = RunMode::Windowed;
   o.bench_frames = 120;
+  o.post_roll_frames = 3;  // presented after the 120 measured frames, never recorded
   o.out_dir = out;
   o.activate_window = false;
   o.max_seconds = 60;  // safety net only
@@ -132,6 +133,9 @@ VI_TEST(window_120_frames_rows_and_summary) {
   VI_REQUIRE(r.exit_code == kExitOk);
   VI_CHECK_EQ(r.exit_reason, std::string("completed"));
   VI_REQUIRE(r.records.size() == 120);
+  VI_CHECK_EQ(r.frames_rendered, uint64_t{120});
+  VI_CHECK_EQ(r.post_roll_rendered, uint64_t{3});
+  VI_CHECK_EQ(r.records.back().frame_id, 119u);
   for (size_t i = 0; i < r.records.size(); ++i) {
     const FrameRecord& f = r.records[i];
     VI_CHECK(f.present_hr.has_value() && *f.present_hr >= 0);  // S_OK or DXGI_STATUS_OCCLUDED
@@ -174,7 +178,15 @@ VI_TEST(window_120_frames_rows_and_summary) {
   VI_CHECK(summary->find("display")->is_object());
   VI_CHECK(summary->find("display_interval")->is_object());
   VI_CHECK_EQ(summary->find("frames")->find("measured")->as_uint64().value_or(0), uint64_t{120});
+  VI_CHECK_EQ(summary->find("frames")->find("post_roll")->as_uint64().value_or(0), uint64_t{3});
   VI_CHECK(*summary->find("mode")->as_string() == "windowed");
+  // Teardown waited for the final present (post-roll frame 122) to be displayed; a fully occluded window may not
+  // display, so the outcome is required only without occluded presents.
+  const vi::json::Value* fin = summary->find("present")->find("final_present");
+  VI_REQUIRE(fin && fin->is_object() && fin->find("displayed"));
+  std::printf("  final present: %s\n", fin->dump(0).c_str());
+  if (summary->find("present")->find("occluded_presents")->as_uint64().value_or(1) == 0)
+    VI_CHECK(fin->find("displayed")->as_bool().value_or(false));
   // No absolute per-user path leaks into the summary.
   wchar_t profile[1024];
   const DWORD pn = GetEnvironmentVariableW(L"USERPROFILE", profile, 1024);

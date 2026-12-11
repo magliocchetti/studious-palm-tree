@@ -216,6 +216,9 @@ class ILatencyHook : public IFeature {
   // The SDK context (e.g. an xell_context_handle_t) a frame-generation present path connects to; nullptr when the
   // hook has none. Valid between init() and shutdown().
   virtual void* native_handle() const { return nullptr; }
+  // True when init() took over the frame_cap_hz setting (XeLL applies it through xellSetSleepMode): the core then
+  // runs no limiter of its own. Read once, right after init().
+  virtual bool limits_frame_rate() const { return false; }
   // Called last, after the present path's shutdown() (XeLL must outlive XeSS-FG).
   virtual void shutdown() {}
 };

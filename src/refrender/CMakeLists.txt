@@ -74,6 +74,8 @@ target_include_directories(vi_refrender
   PUBLIC include
   PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${VI_REFRENDER_GEN_DIR}/shaders ${VI_REFRENDER_GEN_DIR}/embed)
 target_link_libraries(vi_refrender PUBLIC vi_gpu vi_runtime vi_core)
+# dwmapi (System32 import library): DwmFlush while waiting for the final present to be displayed (renderer.cpp).
+target_link_libraries(vi_refrender PRIVATE dwmapi)
 if(TARGET vi::dxc)
   # dxcapi.h only: dxcompiler.dll is loaded at run time (shader_runtime.cpp), nothing references dxcompiler.lib.
   target_include_directories(vi_refrender SYSTEM PRIVATE $<TARGET_PROPERTY:vi::dxc,INTERFACE_INCLUDE_DIRECTORIES>)

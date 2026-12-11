@@ -248,6 +248,17 @@ Generated 2026-12-09 from `docs/research/2026-12-09_reference_audit.json` (repo 
 | 10. ThreadPowerThrottling (EcoQoS) | CONFIRMED | Uses THREAD_POWER_THROTTLING_STATE (Version = THREAD_POWER_THROTTLING_CURRENT_VERSION). ControlMask = StateMask = THREAD_POWER_THROTTLING_EXECUTION_SPEED gives EcoQoS (LowQoS before Windows 11). ControlMask = EXECUTION_SPEED with  |
 | 10. Intel Thread Director interaction | CONFIRMED | Thread Director sends hardware classification and feedback hints to the OS, and Windows makes the final placement decision. Windows 11 extended the PowerThrottling API (EcoQoS) together with Intel. Thread Director hints apply amon |
 
+### Sources behind the wave-3/4 fixes (2026-12-11; details in `docs/PHASE1_DESIGN.md`, wave-3/4 notes)
+
+| Topic | Source | Used for |
+|---|---|---|
+| PresentData deferral | PresentMon v2.6.1 `PresentData/PresentMonTraceConsumer.cpp` (commit `95d0312a`): `UpdateReadyCount` :2536-2558, `DequeuePresentEvents` :3626-3640, `WaitingForFlipFrameType` :2218-2221 / :1417-1466, `WaitingForFrameId` :3565-3577 / :2357-2408, stale-deferral rule :2455-2467, `ProcessStop` :2861-2886, first-present discard :2180-2189 | end-of-trace release in `pm_session.cpp` |
+| ETW session end | Microsoft Learn: `CloseTrace` (`ERROR_CTX_CLOSE_PENDING`: no new events after the call); `EVENT_TRACE_PROPERTIES.FlushTimer` (0 = 1 s flush for real-time sessions) | capture drain at stop |
+| Last present displayed | Microsoft Learn: "DXGI flip model" (`GetLastPresentCount` = `DXGI_FRAME_STATISTICS.PresentCount`); `IDXGISwapChain::GetFrameStatistics` remarks (`DwmFlush` on hardware flip-queue systems); `DwmFlush` in the SDK's `um/dwmapi.h` | refrender teardown wait |
+| XeLL | `xell_developer_guide_english.md` (Integration Checklist, Frame Limiter, Markers, Requirements); `xell.h`:88-91 (`minimumIntervalUs`), :214 (`m_sim_start_ts` in ns), :230-236 (`xellGetFramesReports` is "for debugging purpose") | frame cap through XeLL; report attribution |
+| D3D barriers and memory model | microsoft/DirectX-Specs `d3d/WorkGraphs.md` (read-only quarantine copy, commit `67433135`): :4417 relaxed model, :4429-4431 group and device scopes only, :4433 `GROUP_SYNC` only in group-uniform flow control, :4499-4501 `AllMemoryBarrierWithGroupSync` definition; Microsoft Learn `AllMemoryBarrierWithGroupSync` remarks | `b2_backend` scheduler and LDS sync points |
+| NaN bits | Microsoft Learn "Floating-point rules (Direct3D 11)" (NaN bit pattern unspecified); RDNA2 ISA guide (`docs/vendor/amd_rdna2_isa.pdf`) §3.5 p.15, §12.8, V_LOG_F32 p.140, V_SQRT_F16 p.146; IEEE 754-2008 §6.2.3 | B2 NaN rule |
+
 ## 7. Local searchable docs
 
 `tools/ingest_ref_docs` indexes public doc trees (start with `third_party/_quarantine/microsoft__DirectX-Specs` and `microsoft__hlsl-specs`) into `ref_docs_local/index.sqlite`; query with `tools/ingest_ref_docs/query.py`.

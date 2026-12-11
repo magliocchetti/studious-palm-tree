@@ -1,9 +1,35 @@
 # STATE — read this first
 
-_Last updated: 2026-12-10 (Phase 0 complete; Phase 1 design complete; **Phase 1 waves 0–2
-complete**; owner decision: finalize today — waves 3–4, campaign code, cleanup, quiet measurement
-run, docs — then park the project until GTA VI's official PC release). Project name:
-**studious-palm-tree**. Public portfolio release planned (see `docs/SCOPE_AND_LEGAL.md`)._
+_Last updated: 2026-12-11 (Phase 0 complete; Phase 1 design complete; **Phase 1 waves 0–4
+complete**; owner decision: finalize now — campaign script, cleanup, docs — then park the project
+until GTA VI's official PC release). Project name: **studious-palm-tree**. Public portfolio release
+planned (see `docs/SCOPE_AND_LEGAL.md`)._
+
+## Phase 1 waves 3–4 — COMPLETE ✅ (2026-12-11)
+
+Integration evidence (clean `build/release`, `--clean-first`, 1,013 build steps, all owner gates
+active — Performance Log Users and Graphics Tools after the owner's reboot): **0 compiler/linker
+warnings** · **ctest: 139 tests, 0 failed, 0 skipped** (the four OA-4 integration tests ran live:
+`capture_oracle`, `capture_oracle_fg`, `procctl_self_vs_external`, `tune_e2e_etw` ≈ 640 s) ·
+**`check_must_run --wave W4 --cumulative --gate OA-1 --gate OA-3 --gate OA-4 --gate OA-5`: 137
+required, 137 passed, 0 offenders** · pytest **471 passed, 1 skipped** · `build_corpus.py --check`
+OK · `pm_subset_lock.py --check`: 58 files match. Six components, each implemented and then
+independently reviewed; the first all-gates integration run failed 3 live-ETW tests, whose root cause
+was then fixed and reviewed again (below).
+
+| Component | Delivered | Review |
+|---|---|---|
+| `tune_cli` (A) | `vi_tune.exe`: `doctor`, `games list/show`, `plan`, `run`, `sweep` (resumable), `report`, `recover` (with a reviewed discard path), `learn`; restorers registered before any restore; default DisplayLatency p99 limit (4 refresh periods) for smoothness sweeps over frame-generation/latency knobs; Ctrl+C finishes the current run | 5 defects fixed (Ctrl+C reached the launched title and a broken run was journaled; power count could show 0 candidates; …) |
+| `refrender_features` (B3/A) | XeSS-SR upscaler, XeSS-FG proxy swap chain, XeLL latency hook, DirectStorage streamer with every byte verified; SDK DLLs loaded at run time, availability listed in the schema (unavailable → exit 5) | 5 defects fixed (incl. DirectStorage `drain()` returning with requests in flight) |
+| `b2_ir` (B2) | SSA IR from the decoder (CFG, typed values, explicit EXEC predication, uniformity), semantics table for the 86 corpus opcodes with ISA-guide page citations, passes, deterministic interpreter: 15 kernels × 3 seeds match the C++ references | 4 defects fixed (incl. a stack overflow when the first instruction is a loop target) |
+| `b1_bridge` (B1) | `vi_isa_bridge`: loads a PE32+ guest into one reservation (preferred base or rebased), HLE/allow-list/fail-loud import stubs, patched AMD-only instructions with per-boundary unwind data (14 trampolines, 262 boundaries), SEH across guest frames | 5 defects fixed (double VEH teardown, ignored `RELOCS_STRIPPED`, …) |
+| `a_validation` (A) | 4 integration tests: ETW capture vs the renderer's own frame log (with and without frame generation), procctl self-applied vs external policy, full `vi_tune` sweep over live ETW | 4 defects fixed (an assertion that could never fail, …) |
+| `b2_backend` (B2) | IR → HLSL compute shader (`[WaveSize(32)]`) → DXIL (pinned DXC) → Arc 140V: every corpus kernel matches the interpreter and the C++ references bit for bit, under the debug layer and GPU-based validation | 4 defects fixed in review; integration fixes below |
+| integration fixes | **Live capture lost the last frames:** PresentData only releases a completed present once later events arrive (DWM flip-frame-type and frame-id deferrals; three displays here), so up to ~2 s of presents were dropped at stop. Fixed with an end-of-trace release of completed presents, refrender post-roll frames plus a wait for the last present, and windows selected by frame id (`benchmark.window`). **`b2_backend`:** barriers moved out of the wave-uniform dispatcher into one group-uniform scheduling loop; compiles at `-O3` again — the earlier `-Od` hid an **Intel driver-compiler miscompile** (UMD 32.0.101.8860), now worked around by salted loop-carried writes; a documented NaN-bit rule shared by interpreter and GPU; LDS sync points (D3D has no wave memory scope). XeLL report attribution fixes the 1-in-24 flake (libxell sometimes mislabels a report) | both fixes independently reviewed: pass after fixes (comment corrections only) |
+
+Root-cause citations, the re-test command for the driver bug and the known limits (global-memory
+ordering within a wave is not handled; the XeLL mislabel cause is unproven) are in the wave-3/4
+notes at the top of `docs/PHASE1_DESIGN.md`.
 
 ## Phase 1 wave 2 — COMPLETE ✅ (2026-12-10)
 
@@ -95,20 +121,22 @@ passed an independent adversarial review (bugs found → fixed → re-tested).
 
 ## Open issues / owner actions
 
-1. **Visual Studio repair** (admin) — then `toolchain_integrity.py` → 0 corrupt → delete `build/toolchain_overlay/`.
-2. **Graphics Tools** optional feature (admin) — D3D12 debug layer/GBV currently unavailable
-   (`DXGI_ERROR_SDK_COMPONENT_MISSING`); GPU tests' "0 validation errors" checks are vacuous until then.
-3. **PIX + PresentMon** (`winget install --id Microsoft.PIX -e`, `--id Intel.PresentMon.Console -e`).
-4. **ETW capture privilege** for Track A (verified by Phase 1 research — Microsoft docs + PresentMon
-   code): PresentData uses an ordinary real-time ETW session, so *Performance Log Users* membership
-   suffices (no full admin): `net localgroup "Performance Log Users" %USERNAME% /add` (one-time,
-   admin), then sign out/in.
+1. ~~Visual Studio repair~~ — **resolved 2026-12-10 by the owner**: the corrupt MSVC header was
+   replaced with the SHA-256-verified official copy; `toolchain_integrity.py` → 303 identical,
+   0 corrupt; the overlay is retired. VS repair itself still fails on the test-tools package
+   (installer `OverflowException`, see `security/DEPENDENCY_AUDIT.md` §2). Precautions still open:
+   Defender full scan and Windows Memory Diagnostic.
+2. ~~Graphics Tools~~ — **done 2026-12-10 (OA-5)**: the D3D12 debug layer and GPU-based validation
+   work; GPU tests now fail on any validation error.
+3. Optional: **PIX + PresentMon** (`winget install --id Microsoft.PIX -e`, `--id Intel.PresentMon.Console -e`).
+4. ~~ETW capture privilege~~ — **done 2026-12-10 (OA-4)**: the account is in *Performance Log
+   Users*; live capture runs unelevated.
 5. **Investigate:** single-thread AVX2 FMA measured 47 GFLOPS on a P-core vs 84 on an LP-E core —
    P-core likely clock-limited during the probe (memory load was 95%); re-run `hw_probe` with apps closed.
 6. Before public release: license, neutral rename, history sweep, CI (checklist in `docs/SCOPE_AND_LEGAL.md`).
 7. ~~Promote `isa_spec_manager`~~ — **done 2026-12-10** (owner closed the repo in VS Code).
 
-## Phase 1 design — COMPLETE ✅ (waves 0–2 implemented; finishing waves 3–5 on 2026-12-10)
+## Phase 1 design — COMPLETE ✅ (waves 0–4 implemented; wave 5 = the campaign script)
 
 **`docs/PHASE1_DESIGN.md`** (machine-readable: `docs/research/2026-12-09_phase1_design.json`):
 6 sourced research topics → design draft → independent adversarial critique (7 blocking issues,
@@ -124,11 +152,12 @@ issue addressed. 18 components, ~42k estimated lines, 6 waves:
 | 4 | `a_validation`, `b2_backend` | OA-4 (Performance Log Users) |
 | 5 | `campaign` (incl. optional GTA V Enhanced rehearsal) | OA-6 (quiet machine), OA-4, OA-7 (GTA V owned) |
 
-Owner decisions (details in the design, §4): OA-0/1/2/3 **answered** (see wave 0 above). Still open:
-**OA-4** Performance Log Users membership (gates wave 4 + live capture) · **OA-5** Graphics Tools
-(recommended before wave 2 sign-off) · **OA-6** quiet-machine protocol (wave 5) · **OA-7** GTA V
-Enhanced owned/installed (optional rehearsal) · **OA-11** power-mode changes and background shaping
-stay OFF unless opted in per sweep after a dry-run diff.
+Owner decisions (details in the design, §4): OA-0/1/2/3 answered in wave 0; **OA-4** (Performance
+Log Users) and **OA-5** (Graphics Tools) done 2026-12-10. Still open: **OA-6** quiet machine — the
+owner keeps work apps open, so the campaign is a one-command script the owner starts when the laptop
+can be left alone · **OA-7** GTA V Enhanced is owned but not installed (optional rehearsal) ·
+**OA-11** power-mode changes and background shaping stay OFF unless opted in per sweep after a
+dry-run diff.
 
 ## Phase 1 research — 6 of 6 topics done
 
@@ -156,17 +185,22 @@ Digest: `docs/research/PHASE1_RESEARCH_DIGEST.md` · full sourced findings (197)
 ## Next — what `CONTINUE` does
 
 **Owner decision (2026-12-10): finish everything that can be done now, then park the project until
-GTA VI's official PC release.** In progress the same day, without per-wave stops: waves 3 + 4
-(`tune_cli`, `refrender_features`, `b2_ir`, `b1_bridge`, `a_validation`, `b2_backend`) and the
-campaign code; a behaviour-preserving cleanup pass over the whole codebase; a quiet-machine
-measurement run on the stand-in renderer (owner leaves the laptop idle on AC); a documentation
-pass (organize, remove obsolete files, rename to studious-palm-tree) with `LICENSE` (Apache-2.0),
-`NOTICE`, `CITATION.cff` and `docs/GTA6_PC_RELEASE_PLAYBOOK.md`. Owner choices: no admin steps
-today (OA-4/OA-5 tests stay gated and documented); GTA V is owned but not installed (no rehearsal).
-If interrupted, `CONTINUE` resumes from the first unfinished item of that list.
-Each wave follows design rule R8: implement (parallel, disjoint owned paths) → independent
-adversarial review → integrate (`devenv.py build release`, 0 warnings, full ctest + JUnit,
-`check_must_run`, pytest) → update STATE.md → commit + push → report → **STOP** until the next
-`CONTINUE`. Track A = `vi_tune` (capture, telemetry, process policy, sweeps, optimizer, reports;
-validated on the in-tree reference renderer, then GTA V Enhanced if owned, then GTA VI's official PC
-release). Track B = ISA bridge end-to-end, RDNA2→DXIL shader translator, native reference renderer.
+GTA VI's official PC release.** Remaining, in order (a `CONTINUE` resumes from the first unfinished
+item):
+
+1. **Campaign script** (wave 5): one command that runs the design's measurements M1–M8 and M10 on
+   the stand-in renderer and writes `docs/measurements/`. The owner keeps work apps (VS Code, Edge,
+   Teams) open even overnight, so no quiet-machine run happens now: the owner starts the script when
+   the laptop can be left alone for about an hour; a run taken with apps open is labelled *not
+   quiet* and is never published as a result. M9 (GTA V rehearsal) stays optional (OA-7).
+2. **Cleanup pass** over the whole codebase (behaviour-preserving; full gates green, 0 warnings) and
+   the code-side rename to studious-palm-tree.
+3. **Docs pass**: organize, remove obsolete files, rename to studious-palm-tree, write
+   `docs/GTA6_PC_RELEASE_PLAYBOOK.md`; then the final push and the project is parked.
+
+Each step follows design rule R8: implement → independent adversarial review → integrate (clean
+`build/release`, 0 warnings, full ctest + JUnit, `check_must_run --cumulative` with every gate,
+pytest, corpus check) → update STATE.md → commit + push. Track A = `vi_tune` (capture, telemetry,
+process policy, sweeps, optimizer, reports; validated on the in-tree stand-in renderer, then GTA V
+Enhanced if installed, then GTA VI's official PC release). Track B = x86-64 patcher and ISA bridge,
+RDNA2 decoder → IR → interpreter → HLSL/DXIL backend, D3D12 stand-in renderer.

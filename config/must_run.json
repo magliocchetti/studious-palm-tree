@@ -22,13 +22,13 @@
     },
     "W3": {
       "tune_cli": "6 tests",
-      "refrender_features": "5 tests",
+      "refrender_features": "6 tests (incl. test_refrender_report_attribution, added at wave-3/4 integration)",
       "b2_ir": "7 tests (requires b2_decoder, i.e. OA-3 in practice; R6)",
       "b1_bridge": "7 tests"
     },
     "W4": {
       "a_validation": "4 integration tests under OA-4",
-      "b2_backend": "5 tests"
+      "b2_backend": "9 tests (incl. test_gpu_float_modes, test_gpu_barriers, test_hlsl_scheduler, test_interp_nan_rule, added at wave-3/4 integration)"
     },
     "W5": {
       "campaign": "none of its own: the integration step re-runs check_must_run --cumulative for W0-W4"
@@ -547,6 +547,10 @@
         "gate": null
       },
       {
+        "test": "test_refrender_report_attribution",
+        "gate": null
+      },
+      {
         "test": "test_ir_build",
         "gate": null
       },
@@ -638,6 +642,22 @@
       },
       {
         "test": "test_gpu_wavesize_pso",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_float_modes",
+        "gate": null
+      },
+      {
+        "test": "test_gpu_barriers",
+        "gate": null
+      },
+      {
+        "test": "test_hlsl_scheduler",
+        "gate": null
+      },
+      {
+        "test": "test_interp_nan_rule",
         "gate": null
       }
     ],

@@ -77,6 +77,12 @@ VI_TEST(manifest_out_of_range_values_rejected) {
   VI_CHECK(rejected(patch(kBase, "\"provenance\": \"in-tree\"}", "\"provenance\": \"guessed\"}")));
   VI_CHECK(rejected(patch(kBase, "\"id\": \"demo\"", "\"id\": \"Demo-1\"")));
   VI_CHECK(rejected(patch(kBase, "\"locator\": \"/scale\"", "\"locator\": \"scale\"")));  // not a JSON pointer
+  // benchmark.window: trailing_frames (default) or app_frame_id, the latter only for fixed-work (frames) benchmarks.
+  const std::string by_id =
+      patch(kBase, "\"measure_unit\": \"frames\"", "\"measure_unit\": \"frames\", \"window\": \"app_frame_id\"");
+  VI_CHECK(parse_manifest(by_id).has_value());
+  VI_CHECK(rejected(patch(by_id, "\"app_frame_id\"", "\"by_time\"")));
+  VI_CHECK(rejected(patch(by_id, "\"measure_unit\": \"frames\"", "\"measure_unit\": \"seconds\"")));
 }
 
 VI_TEST(manifest_kernel_anti_cheat_rules) {
@@ -180,6 +186,7 @@ VI_TEST(manifest_shipped_gtav_skeletons_have_zero_writable_knobs) {
   VI_CHECK(rr->knobs_from.has_value());
   VI_CHECK(rr->default_launch_mode()->kind == LaunchKind::Direct);
   VI_CHECK(rr->capture.preferred == CaptureMode::Etw && rr->capture.fallback == CaptureMode::Inproc);
+  VI_CHECK_EQ(rr->benchmark.window, std::string("app_frame_id"));  // refrender tags frame i with provider id i
 }
 
 VI_TEST(manifest_cli_schema_knobs) {

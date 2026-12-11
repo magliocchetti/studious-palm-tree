@@ -75,6 +75,8 @@ json::Value summarize(std::span<const FrameRecord> records, const SummaryContext
   health["buffers_lost"] = ctx.health.buffers_lost;
   health["overflowed_presents"] = ctx.health.overflowed_presents;
   health["max_buffer_fill_pct"] = ctx.health.max_buffer_fill_pct;
+  health["released_at_end"] = ctx.health.released_at_end;
+  health["incomplete_at_end"] = ctx.health.incomplete_at_end;
   health["valid"] = ctx.health.valid();
   root["health"] = health;
 

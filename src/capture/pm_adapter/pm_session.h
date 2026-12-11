@@ -44,6 +44,19 @@ class PmSession {
   // the presents dequeued in this pass, including presents the metrics stage still holds back (look-ahead).
   using SeenStarts = std::map<std::pair<uint32_t, uint64_t>, uint64_t>;
   size_t pump(std::vector<FrameRecord>& out, const NameLookup& lookup, SeenStarts* seen = nullptr);
+  // End of a real-time trace (call only after process_trace() has returned, from the pump thread, then pump()
+  // once more). PresentData hands out a completed present only once the later event it waits for arrives (a
+  // MMIOFlipMultiPlaneOverlay3 event of the same display layer, a later present of the same process, Present_Stop)
+  // or, failing that, once a present that started mDeferralTimeLimit later completes; the ring is dequeued in
+  // completion order, so every present completed after a held one is held too. When the trace ends nothing arrives
+  // or completes any more, so they would be held forever. This releases them with PresentData's own deferral-expiry
+  // rule. Presents PresentData never completed are not touched (no frame is invented). No-op for ETL replay (it stays
+  // identical to the PresentMon console, test_capture_gold_etl).
+  struct EndOfTrace {
+    uint64_t released = 0;    // completed presents of reported processes released from the deferral
+    uint64_t incomplete = 0;  // presents of reported processes PresentData was still tracking (never completed)
+  };
+  EndOfTrace release_deferred_at_end();
   // PMTraceConsumer::AddTrackedProcessForFiltering + the output-side target set. Thread-safe.
   void add_target_pid(uint32_t pid);
   // PMTraceSession::Stop (providers disabled, session stopped, trace closed; for an ETL, buffer processing is

@@ -29,6 +29,9 @@ enum class RunMode : uint8_t { Windowed, Headless };
 inline constexpr uint64_t kMaxBenchFrames = 1'000'000'000'000ull;
 inline constexpr uint64_t kMaxBenchLoops = 1'000'000'000ull;
 inline constexpr double kMaxRunSeconds = 1.0e7;
+// Upper bound of RunOptions::post_roll_frames / --post-roll-frames, and the CLI default for windowed fixed-work runs.
+inline constexpr uint32_t kMaxPostRollFrames = 10000;
+inline constexpr uint32_t kDefaultPostRollFrames = 4;
 
 struct RunOptions {
   Settings settings;
@@ -45,6 +48,12 @@ struct RunOptions {
   uint64_t bench_loops = 0;
   uint32_t warmup_frames = 0;
   double max_seconds = 0;  // safety timeout only (exit_reason "timeout"); 0 = none
+  // Windowed fixed-work runs only (ignored headless and without a frame count): frames rendered and presented AFTER
+  // the measured ones, with the next frame ids and every marker, but not recorded. An external capture cannot
+  // report an application's final presents (PresentMon emits a swap chain's last displayed present only once the
+  // next one is displayed; vi/capture/capture.h stop()), so a measured window must end before them. After the last
+  // present the run waits (bounded) until DXGI reports it displayed before releasing the swap chain.
+  uint32_t post_roll_frames = 0;
 
   std::filesystem::path out_dir;       // frames_inproc.csv + summary.json (empty: no files)
   std::filesystem::path headless_out;  // last headless frame as binary PPM (P6) (empty: not written)
@@ -62,6 +71,7 @@ struct RunResult {
   std::vector<FrameRecord> records;  // measured frames only
   vi::json::Value summary;           // exactly what summary.json contains
   uint64_t frames_rendered = 0;      // warmup + measured
+  uint64_t post_roll_rendered = 0;   // frames rendered after the measured ones (RunOptions::post_roll_frames)
   std::string image_sha256;          // headless: SHA-256 chain over every measured frame (rows tightly packed)
   std::string last_image_sha256;     // headless: SHA-256 of the last measured frame
   std::vector<uint8_t> last_image;   // RGBA8, tightly packed (keep_last_image)

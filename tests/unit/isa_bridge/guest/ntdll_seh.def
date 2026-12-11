@@ -1,0 +1,5 @@
+; ntdll.dll exports __C_specific_handler on x64 Windows (its export table, read with `vi_recomp info`);
+; the Windows SDK import libraries (ntdll.lib, kernel32.lib) do not list it.
+LIBRARY ntdll.dll
+EXPORTS
+    __C_specific_handler
