@@ -52,7 +52,7 @@ def main() -> int:
         problems.append("hw_probe wrote no output file")
     else:
         prof = json.loads(out.read_text(encoding="utf-8"))
-        if prof.get("schema") != "vi-native/hardware_profile/1":
+        if prof.get("schema") != "studious-palm-tree/hardware_profile/1":
             problems.append(f"schema: {prof.get('schema')!r}")
         for other in ("cpu", "gpu", "gpu_ext"):
             if other in prof:

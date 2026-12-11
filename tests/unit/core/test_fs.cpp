@@ -1,5 +1,5 @@
 // vi::fs: data_dir override, atomic_write (create / replace / failure cleanup), read_file limits,
-// the OneDrive heuristic. Every path lives under a fresh directory in %TEMP%; VI_NATIVE_DATA_DIR always
+// the OneDrive heuristic. Every path lives under a fresh directory in %TEMP%; VI_DATA_DIR always
 // points there, so no test reads or writes the real per-user data directory.
 #include <windows.h>
 
@@ -71,11 +71,11 @@ size_t count_tmp_files(const std::filesystem::path& dir) {
 
 }  // namespace
 
-// vi_add_test(... ENVIRONMENT VI_NATIVE_DATA_DIR=<build dir>) sets the variable for the whole run; when it
+// vi_add_test(... ENVIRONMENT VI_DATA_DIR=<build dir>) sets the variable for the whole run; when it
 // is present (always under CTest) data_dir() must return it verbatim.
 VI_TEST(fs_data_dir_honours_ctest_environment) {
   const auto env = get_env(vi::fs::kDataDirEnv);
-  if (!env) VI_SKIP("VI_NATIVE_DATA_DIR not set by the runner (exe started outside CTest)");
+  if (!env) VI_SKIP("VI_DATA_DIR not set by the runner (exe started outside CTest)");
   VI_CHECK(vi::fs::data_dir() == std::filesystem::path(*env));
 }
 
@@ -86,15 +86,15 @@ VI_TEST(fs_data_dir_override_and_default) {
     VI_CHECK(vi::fs::data_dir() == mine);
   }
   {
-    // Without the override: <LocalAppData>/VI-Native. Only the path is computed; nothing is created.
+    // Without the override: <LocalAppData>/studious-palm-tree. Only the path is computed; nothing is created.
     ScopedEnv e(vi::fs::kDataDirEnv, std::nullopt);
     auto local = vi::fs::known_folder(vi::fs::KnownFolder::LocalAppData);
     VI_REQUIRE(local.has_value());
-    VI_CHECK(vi::fs::data_dir() == *local / L"VI-Native");
+    VI_CHECK(vi::fs::data_dir() == *local / L"studious-palm-tree");
   }
   {
     ScopedEnv e(vi::fs::kDataDirEnv, std::wstring());  // empty counts as unset
-    VI_CHECK(vi::fs::data_dir().filename() == L"VI-Native");
+    VI_CHECK(vi::fs::data_dir().filename() == L"studious-palm-tree");
   }
   auto docs = vi::fs::known_folder(vi::fs::KnownFolder::Documents);
   VI_REQUIRE(docs.has_value());

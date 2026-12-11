@@ -76,7 +76,7 @@ class Window {
     // Borderless popup, topmost (so other windows cannot occlude it mid-measurement), no activation and
     // no taskbar button.
     const DWORD ex = WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | (offscreen ? 0 : WS_EX_TOPMOST);
-    hwnd_ = CreateWindowExW(ex, kClassName, L"VI-NATIVE frame pacing", WS_POPUP, x, y, static_cast<int>(w),
+    hwnd_ = CreateWindowExW(ex, kClassName, L"studious-palm-tree frame pacing", WS_POPUP, x, y, static_cast<int>(w),
                             static_cast<int>(h), nullptr, nullptr, inst, nullptr);
     const DWORD create_err = GetLastError();
     if (prev) SetThreadDpiAwarenessContext(prev);

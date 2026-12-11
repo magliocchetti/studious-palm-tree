@@ -14,8 +14,8 @@ endforeach()
 
 foreach(t tiers apply_external launch_direct shaper power_mode_readonly journal_recovery pid_reuse_guard
           elevation_policy exit_watcher)
-  # VI_NATIVE_DATA_DIR keeps every undo journal / fake power file inside the build tree.
+  # VI_DATA_DIR keeps every undo journal / fake power file inside the build tree.
   vi_add_test(test_procctl_${t} SOURCES test_${t}.cpp LIBS vi_procctl LABELS unit procctl TIMEOUT 240
-              ENVIRONMENT "VI_NATIVE_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data/${t}")
+              ENVIRONMENT "VI_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data/${t}")
   add_dependencies(test_procctl_${t} vi_procctl_child procctl_dummy)
 endforeach()

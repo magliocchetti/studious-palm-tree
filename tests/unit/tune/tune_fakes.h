@@ -27,12 +27,12 @@
 
 namespace vi::tune::fakes {
 
-// The test's own data directory. ctest sets VI_NATIVE_DATA_DIR (vi_add_test ENVIRONMENT) into the build tree; a test
+// The test's own data directory. ctest sets VI_DATA_DIR (vi_add_test ENVIRONMENT) into the build tree; a test
 // run by hand without it must never fall back to the real per-user data directory, so this throws instead.
 inline std::filesystem::path test_data_dir() {
   wchar_t buf[2] = {};
-  if (GetEnvironmentVariableW(L"VI_NATIVE_DATA_DIR", buf, 2) == 0)
-    throw std::runtime_error("VI_NATIVE_DATA_DIR is not set: run this test through ctest");
+  if (GetEnvironmentVariableW(L"VI_DATA_DIR", buf, 2) == 0)
+    throw std::runtime_error("VI_DATA_DIR is not set: run this test through ctest");
   return vi::fs::data_dir();
 }
 

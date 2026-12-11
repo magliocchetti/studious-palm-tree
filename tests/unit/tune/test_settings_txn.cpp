@@ -1,5 +1,5 @@
 // Settings transaction: journal before change, crash recovery (TerminateProcess in a child), live-target refusal,
-// post-run drift. Real files only inside the test's build-tree data directory (VI_NATIVE_DATA_DIR); fake files
+// post-run drift. Real files only inside the test's build-tree data directory (VI_DATA_DIR); fake files
 // otherwise.
 #include <filesystem>
 #include <string>

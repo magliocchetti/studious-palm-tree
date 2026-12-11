@@ -14,7 +14,7 @@ vi_add_test(test_telemetry_pdh_parse SOURCES test_pdh_parse.cpp LIBS vi_telemetr
 
 # Writes a log file: always into the build tree (never the real per-user data directory).
 vi_add_test(test_telemetry_jsonl_roundtrip SOURCES test_jsonl_roundtrip.cpp LIBS vi_telemetry LABELS unit telemetry
-            TIMEOUT 120 ENVIRONMENT "VI_NATIVE_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data/jsonl_roundtrip")
+            TIMEOUT 120 ENVIRONMENT "VI_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data/jsonl_roundtrip")
 
 # Live sources: serial so concurrent tests do not share the EMI / IGCL devices.
 vi_add_test(test_telemetry_emi_live SOURCES test_emi_live.cpp LIBS vi_telemetry LABELS unit telemetry live

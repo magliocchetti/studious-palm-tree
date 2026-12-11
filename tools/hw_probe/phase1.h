@@ -23,7 +23,7 @@
 
 namespace vi::hw_probe {
 
-inline constexpr const char* kPhase1Schema = "vi-native/hw_probe_phase1/1";
+inline constexpr const char* kPhase1Schema = "studious-palm-tree/hw_probe_phase1/1";
 inline constexpr const char* kStatusOk = "ok";
 inline constexpr const char* kStatusAbsent = "component absent";
 inline constexpr const char* kStatusError = "error";

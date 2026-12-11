@@ -88,13 +88,13 @@ inline std::filesystem::path bin_dir() {
 inline std::filesystem::path child_exe() { return bin_dir() / L"vi_procctl_child.exe"; }
 inline std::filesystem::path dummy_exe() { return bin_dir() / L"procctl_dummy.exe"; }
 
-// A fresh, empty directory under %VI_NATIVE_DATA_DIR% (set by CMake to the build tree for every procctl test). Never
+// A fresh, empty directory under %VI_DATA_DIR% (set by CMake to the build tree for every procctl test). Never
 // the owner's real data directory: an exe started by hand without the variable skips the calling case instead of
-// emptying / writing directories under %LOCALAPPDATA%\VI-Native (vi/core/fs.h: tests never touch it).
+// emptying / writing directories under %LOCALAPPDATA%\studious-palm-tree (vi/core/fs.h: tests never touch it).
 inline std::filesystem::path fresh_dir(const std::wstring& name) {
   wchar_t probe[2];
   if (GetEnvironmentVariableW(vi::fs::kDataDirEnv, probe, 2) == 0)  // unset or empty: data_dir() would be the real one
-    VI_SKIP("VI_NATIVE_DATA_DIR not set by the runner (exe started outside CTest): refusing the real data directory");
+    VI_SKIP("VI_DATA_DIR not set by the runner (exe started outside CTest): refusing the real data directory");
   const std::filesystem::path p = vi::fs::data_dir() / name;
   std::error_code ec;
   std::filesystem::remove_all(p, ec);

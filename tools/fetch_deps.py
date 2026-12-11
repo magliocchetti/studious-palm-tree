@@ -39,7 +39,7 @@ MANIFEST = ROOT / "config" / "deps.manifest.json"
 LOCK = ROOT / "config" / "deps.lock.json"
 DL_CACHE = ROOT / "third_party" / "_downloads"
 MPCMDRUN = Path(r"C:\Program Files\Windows Defender\MpCmdRun.exe")
-UA = {"User-Agent": "vi-native-fetch-deps/1.0"}
+UA = {"User-Agent": "studious-palm-tree-fetch-deps/1.0"}
 FORCE = False  # set by --force: re-extract even when the marker digest matches
 
 

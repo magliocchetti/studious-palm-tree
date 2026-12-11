@@ -3,11 +3,11 @@ vi_add_test(test_core SOURCES unit/core/test_core.cpp LIBS vi_core LABELS unit)
 foreach(t json_read csv sha256 stats)
   vi_add_test(test_core_${t} SOURCES unit/core/test_${t}.cpp LIBS vi_core LABELS unit core TIMEOUT 120)
 endforeach()
-# Tests that resolve vi::fs::data_dir() always get VI_NATIVE_DATA_DIR pointed into the build tree, so no test
-# ever touches the real per-user data directory (%LOCALAPPDATA%/VI-Native).
+# Tests that resolve vi::fs::data_dir() always get VI_DATA_DIR pointed into the build tree, so no test
+# ever touches the real per-user data directory (%LOCALAPPDATA%/studious-palm-tree).
 foreach(t fs undo_journal)
   vi_add_test(test_core_${t} SOURCES unit/core/test_${t}.cpp LIBS vi_core LABELS unit core TIMEOUT 120
-              ENVIRONMENT "VI_NATIVE_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data/${t}")
+              ENVIRONMENT "VI_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data/${t}")
 endforeach()
 # b2_corpus: self-test of the header-only C++ references for the gfx1030 corpus (tests/gpu_corpus/ref).
 # Standalone main() (exit 0 = pass), so it is a plain executable rather than vi_add_test/vi_test_main.

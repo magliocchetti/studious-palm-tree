@@ -33,7 +33,7 @@ VI_D3D12_AGILITY_SDK_EXPORTS()
 
 namespace {
 
-constexpr const char* kSchema = "vi-native/hardware_profile/1";
+constexpr const char* kSchema = "studious-palm-tree/hardware_profile/1";
 constexpr const char* kUsage = "usage: hw_probe [--out path] [--no-bench] [--only cpu|gpu|gpu_ext|phase1]\n";
 
 std::string utc_now_iso8601() {

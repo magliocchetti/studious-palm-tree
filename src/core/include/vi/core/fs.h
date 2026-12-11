@@ -24,9 +24,9 @@ std::expected<std::filesystem::path, Error> known_folder(KnownFolder folder);
 
 // Environment variable that overrides data_dir(). Tests ALWAYS set it to a temporary directory, so no test
 // ever touches the real per-user data directory.
-inline constexpr wchar_t kDataDirEnv[] = L"VI_NATIVE_DATA_DIR";
+inline constexpr wchar_t kDataDirEnv[] = L"VI_DATA_DIR";
 
-// %VI_NATIVE_DATA_DIR% when set and non-empty, otherwise <LocalAppData>/VI-Native. The directory is NOT
+// %VI_DATA_DIR% when set and non-empty, otherwise <LocalAppData>/studious-palm-tree. The directory is NOT
 // created. Throws std::runtime_error only if neither source is available (LocalAppData lookup failed).
 std::filesystem::path data_dir();
 

@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # ---------------------------------------------------------------------------------------------- phase1 schema
 # Mirrors tools/hw_probe/phase1.h / phase1.cpp / phase1_gpu.cpp. Dotted paths are required when the
 # section's status is "ok"; a section whose wave-1 library was not linked must say "component absent".
-PHASE1_SCHEMA_ID = "vi-native/hw_probe_phase1/1"
+PHASE1_SCHEMA_ID = "studious-palm-tree/hw_probe_phase1/1"
 STATUS_OK, STATUS_ABSENT, STATUS_ERROR = "ok", "component absent", "error"
 PHASE1_COMPONENTS = ("capture", "telemetry", "procctl")
 _KERNEL = ("pso_hresult", "pso_created", "executed")

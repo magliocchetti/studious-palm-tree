@@ -49,8 +49,8 @@ inline bool interactive_desktop() {
   return true;
 }
 
-// <base>/<test>, emptied, then exported as VI_NATIVE_DATA_DIR so this process and every child (refrender, vi_tune)
-// keep settings, PSO caches, journals and run directories there. <base> is the VI_NATIVE_DATA_DIR CTest sets
+// <base>/<test>, emptied, then exported as VI_DATA_DIR so this process and every child (refrender, vi_tune)
+// keep settings, PSO caches, journals and run directories there. <base> is the VI_DATA_DIR CTest sets
 // (tests/integration/*/CMakeLists.txt) or, for a manual run, a directory next to the executable: no test ever touches
 // the real per-user data directory, and only <base>/<test> is ever deleted.
 inline std::filesystem::path fresh_data_dir(std::wstring_view test) {

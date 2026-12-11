@@ -22,7 +22,7 @@ inline std::filesystem::path exe_dir() {
   return std::filesystem::path(std::wstring(buf, n)).parent_path();
 }
 
-// CTest sets VI_NATIVE_DATA_DIR per test (tests/unit/refrender/CMakeLists.txt). A manual run without it must not
+// CTest sets VI_DATA_DIR per test (tests/unit/refrender/CMakeLists.txt). A manual run without it must not
 // touch the real per-user directory either: fall back to a directory next to the test executable.
 inline std::filesystem::path ensure_test_data_dir() {
   wchar_t buf[1024];

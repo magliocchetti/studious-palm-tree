@@ -1,6 +1,6 @@
 #pragma once
 // Helpers for the vi_tune CLI tests: run the real vi_tune.exe with piped stdio (no console window: CREATE_NO_WINDOW),
-// and the test's own data directory. ctest points VI_NATIVE_DATA_DIR into the build tree; the child inherits it, so no
+// and the test's own data directory. ctest points VI_DATA_DIR into the build tree; the child inherits it, so no
 // test ever touches the real per-user data directory.
 #include <windows.h>
 
@@ -20,7 +20,7 @@ namespace vi::tune::cli_test {
 inline std::filesystem::path data_dir() {
   wchar_t buf[2] = {};
   if (GetEnvironmentVariableW(vi::fs::kDataDirEnv, buf, 2) == 0)
-    throw std::runtime_error("VI_NATIVE_DATA_DIR is not set: run this test through ctest");
+    throw std::runtime_error("VI_DATA_DIR is not set: run this test through ctest");
   return vi::fs::data_dir();
 }
 

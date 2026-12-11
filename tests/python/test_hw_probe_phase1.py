@@ -71,7 +71,7 @@ def make_phase1() -> dict:
          "mismatched_words": 0, "first_mismatch_word": None, "result": "executed_ok"},
     ]
     p1 = {
-        "schema": "vi-native/hw_probe_phase1/1",
+        "schema": "studious-palm-tree/hw_probe_phase1/1",
         "components_linked": {"capture": True, "telemetry": True, "procctl": True},
         "capture": {"status": "ok",
                     "privilege": {"level": "none", "elevated": False, "perf_log_users_member": False,
@@ -118,7 +118,7 @@ def make_phase1() -> dict:
 
 
 def make_profile() -> dict:
-    return {"schema": "vi-native/hardware_profile/1", "generated_by": "tools/hw_probe",
+    return {"schema": "studious-palm-tree/hardware_profile/1", "generated_by": "tools/hw_probe",
             "generated_utc": "2026-12-10T00:00:00Z", "benchmarks_run": False, "phase1": make_phase1()}
 
 
@@ -183,7 +183,7 @@ def test_error_section_fails_the_smoke_but_not_lenient_validation():
 
 def test_schema_and_variant_order_are_checked():
     p1 = make_phase1()
-    p1["schema"] = "vi-native/hw_probe_phase1/0"
+    p1["schema"] = "studious-palm-tree/hw_probe_phase1/0"
     assert any("phase1.schema" in p for p in rp.validate_phase1(p1))
     p2 = make_phase1()
     p2["groupshared"]["variants"].reverse()

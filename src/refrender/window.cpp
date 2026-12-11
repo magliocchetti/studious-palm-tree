@@ -101,8 +101,8 @@ bool Window::create(const WindowOptions& o, std::string& err) {
     x = wa.left + 32;
     y = wa.top + 32;
   }
-  hwnd_ = CreateWindowExW(ex, kClassName, L"VI-NATIVE refrender", style, x, y, std::max(w, 64), std::max(h, 64),
-                          nullptr, nullptr, inst, this);
+  hwnd_ = CreateWindowExW(ex, kClassName, L"studious-palm-tree refrender", style, x, y, std::max(w, 64),
+                          std::max(h, 64), nullptr, nullptr, inst, this);
   if (!hwnd_) {
     err = "CreateWindowExW failed: " + vi::win32_error_string(GetLastError());
     return false;

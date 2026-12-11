@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.28)
-project(vi_native VERSION 0.1.0 LANGUAGES C CXX)
+project(studious_palm_tree VERSION 0.1.0 LANGUAGES C CXX)
 
 # ---------------------------------------------------------------------------------------------
-# VI-NATIVE — single-target native runtime for Intel Core Ultra 7 258V + Arc 140V, Windows 11.
+# studious-palm-tree — single-target native runtime for Intel Core Ultra 7 258V + Arc 140V, Windows 11.
 # Components are individually switchable so they can be developed/built in isolation.
 # ---------------------------------------------------------------------------------------------
 option(VI_BUILD_RUNTIME    "Build src/runtime (CPU topology, scheduler, guest memory)" ON)
@@ -33,7 +33,7 @@ endif()
 message(STATUS "VI: MASM ${CMAKE_ASM_MASM_COMPILER}")
 
 if(NOT MSVC)
-  message(FATAL_ERROR "VI-NATIVE targets MSVC/clang-cl on Windows 11 x64 only.")
+  message(FATAL_ERROR "studious-palm-tree targets MSVC/clang-cl on Windows 11 x64 only.")
 endif()
 
 set(CMAKE_CXX_STANDARD 23)

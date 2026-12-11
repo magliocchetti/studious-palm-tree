@@ -1,6 +1,6 @@
 #pragma once
-// VI-NATIVE shim for PresentMon's IntelPresentMon/CommonUtilities/str/String.h (original code, written for this
-// project). Overlaid into <build>/pm_subset by src/capture/cmake/ViPresentData.cmake.
+// studious-palm-tree shim for PresentMon's IntelPresentMon/CommonUtilities/str/String.h (original code,
+// written for this project). Overlaid into <build>/pm_subset by src/capture/cmake/ViPresentData.cmake.
 //
 // The vendored subset only calls ToNarrow() (PresentMonTraceConsumer.cpp, logging a TraceLogging event name).
 // Header-only and free of <windows.h>: UTF-16 -> UTF-8 is encoded here (RFC 3629); an unpaired surrogate is

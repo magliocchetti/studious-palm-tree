@@ -1,5 +1,5 @@
 #pragma once
-// VI-NATIVE shim for PresentMon's IntelPresentMon/CommonUtilities/log/Log.h (original code, written for this
+// studious-palm-tree shim for PresentMon's IntelPresentMon/CommonUtilities/log/Log.h (original code, written for this
 // project). It is overlaid into <build>/pm_subset by src/capture/cmake/ViPresentData.cmake so the vendored
 // PresentData / metrics sources compile WITHOUT the PresentMon logging stack (channels, drivers, cereal, ...).
 //

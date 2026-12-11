@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "refrender",
-  "display_name": "VI-NATIVE reference renderer (in-tree stand-in)",
+  "display_name": "studious-palm-tree reference renderer (in-tree stand-in)",
   "d3d_api": "d3d12",
   "notes": [
     "The in-tree D3D12 stand-in renderer (src/refrender): vi_tune's validation target and ground-truth oracle.",

@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VSWHERE = Path(r"C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe")
 OVERLAY = ROOT / "build" / "toolchain_overlay" / "msvc_include"
 REPORT = ROOT / "security" / "TOOLCHAIN_INTEGRITY.json"
-UA = {"User-Agent": "vi-native-toolchain-integrity/1.0"}
+UA = {"User-Agent": "studious-palm-tree-toolchain-integrity/1.0"}
 
 
 def fetch(url: str) -> bytes:

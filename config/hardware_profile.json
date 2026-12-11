@@ -1,5 +1,5 @@
 {
-  "schema": "vi-native/hardware_profile/1",
+  "schema": "studious-palm-tree/hardware_profile/1",
   "generated_by": "tools/hw_probe",
   "generated_utc": "2026-12-09T04:18:58Z",
   "benchmarks_run": true,

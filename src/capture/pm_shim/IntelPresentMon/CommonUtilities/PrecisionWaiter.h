@@ -1,6 +1,6 @@
 #pragma once
-// VI-NATIVE shim for PresentMon's IntelPresentMon/CommonUtilities/PrecisionWaiter.h (original code, written for
-// this project). Overlaid into <build>/pm_subset by src/capture/cmake/ViPresentData.cmake.
+// studious-palm-tree shim for PresentMon's IntelPresentMon/CommonUtilities/PrecisionWaiter.h (original code,
+// written for this project). Overlaid into <build>/pm_subset by src/capture/cmake/ViPresentData.cmake.
 //
 // PMTraceSession owns a PrecisionWaiter (PresentMonTraceSession.hpp:34) that is used only when ETL replay is
 // paced to real time (PMTraceConsumer::mPaceEvents / mRetimeEvents). vi_capture never enables pacing, so the

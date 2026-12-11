@@ -69,7 +69,7 @@ if(VI_BUILD_TESTS AND EXISTS "${VI_PYTHON}")
            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
   set_tests_properties(hw_probe_phase1_smoke PROPERTIES
     LABELS "gpu" RUN_SERIAL TRUE TIMEOUT 600
-    ENVIRONMENT "VI_NATIVE_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data")
+    ENVIRONMENT "VI_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data")
 elseif(VI_BUILD_TESTS)
   message(STATUS "VI: ${VI_PYTHON} not found; hw_probe_phase1_smoke not registered")
 endif()

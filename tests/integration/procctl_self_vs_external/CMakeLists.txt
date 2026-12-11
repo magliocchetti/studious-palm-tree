@@ -7,5 +7,5 @@ endif()
 vi_add_test(procctl_self_vs_external SOURCES test_procctl_self_vs_external.cpp LIBS vi_procctl
             LABELS integration gpu RUN_SERIAL TIMEOUT 3600
             INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/../capture_oracle
-            ENVIRONMENT "VI_NATIVE_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data")
+            ENVIRONMENT "VI_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data")
 add_dependencies(procctl_self_vs_external refrender)

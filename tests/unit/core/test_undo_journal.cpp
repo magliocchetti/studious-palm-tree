@@ -264,10 +264,10 @@ VI_TEST(journal_failed_append_is_rolled_back_and_id_not_reused) {
 }
 
 VI_TEST(journal_default_dir_follows_data_dir) {
-  // CTest sets VI_NATIVE_DATA_DIR for this test (vi_add_test ENVIRONMENT); never the real LocalAppData.
+  // CTest sets VI_DATA_DIR for this test (vi_add_test ENVIRONMENT); never the real LocalAppData.
   wchar_t buf[MAX_PATH + 1] = {};
   if (GetEnvironmentVariableW(vi::fs::kDataDirEnv, buf, MAX_PATH + 1) == 0)
-    VI_SKIP("VI_NATIVE_DATA_DIR not set by the runner (exe started outside CTest)");
+    VI_SKIP("VI_DATA_DIR not set by the runner (exe started outside CTest)");
   VI_CHECK(UndoJournal::default_dir() == std::filesystem::path(buf) / L"journal");
 }
 

@@ -11,5 +11,5 @@ vi_add_test(tune_e2e_etw SOURCES test_tune_e2e_etw.cpp LIBS vi_capture vi_procct
             INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/../capture_oracle
                      # vi/refrender/renderer.h for kDefaultPostRollFrames only (header-only use, no renderer code linked)
                      $<TARGET_PROPERTY:vi_refrender,INTERFACE_INCLUDE_DIRECTORIES>
-            ENVIRONMENT "VI_NATIVE_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data")
+            ENVIRONMENT "VI_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data")
 add_dependencies(tune_e2e_etw vi_tune_exe refrender_noactivate)

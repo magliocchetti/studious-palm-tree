@@ -67,7 +67,7 @@ std::filesystem::path data_dir() {
   if (auto v = env(kDataDirEnv); v && !v->empty()) return std::filesystem::path(*v);
   auto local = known_folder(KnownFolder::LocalAppData);
   if (!local) throw std::runtime_error("vi::fs::data_dir: " + local.error().message);
-  return *local / L"VI-Native";
+  return *local / L"studious-palm-tree";
 }
 
 std::expected<void, Error> atomic_write(const std::filesystem::path& target, std::span<const std::byte> bytes) {

@@ -26,5 +26,5 @@ foreach(_vi_case "capture_oracle|oracle_app_frames" "capture_oracle_fg|oracle_fr
   add_test(NAME ${_vi_name} COMMAND test_capture_oracle ${_vi_filter})
   set_tests_properties(${_vi_name} PROPERTIES
     SKIP_RETURN_CODE 77 TIMEOUT 3600 RUN_SERIAL TRUE LABELS "integration;privileged;gpu"
-    ENVIRONMENT "VI_NATIVE_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data")
+    ENVIRONMENT "VI_DATA_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_data")
 endforeach()

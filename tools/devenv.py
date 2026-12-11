@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic, no-admin MSVC build environment for VI-NATIVE.
+"""Deterministic, no-admin MSVC build environment for studious-palm-tree.
 
 Composes: Visual Studio (vswhere -> vcvars64) + Windows SDK (installed kit if present, otherwise the
 official Microsoft.Windows.SDK.CPP NuGet packages fetched by tools/fetch_deps.py) + venv CMake/Ninja.
